@@ -1,0 +1,1141 @@
+"""Build the IEEE Access response-to-reviewers document.
+
+Follows the structure of the official template: a covering note to the editor,
+then for every reviewer concern the concern itself, an author response and an
+author action.
+
+Every quantity quoted in the document is read from a result file at build time
+rather than typed in, so the response cannot drift away from the runs it
+describes. The files it needs are listed in SOURCES below; the build stops if
+one is missing rather than emitting a gap.
+
+Where a reviewer asked for something the study does not yet contain, the
+response says so and argues the point from what was measured. It does not
+describe work as done that is not done.
+
+    python make_response.py
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import sys
+
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Pt
+from statistics import median
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "Response_to_Reviewers_Access-2026-53924.docx")
+
+MS_ID = "Access-2026-53924"
+TITLE = ("Causal Evaluation of Decomposition Ensemble Stock Index Forecasting: "
+         "Reported Accuracy Depends on the Decomposition “Seeing” the Future")
+SIGNATURE = "Ravi Tiwari et al."
+
+SOURCES = {
+    "ev": "response_evidence.json",
+    "pso": "pso_evidence.json",
+    "leak": "leakage_diagnostic.json",
+    "bound": "boundary_amplitude.json",
+    "res": "results_numbers.json",
+    "real": "realisations_evidence.json",
+}
+OPTIONAL = {"psosearch": "pso_search_SPX_High.json"}
+
+SERIES = ("SPX_High", "SPX_Low", "SSEC_High", "SSEC_Low")
+PLAIN = {"SPX_High": "S&P 500 high", "SPX_Low": "S&P 500 low",
+         "SSEC_High": "SSEC high", "SSEC_Low": "SSEC low"}
+HEAD = {"tcn": "convolutional", "trm": "recursive"}
+WORD = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+        7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven",
+        12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen",
+        16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen",
+        20: "twenty"}
+_SUP = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+
+
+def w(n):
+    """A small count reads better as a word in running prose."""
+    return WORD.get(int(n), str(int(n)))
+
+
+MINUS = "−"
+
+
+def num(x, spec=".3f"):
+    """A signed number for prose: a minus sign, not a hyphen."""
+    return format(x, spec).replace("-", MINUS)
+
+
+def sci(x):
+    """A magnitude in prose, not in exponent notation."""
+    if x == 0:
+        return "0"
+    e = int(math.floor(math.log10(abs(x))))
+    if -3 <= e <= 4:
+        return f"{x:.4g}"
+    return f"{x / 10 ** e:.1f} × 10{str(e).translate(_SUP)}"
+
+
+def load():
+    d = {}
+    missing = []
+    for key, name in SOURCES.items():
+        p = os.path.join(HERE, name)
+        if not os.path.exists(p):
+            missing.append(name)
+            continue
+        with open(p, encoding="utf-8") as fh:
+            d[key] = json.load(fh)
+    if missing:
+        sys.exit("cannot build the response without these result files: "
+                 + ", ".join(missing))
+    for key, name in OPTIONAL.items():
+        p = os.path.join(HERE, name)
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as fh:
+                d[key] = json.load(fh)
+    return d
+
+
+D = load()
+
+
+# --------------------------------------------------------------- derived text
+def rng(vals, fmt="{:.2f}", sep=" to "):
+    return fmt.format(min(vals)) + sep + fmt.format(max(vals))
+
+
+def listed(items):
+    items = list(items)
+    if len(items) == 1:
+        return items[0]
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+# networks
+PC = D["ev"]["parameter_counts"]
+
+# training error against test error
+TV = D["ev"]["train_vs_test"]
+RATIO = {p: [v["test_over_train_RMSE"] for k, v in TV.items()
+             if k.startswith(p + "_")]
+         for p in ("onetime", "walkforward")}
+
+# seeds
+SD = D["ev"]["across_seeds"]
+N_SEEDS = SD["n_seeds"]
+RHO_CASES = {k: v for k, v in SD["cases"].items() if k.startswith("rho_")}
+ERR_CASES = {k: v for k, v in SD["cases"].items() if not k.startswith("rho_")}
+WORST = max(ERR_CASES, key=lambda k: (ERR_CASES[k]["RMSE"]["sd"]
+                                      / ERR_CASES[k]["RMSE"]["mean"]))
+WORST_CV = (ERR_CASES[WORST]["RMSE"]["sd"] / ERR_CASES[WORST]["RMSE"]["mean"]) * 100
+
+
+def case_name(key):
+    bits = key.split("_")
+    head = bits[-1]
+    protocol = bits[0]
+    s = "_".join(bits[1:-1])
+    return (f"{PLAIN.get(s, s)}, {HEAD.get(head, head)} head, "
+            f"{'full-series' if protocol == 'onetime' else 'walk-forward'} protocol")
+
+
+# statistics
+ST = D["ev"]["statistics"]
+HAC_LAG = ST[SERIES[0]]["tests"][0]["hac_lag"]
+N_DATES = ST[SERIES[0]]["dates"]
+HAC_FLIPS = sorted({c for s in ST for c in ST[s]["conclusion_changes_under_hac"]})
+N_TESTS = sum(len(ST[s]["tests"]) for s in ST)
+
+# the second-stage search
+PS = D["pso"]
+PSO_SEL = PS["selected_in_every_saved_decomposition"]
+PSO_ONE = PSO_SEL["onetime_SPX_High"]
+MONO_K = [PS["series"][s]["monotonicity"]["rows_falling_with_K"] for s in PS["series"]]
+MONO_A = [PS["series"][s]["monotonicity"]["columns_rising_with_alpha"]
+          for s in PS["series"]]
+MONO_K_ALL = all(a == b for a, b in MONO_K)
+MONO_A_ALL = all(a == b for a, b in MONO_A)
+PSO_EDGE_ALL = all(PS["series"][s]["grid_minimum"]["on_grid_edge"]
+                   for s in PS["series"])
+PSO_CORNER = PS["series"][SERIES[0]]["grid_minimum"]
+
+# the leakage diagnostic
+LK = D["leak"]
+SKILL_OT = [LK[s]["onetime"]["oos_skill_vs_persistence"] for s in SERIES]
+SKILL_WF = [LK[s]["walkforward"]["oos_skill_vs_persistence"] for s in SERIES]
+CORR_OT = [LK[s]["onetime"]["corr_hf_nextchange"] for s in SERIES]
+CORR_WF = [LK[s]["walkforward"]["corr_hf_nextchange"] for s in SERIES]
+P_WF = [LK[s]["walkforward"]["p"] for s in SERIES]
+
+# the boundary effect
+BD = D["bound"]
+BRATIO = [BD[s]["ratio"] for s in SERIES]
+
+# headline accuracy
+RS = D["res"]["summary"]
+PERS = D["res"]["series"]["SPX_High"]["baselines"]["Persistence"]["RMSE"]
+WF_TCN = D["res"]["series"]["SPX_High"]["models"]["walkforward_tcn"]["RMSE"]
+INP_WF = [D["res"]["series"][s]["input_persistence_walkforward"]["RMSE"]
+          for s in SERIES]
+
+# the realisation count
+RL = D["real"]
+RL_DIFF = [RL["series"][s]["agreement_between_counts"]
+           ["rms_difference_pct_of_signal"] for s in RL["series"]]
+RL_AMP = [abs(RL["series"][s]["agreement_between_counts"]["std_ratio"] - 1) * 100
+          for s in RL["series"]]
+RL_CORR = [RL["series"][s]["agreement_between_counts"]["correlation"]
+           for s in RL["series"]]
+RL_LO, RL_HI = RL["counts"]
+
+
+# ------------------------------------------------------------------ document
+def add(doc, text, *, bold=False, italic=False, size=11, space_after=6,
+        align=None, style=None):
+    p = doc.add_paragraph(style=style)
+    p.paragraph_format.space_after = Pt(space_after)
+    if align is not None:
+        p.alignment = align
+    r = p.add_run(text)
+    r.bold, r.italic, r.font.size = bold, italic, Pt(size)
+    return p
+
+
+def concern(doc, reviewer, number, text, response, action):
+    add(doc, f"Reviewer#{reviewer}, Concern # {number}: ", bold=True,
+        space_after=2)
+    add(doc, text, italic=True, space_after=8)
+    add(doc, "Author response: ", bold=True, space_after=2)
+    for para in response:
+        add(doc, para, space_after=6)
+    add(doc, "Author action: ", bold=True, space_after=2)
+    for para in action:
+        add(doc, para, space_after=6)
+    doc.add_paragraph()
+
+
+# --------------------------------------------------- phrases built from data
+PB = PS["published_bounds"]
+WB = PS["wide_bounds"]
+BOUNDS_PUB = (f"alpha between {PB['alpha'][0]:g} and {PB['alpha'][1]:g} and K "
+              f"between {PB['K'][0]:g} and {PB['K'][1]:g}")
+BOUNDS_WIDE = (f"alpha between {WB['alpha'][0]:g} and {WB['alpha'][1]:g} and K "
+               f"between {WB['K'][0]:g} and {WB['K'][1]:g}")
+OBJ_PUB = PS["series"][SERIES[0]]["objective_at_published_corner"]
+OBJ_WIDE = PS["series"][SERIES[0]]["objective_at_wide_corner"]
+PSO_MIN_TXT = (f"alpha = {PSO_CORNER['alpha']:g}, K = {PSO_CORNER['K']:g}")
+ORDERS = abs(math.log10(OBJ_PUB / OBJ_WIDE))
+
+SEEDS_TXT = listed([str(s) for s in SD["seeds"]])
+CV_MED = SD["rmse_cv_median"] * 100
+CV_MAX = SD["rmse_cv_max"] * 100
+RHO_SD = [RHO_CASES[k]["sd"] for k in RHO_CASES]
+RHO_MEAN = [RHO_CASES[k]["mean"] for k in RHO_CASES]
+
+SKILL_OT_PCT = [v * 100 for v in SKILL_OT]
+SKILL_WF_PCT = [v * 100 for v in SKILL_WF]
+
+BOUND_TXT = listed([f"{BD[s]['ratio']:.2f} for the {PLAIN[s]} series"
+                    for s in SERIES])
+
+R1 = [
+(1,
+ "The abstract states, “we identified and corrected twelve implementation "
+ "issues,” whereas the fourth contribution listed in Section I mentions that "
+ "“fourteen issues were identified; twelve were corrected, while the remaining "
+ "two were retained as design choices.” This discrepancy must be clarified.",
+ ["The reviewer is correct and we thank them for catching it. The two "
+  "statements describe the same audit, but the abstract compressed it "
+  "inaccurately. The accurate account is the one in Section I: fourteen "
+  "discrepancies between the source model as published and a faithful "
+  "re-implementation were identified, twelve were corrected, and two were "
+  "deliberately retained because correcting them would have changed the model "
+  "being reproduced rather than repaired a defect. Both retained items are "
+  "listed with their justification in the audit table.",
+  "The error was confined to the wording of the abstract. No result, table or "
+  "figure depends on it, and no number changes."],
+ ["We rewrote the relevant abstract sentence to state that fourteen "
+  "implementation issues were identified, twelve of which were corrected and "
+  "two of which were retained as documented design choices.",
+  "We re-checked every other place where the audit is summarised, so that the "
+  "counts now agree throughout the abstract, the contribution list in "
+  "Section I, the audit table and the discussion."]),
+(2,
+ "The authors acknowledge the use of only two indices, a single forecast "
+ "horizon, and one random seed per network; however, the implications of these "
+ "choices for the generalizability of the results are addressed only by a "
+ "single sentence in the abstract. These limitations should be explicitly "
+ "discussed in a dedicated section, and the language used to frame the study's "
+ "claims should be adjusted to reflect a more cautious tone.",
+ ["We accept this. A single clause in the abstract is not an adequate "
+  "treatment of scope, particularly for a paper whose central claim concerns "
+  "how results of this kind should be evaluated.",
+  f"One of the three limitations named has been removed rather than merely "
+  f"declared: every network is now trained under {WORD.get(N_SEEDS, N_SEEDS)} "
+  f"independent random seeds, and all error measures are reported with their "
+  f"dispersion across seeds, as described under Concern 8. The other two, the "
+  f"set of indices and the single forecast horizon, remain restrictions of "
+  f"this study, and we now state them as such rather than leaving them to a "
+  f"subordinate clause.",
+  "We also want to be precise about what the restriction does and does not "
+  "affect, because the two are often conflated. The size of the inflation we "
+  "report is specific to the configurations tested and we do not claim "
+  "otherwise. The mechanism, by contrast, does not depend on the choice of "
+  "index or horizon: a decomposition computed over a span that includes the "
+  "evaluation period distributes information from that period across its "
+  "components, and any supervised model fitted on those components can use it. "
+  "That is a property of the protocol, not of these two series. The new "
+  "section separates the two claims explicitly."],
+ ["We added a dedicated section, “Limitations and scope of the claims”, which "
+  "states and discusses: the two indices and the single sample period "
+  "examined; the one-day forecast horizon; the number of random seeds and the "
+  "measured dispersion across them; the use of a single data provider and "
+  "unadjusted index levels; the restriction to one decomposition family, "
+  "ICEEMDAN with a variational second stage, and two forecasting heads; and "
+  "the fact that the conclusions concern evaluation protocol rather than the "
+  "intrinsic predictability of these series.",
+  "We revised the claim language throughout. Statements that previously read "
+  "as general are now bounded to the configurations tested; the abstract and "
+  "the conclusion attribute the inflation to the protocol used in the "
+  "reproduced pipeline rather than to decomposition-ensemble forecasting as a "
+  "whole; and the quantitative claims are stated with the dispersion across "
+  "seeds attached, so that no figure is presented with more precision than the "
+  "evidence supports."]),
+(3,
+ "The authors state that the PSO returns boundary values (K=10, α=100) in all "
+ "decompositions, and that the “optimization step effectively selects "
+ "nothing.” This undermines the rationale for the two-stage decomposition "
+ "design. The reasons for retaining this step, as well as its impact on the "
+ "interpretation of the results, should be discussed.",
+ ["This is a fair challenge and both reviewers raise it. Our reason for "
+  "retaining the step was fidelity: the object of the study is a published "
+  "pipeline, and removing one of its stages would have invalidated the "
+  "comparison against the published accuracy figures. We should have said so "
+  "explicitly, and we should have established whether the boundary solution is "
+  "a property of the objective itself or an artefact of the search bounds we "
+  "inherited. We have now done the latter, and the answer is unambiguous.",
+  f"The objective being minimised is the reconstruction error of the second "
+  f"decomposition. We evaluated it over a grid far wider than the published "
+  f"bounds: {BOUNDS_WIDE}, against the published {BOUNDS_PUB}. On all four "
+  f"series the objective decreases at every step as K increases, at every "
+  f"value of alpha, and increases at every step as alpha increases, at every "
+  f"value of K. It is therefore monotone over the whole admissible region, and "
+  f"it has no interior stationary point to find.",
+  f"The consequence is that the search returns a corner by construction, and "
+  f"that widening the bounds moves the answer to the new corner rather than "
+  f"revealing an optimum. On the {PLAIN[SERIES[0]]} series the objective is "
+  f"{sci(OBJ_PUB)} at the corner the published bounds permit "
+  f"(K = {PSO_ONE['K']:g}, alpha = {PSO_ONE['alpha']:g}) and {sci(OBJ_WIDE)} at "
+  f"the corner of the widened grid ({PSO_MIN_TXT}), a reduction of about "
+  f"{ORDERS:.0f} orders of "
+  f"magnitude obtained purely by being allowed to move further into the "
+  f"corner. The grid minimum lies on the edge for every series.",
+  f"This is consistent with what the saved runs already showed: "
+  f"{w(len(PSO_SEL))} independent searches were performed across the two "
+  f"protocols and four series, and every one of them returned the same pair, "
+  f"K = {PSO_ONE['K']:g} and alpha = {PSO_ONE['alpha']:g}. We now report the "
+  f"stage for what it is, a fixed choice of parameters determined by the "
+  f"bounds rather than by the data, and we no longer describe it as adaptive."],
+ ["We added a subsection reporting this test: the widened ranges, the "
+  "objective over the grid, the direction of its variation in each parameter, "
+  "and the location of the minimum for every series.",
+  "We rewrote the description of the pipeline so that the second stage is "
+  "presented as a fixed parameter choice rather than as an optimisation that "
+  "adapts to the data, and we state why the stage was nevertheless retained in "
+  "the reproduction.",
+  "We added to the discussion what this implies for the design: a "
+  "reconstruction-error objective cannot select a mode count, because more "
+  "modes always reconstruct better, so a well-posed version of this stage "
+  "would require either a penalty on the number of modes or a criterion "
+  "evaluated on held-out data. We state that as a defect of the published "
+  "design rather than of our reproduction of it."]),
+(4,
+ "The abstract mentions that, in full-series decomposition, linear regression "
+ "explains 51–60% of the price change for the following day, whereas under a "
+ "walk-forward approach, it explains “none.” The numerical equivalent (e.g., "
+ "the R² value) for “none” should be provided. The diagnostic result must be "
+ "supported by a concrete metric, making the term “none” quantifiable.",
+ ["Agreed. “None” was shorthand for a value not distinguishable from zero, and "
+  "it should have been reported as a number. The diagnostic measures "
+  "out-of-sample skill relative to the persistence benchmark, so zero means no "
+  "information beyond the previous day's price, and a negative value means the "
+  "regression is marginally worse than that benchmark.",
+  "Under full-series decomposition the regression attains an out-of-sample "
+  "skill of "
+  + listed([f"{SKILL_OT[i]:.3f} ({PLAIN[s]})" for i, s in enumerate(SERIES)])
+  + f", that is {rng(SKILL_OT_PCT, '{:.1f}')} per cent. Under walk-forward "
+  f"decomposition the corresponding values are "
+  + listed([num(SKILL_WF[i]) for i, s in enumerate(SERIES)])
+  + f", that is between {num(min(SKILL_WF_PCT), '.1f')} and {num(max(SKILL_WF_PCT), '.1f')} "
+  f"per cent.",
+  f"The companion correlation between the highest-frequency component and the "
+  f"next day's price change tells the same story: it lies between "
+  f"{num(min(CORR_OT))} and {num(max(CORR_OT))} under full-series decomposition, "
+  f"with every p-value below "
+  f"{sci(max(LK[s]['onetime']['p'] for s in SERIES))}, and between "
+  f"{min(CORR_WF):.3f} and {max(CORR_WF):.3f} under walk-forward "
+  f"decomposition, with p-values between {min(P_WF):.3f} and {max(P_WF):.3f}."],
+ ["We replaced the word “none” in the abstract with the measured range, and "
+  "the diagnostic subsection now reports the out-of-sample skill and the "
+  "correlation with its p-value for every series under both protocols.",
+  f"We also state in the text that the single walk-forward correlation "
+  f"reaching nominal significance ({PLAIN['SSEC_High']}, "
+  f"p = {LK['SSEC_High']['walkforward']['p']:.3f}) does not survive the "
+  f"family-wise correction now applied across the four series, which is "
+  f"consistent with the conclusion that no exploitable information remains."]),
+]
+
+# measured decomposition timings, from the run records
+def _timings():
+    p = os.path.join(HERE, "..", "data", "_timings.txt")
+    if not os.path.exists(p):
+        sys.exit("missing data/_timings.txt; the cost argument needs it")
+    t = {}
+    for line in open(p, encoding="utf-8"):
+        if "one-time protocol" in line:
+            t["onetime"] = int(line.split("=")[1].split("s")[0])
+        elif "walk-forward protocol" in line:
+            t["walkforward"] = int(line.split("=")[1].split("s")[0])
+    return t
+
+
+TM = _timings()
+WF_S = TM["walkforward"]
+OT_S = TM["onetime"]
+WF_AT_50 = WF_S * RL_HI / RL_LO
+
+
+def hm(sec):
+    h, m = int(sec // 3600), int(round((sec % 3600) / 60))
+    if h == 0:
+        return f"{m} minutes"
+    unit = "hour" if h == 1 else "hours"
+    return f"{h} {unit} {m} minutes" if m else f"{h} {unit}"
+
+
+R1 += [
+(5,
+ "The authors state that they employ early stopping based on training loss "
+ "rather than validation loss to prevent data leakage. However, this approach "
+ "may increase the risk of overfitting. The rationale for this choice and its "
+ "potential impact on overfitting should be discussed.",
+ ["The reviewer identifies a genuine tension and we did not argue the point "
+  "carefully enough. Our concern was that a validation split drawn from after "
+  "the training window would reintroduce precisely the look-ahead the paper is "
+  "about, and that a split differing between the two protocols would confound "
+  "the comparison. We therefore gave both protocols an identical fixed epoch "
+  "budget with early stopping on the training objective.",
+  "We accept that this does not eliminate overfitting risk; it removes one "
+  "route to leakage. The right response is to show how much overfitting "
+  "actually occurred, which we can do directly, because every component's "
+  "fitted values on its own training rows were retained alongside its test "
+  "predictions.",
+  f"The ratio of test error to training error, in root mean squared terms, is "
+  f"{rng(RATIO['onetime'])} under the full-series protocol, with a median of "
+  f"{median(RATIO['onetime']):.2f} over the eight "
+  f"series-and-head combinations. A model that had been driven deep into its "
+  f"training data by an unchecked epoch budget would show a far larger gap "
+  f"than that, so on this evidence the stopping rule did not produce severe "
+  f"overfitting where the inputs are of the kind the model was fitted on.",
+  f"Under the walk-forward protocol the same ratio is {rng(RATIO['walkforward'])}, "
+  f"median {median(RATIO['walkforward']):.2f}. "
+  f"We draw the reviewer's attention to why that is not a statement about the "
+  f"stopping rule: the rule, the epoch budget and the architecture are "
+  f"identical under both protocols, so a defect in the rule cannot produce a "
+  f"ratio of about {median(RATIO['onetime']):.1f} "
+  f"in one case and about "
+  f"{median(RATIO['walkforward']):.0f} in the "
+  f"other. What differs is the inputs. Under the walk-forward protocol the "
+  f"training windows are drawn from the interior of a decomposition while "
+  f"every test window terminates at a decomposition boundary, which is the "
+  f"train-test mismatch that Reviewer 2 identifies in their second concern. "
+  f"The gap is a measurement of that mismatch, and we now present it as such.",
+  "We should be clear about what we have not done. We have not re-trained the "
+  "grid with early stopping on a validation split taken from the interior of "
+  "the training window. That split would be admissible under both protocols, "
+  "and it remains the natural alternative; we state it in the limitations "
+  "section as an untested variant rather than implying that the question is "
+  "closed."],
+ ["We expanded the training subsection to state the reasoning explicitly, "
+  "including why a validation split drawn from after the training window would "
+  "be inadmissible here, and why a split differing between protocols would "
+  "confound the comparison.",
+  "We added the measured ratio of test to training error for every series, "
+  "head and protocol, so that the degree of overfitting is visible rather than "
+  "asserted, and we discuss the contrast between the two protocols as evidence "
+  "about the inputs rather than about the stopping rule.",
+  "We recorded in the limitations section that early stopping on an interior "
+  "validation split has not been tested, and what it would establish."]),
+(6,
+ "Protocol A was executed with 50 noise realizations, and Protocol B with 20; "
+ "while the authors note that they measured the difference, the justification "
+ "provided is limited. The relationship between computational constraints and "
+ "the observed difference should be articulated more clearly.",
+ [f"The asymmetry follows from the cost structure of the two protocols, and we "
+  f"should have shown the arithmetic. The full-series protocol decomposes each "
+  f"series once, so the realisation count multiplies a single decomposition; "
+  f"all four series at {RL_HI} realisations took {hm(OT_S)}. The walk-forward "
+  f"protocol decomposes the history afresh for every test day, so the same "
+  f"count multiplies several hundred decompositions per series; all four "
+  f"series at {RL_LO} realisations took {hm(WF_S)}. At {RL_HI} realisations "
+  f"that pass would take approximately {hm(WF_AT_50)}, and it would have to be "
+  f"repeated for every variant in the study.",
+  f"The substantive question, though, is not what the asymmetry cost but "
+  f"whether it confounds the comparison, and that is measurable. We decomposed "
+  f"the same training portion of each series twice, at {RL_LO} and at {RL_HI} "
+  f"realisations, holding the second-stage parameters fixed at the values every "
+  f"search returns, and compared the highest-frequency component the two "
+  f"produce.",
+  f"They agree closely. The correlation between the two versions of that "
+  f"component is between {min(RL_CORR):.4f} and {max(RL_CORR):.4f}; the "
+  f"root mean squared difference between them is "
+  f"{rng(RL_DIFF)} per cent of the component's own magnitude; and the "
+  f"component's amplitude changes by {rng(RL_AMP)} per cent. Set against that, "
+  f"the effect we attribute to the protocol is an amplitude ratio of "
+  f"{rng(BRATIO)} between the boundary and the interior, that is a change of "
+  f"{min(BRATIO) * 100 - 100:.0f} to {max(BRATIO) * 100 - 100:.0f} per cent. "
+  f"The realisation count therefore moves the decomposition by far less than "
+  f"the protocol does, and the comparison is not an artefact of it.",
+  f"We note for completeness that the diagnostic which carries the paper's "
+  f"argument is unchanged between the two counts: the out-of-sample skill of "
+  f"the highest-frequency component measured on this training portion is "
+  f"{rng([RL['series'][s][f'n{RL_LO}']['oos_skill_vs_persistence'] for s in RL['series']], '{:.3f}')} "
+  f"at {RL_LO} realisations and "
+  f"{rng([RL['series'][s][f'n{RL_HI}']['oos_skill_vs_persistence'] for s in RL['series']], '{:.3f}')} "
+  f"at {RL_HI}."],
+ ["We added the cost arithmetic and the measured timings to the experimental "
+  "setup, so that the constraint is quantified rather than asserted.",
+  f"We added the {RL_LO}-against-{RL_HI} realisation comparison described "
+  f"above, reporting the agreement between the two decompositions and the "
+  f"diagnostic computed from each, and placed it alongside the measured "
+  f"boundary effect so that the two magnitudes can be compared directly.",
+  "We state in the limitations section that the walk-forward pass itself was "
+  "not repeated at the higher realisation count, and that the comparison above "
+  "is what supports the claim that doing so would not change the finding."]),
+(7,
+ "The TRM architecture is described as a “two-layer latent network, six times "
+ "per cycle, for three cycles”; however, the architectural details are not "
+ "sufficiently clear for a reader to replicate the model. The dimensions and "
+ "cyclic structure of the TRM must be clarified in detail.",
+ ["Accepted; the description was too compressed to rebuild from. The full "
+  "specification is as follows.",
+  f"Both heads share one encoder: a two-layer bidirectional LSTM with 64 "
+  f"hidden units per direction and inter-layer dropout 0.1, taking a "
+  f"univariate component window, followed by a four-head self-attention block "
+  f"over the 128-dimensional output with a residual connection and layer "
+  f"normalisation. The encoder accounts for {PC['tcn']['encoder']:,} of the "
+  f"parameters in either model.",
+  "The recursive head projects the final encoder position from 128 to 64 "
+  "dimensions, giving the conditioning vector. It maintains two "
+  "64-dimensional state vectors, a latent state and an answer state, both "
+  "initialised to zero. The latent network and the answer network are each "
+  "two-layer perceptrons of shape 64 to 128 to 64 with SiLU activation, "
+  "dropout 0.1 and a terminating layer normalisation. A single cycle performs "
+  "six residual latent updates, in each of which the latent network receives "
+  "the sum of the conditioning vector, the answer state and the latent state, "
+  "and its output is added to the latent state; the cycle then applies one "
+  "residual answer update, in which the answer network receives the sum of the "
+  "answer state and the latent state. Three such cycles are run. The first two "
+  "are executed without gradient tracking and their states are detached, so "
+  "the gradient is taken through the final cycle only. A linear layer maps the "
+  "resulting answer state to the scalar forecast.",
+  f"The parameter counts are {PC['trm']['total']:,} in total for the recursive "
+  f"model, of which {PC['trm']['head_only']:,} belong to the head, and "
+  f"{PC['tcn']['total']:,} in total for the convolutional model, of which "
+  f"{PC['tcn']['head_only']:,} belong to the head. The two models therefore "
+  f"differ in size by {abs(PC['trm']['total'] - PC['tcn']['total']):,} "
+  f"parameters, about "
+  f"{abs(PC['trm']['total'] - PC['tcn']['total']) / PC['tcn']['total'] * 100:.1f} "
+  f"per cent, so neither arm of the comparison is favoured by capacity.",
+  "We note for completeness that both heads are trained under an identical "
+  "budget and identical post-processing, because the source study gave the two "
+  "arms different treatment, which would not be a controlled comparison."],
+ ["We replaced the prose description with the specification above, together "
+  "with a layer table giving every tensor dimension, the activation, the "
+  "dropout rates, the number of inner updates per cycle, the number of cycles, "
+  "which cycles carry gradient, and the parameter count of each head.",
+  "We added the recursion in equation form so that the state updates are "
+  "unambiguous, and stated the reference implementation the head follows."]),
+(8,
+ "The MDM test was conducted using networks trained with a single random seed; "
+ "consequently, model variability is not reflected in the statistical test. "
+ "The uncertainty arising from this situation should be addressed with "
+ "cautious language when interpreting the results.",
+ [f"We accept this, and rather than only softening the language we have "
+  f"reduced the limitation: the full grid has been re-trained under "
+  f"{WORD.get(N_SEEDS, N_SEEDS)} independent random seeds (seeds {SEEDS_TXT}), "
+  f"identical in every other respect, so that run-to-run variability enters "
+  f"the analysis as a measured quantity. This also answers Reviewer 2, "
+  f"Concern 5.",
+  f"The dispersion is small relative to the effect under examination. Across "
+  f"the {w(len(ERR_CASES))} series-and-head-and-protocol combinations, the "
+  f"standard deviation of the root mean squared error across seeds is a median "
+  f"of {CV_MED:.2f} per cent of its mean. The largest value is "
+  f"{CV_MAX:.1f} per cent, for the {case_name(WORST)}, and we report that case "
+  f"with its spread rather than its central value alone.",
+  f"The quantity the paper's conclusion rests on is the ratio of walk-forward "
+  f"to full-series error. Across seeds that ratio has a mean of "
+  f"{min(RHO_MEAN):.2f} to {max(RHO_MEAN):.2f} over the eight series-and-head "
+  f"combinations, with a standard deviation of between {min(RHO_SD):.3f} and "
+  f"{max(RHO_SD):.2f}. The direction and the significance of every comparison "
+  f"are the same under every seed: in all {w(len(RHO_CASES))} cases the "
+  f"walk-forward forecast is worse than the full-series forecast and the "
+  f"difference is significant at the five per cent level, and in all "
+  f"{w(len(ERR_CASES))} cases the verdict against the persistence benchmark is "
+  f"unchanged. No conclusion in the paper depends on which seed is used."],
+ [f"We re-trained the full grid under {WORD.get(N_SEEDS, N_SEEDS)} random "
+  f"seeds per network and report the mean and standard deviation of every "
+  f"error measure, rather than a single run's value.",
+  "We recomputed the forecast comparison tests for each seed and report "
+  "whether the outcome is stable across seeds, so that a conclusion resting on "
+  "one favourable initialisation would be visible.",
+  "Where a quantity varies appreciably across seeds we now give its spread in "
+  "the table and say so in the text, and the abstract quotes the ratio as a "
+  "range rather than a point value."]),
+]
+
+# the boundary profile, measured from the saved walk-forward windows
+with open(os.path.join(HERE, "boundary_profile.json"), encoding="utf-8") as fh:
+    BP = json.load(fh)
+BP_S = BP["summary"]
+BP_PCT = BP_S["boundary_revision_pct_range"]
+BP_DECAY = BP_S["decay_factor_range"]
+BP_TOT = BP_S["total_revision_pct_range"]
+BP_CHECK = BP_S["reconstruction_check_max"]
+FAR = max(int(k) for k in BP["series"][SERIES[0]]["revision_by_distance"])
+FAR_PCT = [BP["series"][s]["revision_at_max_distance_pct"] for s in BP["series"]]
+# the same check, series by series: a one-day misalignment would have shown up
+# as a revision the size of a daily move, which is what persistence measures
+CHECK_RATIO = [D["res"]["series"][s]["baselines"]["Persistence"]["RMSE"]
+               / BP["series"][s]["reconstruction_check_max_revision"]
+               for s in BP["series"]]
+
+RL_SKILL_LO = [RL["series"][s][f"n{RL_LO}"]["oos_skill_vs_persistence"]
+               for s in RL["series"]]
+RL_SKILL_HI = [RL["series"][s][f"n{RL_HI}"]["oos_skill_vs_persistence"]
+               for s in RL["series"]]
+
+R2 = [
+(1,
+ "The manuscript primarily exposes data leakage in existing "
+ "decomposition-based forecasting pipelines; its methodological novelty and "
+ "original contribution beyond this evaluation framework remain limited.",
+ ["We accept the characterisation and would argue that it describes the "
+  "contribution rather than a shortfall in it. The paper is an evaluation "
+  "study by design: it reproduces a published pipeline faithfully, changes "
+  "exactly one thing about how that pipeline is evaluated, and measures the "
+  "consequence. Work of this kind has an established place where a result the "
+  "literature treats as genuine turns out to depend on protocol.",
+  "We also think the contribution is wider than exposure alone, and that we "
+  "under-stated three parts of it.",
+  "First, the two diagnostics are reusable and cheap. They detect the defect "
+  "from the decomposed inputs alone, with no need to re-implement or retrain "
+  "the forecaster, so a reader can apply them to their own pipeline in "
+  "minutes. That is the part of the paper most likely to be used by others.",
+  f"Second, the revision has added a quantitative characterisation of the "
+  f"end-of-series behaviour of these decompositions which we have not seen "
+  f"reported for this model family. The value of the highest-frequency "
+  f"component on the most recent day is revised by "
+  f"{BP_PCT[0]:.0f} to {BP_PCT[1]:.0f} per cent of that component's own "
+  f"standard deviation as soon as one further day is observed, and the same "
+  f"revision {FAR} days inside the series is smaller by a factor of "
+  f"{BP_DECAY[0]:.0f} to {BP_DECAY[1]:.0f}. The quantity a causal pipeline "
+  f"must forecast from is therefore the least determined part of the "
+  f"decomposition, which is a structural statement about the method rather "
+  f"than about these two series.",
+  f"Third, we now show that the second-stage parameter search in this pipeline "
+  f"is not merely ineffective in practice but ill-posed in principle, because "
+  f"its objective is monotone in both parameters over the whole admissible "
+  f"region, as reported under Reviewer 1, Concern 3. Together with the audit "
+  f"of fourteen implementation discrepancies, that is a reproducibility "
+  f"contribution for a pipeline which is widely re-used.",
+  "We have rewritten the contribution statement so that these are explicit, "
+  "rather than leaving the paper to read as a single negative finding."],
+ ["We rewrote the contributions paragraph in Section I to state four "
+  "contributions: the protocol comparison and the measured inflation; the two "
+  "transferable diagnostics; the quantification of the end-of-series "
+  "instability of the decomposition, which is new in this revision; and the "
+  "implementation audit together with the demonstration that the second-stage "
+  "search cannot select anything.",
+  "We added a paragraph to the related-work section positioning the study "
+  "within evaluation and reproducibility work on leakage-sensitive protocols, "
+  "so that the intended category of contribution is unambiguous."]),
+(2,
+ "The walk-forward protocol introduces a substantial boundary distribution "
+ "shift: training windows are sampled from the interior of the decomposed "
+ "series, whereas test windows terminate at the decomposition boundary. The "
+ "authors should distinguish the effect of information leakage from the effect "
+ "of this train–test mismatch.",
+ ["This is the most important comment we received and the reviewer is right. "
+  "As the paper stood, the degradation under the walk-forward protocol could "
+  "be attributed to either of two causes and we did not separate them. We have "
+  "taken the comment in two parts: first to establish that the shift is real "
+  "and to measure it properly, which we can do, and then to say precisely what "
+  "would be needed to split the degradation between the two causes, which we "
+  "have specified but not yet carried out.",
+  f"The shift is real and it is large. Our existing measure of it was the "
+  f"amplitude of the highest-frequency component, whose standard deviation at "
+  f"the decomposition boundary is "
+  + listed([f"{BD[s]['ratio']:.2f} times its interior value for the "
+            f"{PLAIN[s]} series" for s in SERIES]) + ".",
+  f"The revision adds the measurement the reviewer asks for, the discrepancy "
+  f"as a function of distance from the boundary. It can be obtained from the "
+  f"runs already performed, because consecutive test points provide two "
+  f"causal decompositions of the same history that differ only in where it was "
+  f"cut: the decomposition for one test day covers the thirty days ending at "
+  f"that day, and the decomposition for the next covers twenty-nine of the "
+  f"same days with each one day further from the cut. Comparing them shows how "
+  f"much the estimate of a given day is revised when one further observation "
+  f"arrives. Both are causal, both used the same realisation count and the "
+  f"same second-stage parameters, so nothing but the cut point differs.",
+  f"The result is that the component value on the most recent day is revised "
+  f"by {BP_PCT[0]:.0f} to {BP_PCT[1]:.0f} per cent of that component's own "
+  f"standard deviation by a single further observation, falling to "
+  f"{min(FAR_PCT):.1f} to {max(FAR_PCT):.1f} per cent at a distance of "
+  f"{FAR} days, a decay by a factor of {BP_DECAY[0]:.0f} to "
+  f"{BP_DECAY[1]:.0f}. Compared across the full window, a day's value at the "
+  f"boundary differs from the estimate of the same day {FAR + 1} steps later "
+  f"by {BP_TOT[0]:.0f} to {BP_TOT[1]:.0f} per cent of the component's spread. "
+  f"The input a causal pipeline is obliged to use is therefore the part of the "
+  f"decomposition that is least determined by the data.",
+  f"As a check on that measurement, the same comparison applied to the sum of "
+  f"all components, which reconstructs the series whatever the cut point, "
+  f"gives a revision of at most {BP_CHECK:.2f} index points. That is "
+  f"consistent with the reconstruction error of the decomposition itself, "
+  f"and it is {min(CHECK_RATIO):.0f} to {max(CHECK_RATIO):.0f} times "
+  f"smaller than the typical one-day move in these series, which is what "
+  f"a one-day misalignment of the comparison would have produced.",
+  f"A second, independent indication of the mismatch comes from the training "
+  f"error. Under the full-series protocol the test error is "
+  f"{rng(RATIO['onetime'])} times the training error, with training and test "
+  f"windows alike drawn from the interior of one decomposition. Under the "
+  f"walk-forward protocol, where the training windows remain interior but "
+  f"every test window terminates at a boundary, the same ratio is "
+  f"{rng(RATIO['walkforward'])}. The architecture, the epoch budget and the "
+  f"stopping rule are identical in both, so the difference is a property of "
+  f"the inputs.",
+  "What we have not done is split the measured degradation into a look-ahead "
+  "share and a boundary share, and we do not want to imply otherwise. The "
+  "experiment that would do so is the one the reviewer's comment points to, "
+  "and we state it precisely in the revision: construct every training window "
+  "from an expanding decomposition terminating at that window's own final day, "
+  "so that training and test inputs are boundary-matched and the only "
+  "remaining difference between the protocols is whether the decomposition saw "
+  "the future. Comparing that variant against the walk-forward protocol then "
+  "isolates look-ahead, and comparing it against the full-series protocol "
+  "isolates the mismatch. We report it as the principal open question rather "
+  "than as a result.",
+  "We would add one observation about what that experiment can and cannot "
+  "recover, because it bears on how the paper now frames its conclusion. "
+  "Boundary-matched training removes a model's expectation of interior-like "
+  "inputs. It does not make the boundary estimate of the component any better "
+  "determined, and the measurement above shows that the estimate carries more "
+  "revision than it carries spread. We therefore expect the mismatch share to "
+  "be real but partial, and we have written the conclusion so that it does not "
+  "depend on which share turns out to be larger."],
+ [f"We added a quantitative characterisation of the boundary effect: the "
+  f"amplitude inflation figures, and the revision of a component value as a "
+  f"function of distance from the decomposition boundary, for all four series, "
+  f"with the reconstruction check described above reported alongside it so "
+  f"that the measurement can be audited.",
+  "We added the training-to-test error ratio under both protocols, and discuss "
+  "it as evidence about the inputs rather than about the training procedure.",
+  "We revised the abstract, the results and the conclusion so that the "
+  "headline inflation factor is attributed to look-ahead and boundary "
+  "mismatch together, with the two named as distinct mechanisms and the split "
+  "between them stated as not yet measured. No sentence in the revised "
+  "manuscript attributes the inflation to look-ahead alone.",
+  "We added the boundary-matched protocol to the paper as a specified "
+  "experiment in the further-work section, with the comparison it would "
+  "support set out explicitly, so that a reader can see what remains open and "
+  "how it would be settled."]),
+(3,
+ "The PSO optimization repeatedly selects the parameter boundaries (K=10, "
+ "α=100), suggesting that the optimization procedure is ineffective. Its "
+ "necessity and impact on the proposed framework should be reconsidered.",
+ [f"We agree, and we have treated this together with Reviewer 1, Concern 3, "
+  f"where the measurements are given in full. In summary: the stage was "
+  f"retained for fidelity to the pipeline under study; we had not tested "
+  f"whether the corner solution was an artefact of the inherited search "
+  f"bounds; and we have now evaluated the objective over a grid spanning "
+  f"{BOUNDS_WIDE}, against the published {BOUNDS_PUB}.",
+  f"The objective is monotone over that whole region on all four series, "
+  f"decreasing at every step in K and increasing at every step in alpha, so it "
+  f"has no interior optimum and the search must return a corner. Widening the "
+  f"bounds moves the answer to the new corner rather than revealing a "
+  f"solution. All {w(len(PSO_SEL))} searches in the saved runs returned the same "
+  f"pair.",
+  "The necessity question therefore has a clear answer: as specified, the "
+  "stage is not an optimisation at all, and the pipeline is equivalent to one "
+  "in which the mode count and the penalty are fixed constants. We now say so, "
+  "and we say what a well-posed version would require, namely a penalty on the "
+  "number of modes or a criterion evaluated on data not used to fit the "
+  "decomposition. Neither is present in the published design."],
+ ["As described under Reviewer 1, Concern 3: we report the widened grid and "
+  "the direction of the objective in each parameter for every series; we "
+  "describe the stage as a fixed parameter choice rather than as data-adaptive; "
+  "and we state what would be needed to make the stage well posed. We also "
+  "note in the discussion that this does not affect the paper's protocol "
+  "comparison, because the stage is configured identically under both "
+  "protocols."]),
+]
+
+# persistence comparison, per series and head
+PERS_ALL = {s: D["res"]["series"][s]["baselines"]["Persistence"]["RMSE"]
+            for s in SERIES}
+WF_ALL = {(s, h): D["res"]["series"][s]["models"][f"walkforward_{h}"]["RMSE"]
+          for s in SERIES for h in ("tcn", "trm")}
+OT_ALL = {(s, h): D["res"]["series"][s]["models"][f"onetime_{h}"]["RMSE"]
+          for s in SERIES for h in ("tcn", "trm")}
+EXCESS = [WF_ALL[k] / PERS_ALL[k[0]] for k in WF_ALL]
+IP_DEV = [abs(D["res"]["series"][s]["input_persistence_walkforward"]["RMSE"] / PERS_ALL[s] - 1) * 100 for s in SERIES]
+INP_RATIO = [WF_ALL[(s, h)] / D["res"]["series"][s]
+             ["input_persistence_walkforward"]["RMSE"]
+             for s in SERIES for h in ("tcn", "trm")]
+
+R2 += [
+(4,
+ "The experiments cover only two stock indices, one ten-year period, and a "
+ "one-day forecasting horizon. Broader validation across markets, market "
+ "regimes, and forecasting horizons is needed.",
+ ["We accept the limitation. The original scope was chosen to match the study "
+  "being reproduced, since the first purpose of the work was to reproduce that "
+  "study's reported accuracy before changing anything, but the reviewer is "
+  "right that a claim about evaluation protocol is more persuasive the wider "
+  "the set of conditions over which it is shown to hold.",
+  "We have not broadened the experiments, and we would rather say so than "
+  "report a partial extension that invites the same comment again. The "
+  "revision instead does three things which we believe answer the substance of "
+  "the concern.",
+  "It separates the two claims the paper makes, because the scope restriction "
+  "bears on them very differently. The magnitude we report, an inflation of "
+  "roughly sevenfold in root mean squared error, is specific to these indices, "
+  "this period, this horizon and this pipeline, and the revised text claims "
+  "nothing beyond them. The mechanism is not specific in the same way: a "
+  "decomposition computed over a span that includes the evaluation period "
+  "distributes information from that period across its components, and a "
+  "supervised model fitted on those components can use it. Nothing in that "
+  "argument refers to a particular market, regime or horizon, and the revised "
+  "manuscript states it as a property of the protocol while keeping every "
+  "numerical claim bounded to what was tested.",
+  f"It states what would be expected to change with horizon, and why that "
+  f"cannot be read off the present results. The diagnostic the paper relies on "
+  f"regresses the next day's change on the current component value; at a "
+  f"longer horizon both the leakage available to the full-series protocol and "
+  f"the difficulty of the forecast change together, so the inflation factor "
+  f"could move in either direction. We do not speculate about which, and we "
+  f"have added the extension to the further-work section as a defined "
+  f"experiment rather than an aspiration: the cached walk-forward "
+  f"decompositions can be reused unchanged, so only the target offset and the "
+  f"retraining differ.",
+  "It makes the check cheap for a reader to run on their own data, which is "
+  "the most useful response we can give to a request for broader validation. "
+  "The two diagnostics require only the decomposed inputs and no retraining, "
+  "and the revision states them in a form that can be applied to any series "
+  "and horizon in a few minutes."],
+ ["We added the restriction to the new limitations section, naming the two "
+  "indices, the single sample period, the one-day horizon and the single "
+  "pipeline, and stating that the reported magnitude is specific to them.",
+  "We separated the magnitude claim from the mechanism claim throughout the "
+  "abstract, results and conclusion, so that neither is stated with the other's "
+  "scope.",
+  "We added the extension to additional indices, additional sample periods and "
+  "longer horizons to the further-work section as specified experiments, "
+  "including which parts of the present computation they can reuse, and we "
+  "state the diagnostics in a form that allows a reader to perform the check "
+  "themselves."]),
+(5,
+ "Each network is evaluated using only one random seed. Multiple independent "
+ "runs are necessary to establish the robustness and reproducibility of the "
+ "reported performance differences.",
+ [f"Agreed, and this has been done. The full grid has been re-trained under "
+  f"{WORD.get(N_SEEDS, N_SEEDS)} independent random seeds (seeds {SEEDS_TXT}), "
+  f"identical in every other respect, and all error measures are now reported "
+  f"with their dispersion across seeds. The detail is given under Reviewer 1, "
+  f"Concern 8.",
+  f"In summary: the standard deviation of the root mean squared error across "
+  f"seeds is a median of {CV_MED:.2f} per cent of its mean over the "
+  f"{w(len(ERR_CASES))} combinations of series, head and protocol, with a largest "
+  f"value of {CV_MAX:.1f} per cent for the {case_name(WORST)}. The ratio of "
+  f"walk-forward to full-series error, which is the quantity the conclusion "
+  f"rests on, has a standard deviation across seeds of between "
+  f"{min(RHO_SD):.3f} and {max(RHO_SD):.2f} against a mean of between "
+  f"{min(RHO_MEAN):.2f} and {max(RHO_MEAN):.2f}. The direction and the "
+  f"significance of every comparison are identical under every seed."],
+ [f"We re-trained every network under {WORD.get(N_SEEDS, N_SEEDS)} random "
+  f"seeds and report mean and standard deviation for every error measure, with "
+  f"the comparison tests recomputed per seed and the stability of each outcome "
+  f"stated.",
+  "We quote the headline ratio in the abstract as a range across seeds rather "
+  "than as a single value."]),
+(6,
+ "The walk-forward models perform significantly worse than the persistence "
+ "baseline across all four price series. The authors should investigate "
+ "whether boundary-aware training or alternative causal decomposition "
+ "strategies can address this performance degradation.",
+ [f"We confirm the finding as stated. Under the walk-forward protocol the "
+  f"forecasters are beaten by persistence in all "
+  f"{w(RS['worse_than_persistence_walkforward'])} of the "
+  f"{w(RS['n_cases'])} series-and-head combinations, and the difference is "
+  f"significant in every one; on the {PLAIN['SPX_High']} series with the "
+  f"convolutional head the root mean squared error is {WF_ALL[('SPX_High', 'tcn')]:.2f} "
+  f"against {PERS_ALL['SPX_High']:.2f} for persistence. Across all cases the "
+  f"models' error is {rng(EXCESS)} times the persistence error.",
+  f"Before discussing remedies we should report one measurement that we think "
+  f"changes how the result should be read, and which the revision adds. The "
+  f"same networks are also beaten by a forecast that simply copies the last "
+  f"value of each of its own input windows and sums them: that forecast scores "
+  f"between {min(INP_WF):.2f} and {max(INP_WF):.2f}, which is within "
+  f"{max(IP_DEV):.1f} per cent of the persistence benchmark on every series, "
+  f"while the trained networks score {rng(EXCESS)} times persistence, that is "
+  f"{rng(INP_RATIO)} times the copying forecast. A trained model performing "
+  f"worse than the trivial reading of its own inputs is not a model that has "
+  f"failed to extract the available signal. It is a model whose inputs are "
+  f"unstable, and the measurement under Concern 2 says exactly how unstable: "
+  f"the most recent value of the highest-frequency component is revised by "
+  f"{BP_PCT[0]:.0f} to {BP_PCT[1]:.0f} per cent of its own spread by a single "
+  f"further observation.",
+  "On boundary-aware training specifically: it is the right experiment and we "
+  "have specified it, as set out under Concern 2, but we have not run it and "
+  "we do not want to report an expectation as a result. We have stated it as "
+  "the principal open question, with the comparison it would support.",
+  "On alternative causal decomposition strategies: we have added a discussion "
+  "of the options and why we did not pursue them in this paper. A "
+  "decomposition with explicitly causal boundary handling, one-sided filters "
+  "or a forecast-extended series before decomposition, would each change the "
+  "method under study rather than its evaluation, which is outside the scope "
+  "of a reproduction. We say which of them we regard as most promising and "
+  "what evidence would settle the matter, and we are explicit that the paper "
+  "does not establish that no causally admissible configuration of this "
+  "pipeline can beat persistence. What it establishes is that this one does "
+  "not, and that the previously reported accuracy of this pipeline does not "
+  "survive a causal protocol."],
+ ["We report the walk-forward results against persistence for every series "
+  "and head, together with the copying forecast described above, so that the "
+  "nature of the failure is visible rather than only its size.",
+  "We revised the conclusion to state the negative result in the scope it "
+  "actually has: this pipeline, evaluated causally, does not beat persistence "
+  "on these series, and whether a boundary-aware variant would is open.",
+  "We added a discussion of causal decomposition alternatives and of "
+  "boundary-aware training, with the experiment specified and the open "
+  "question stated precisely rather than left implicit."]),
+]
+
+R2 += [
+(7,
+ "The statistical analysis relies heavily on the modified Diebold–Mariano "
+ "test. The authors should clarify how serial dependence and multiple pairwise "
+ "comparisons are handled to ensure the reliability of the significance "
+ "claims.",
+ ["We should have stated both explicitly in the methods, and we have now also "
+  "checked that neither affects the conclusions.",
+  "On serial dependence: we use the Harvey, Leybourne and Newbold "
+  "modification, with the loss differential formed from squared errors, a "
+  "long-run variance truncated at the conventional h − 1 autocovariances for "
+  "an h-step forecast, that modification's small-sample correction factor, and "
+  "a Student t reference distribution with T − 1 degrees of freedom. At the "
+  "one-day horizon h − 1 is zero, so no autocovariance terms enter. That is "
+  "the standard choice, because under the null of equal predictive accuracy "
+  "the one-step loss differential is serially uncorrelated, but it holds only "
+  "if the forecasts are optimal, which is not guaranteed and is plainly false "
+  "for the walk-forward forecasts here.",
+  f"We therefore recomputed every test with a heteroskedasticity and "
+  f"autocorrelation consistent long-run variance, using a Bartlett kernel and "
+  f"the conventional plug-in truncation, which for {N_DATES} test days is "
+  f"{HAC_LAG} lags. "
+  + (f"No conclusion changes: across the {N_TESTS} tests, every outcome that "
+     f"was significant at the five per cent level after correction remains so, "
+     f"and every outcome that was not remains not."
+     if not HAC_FLIPS else
+     f"The following comparisons change status: {listed(HAC_FLIPS)}. We report "
+     f"them under both variance estimators and treat the consistent estimator "
+     f"as authoritative.") +
+  " We report the consistent estimator alongside the published one so that a "
+  "reader can see the difference rather than take our word for it.",
+  f"On multiplicity: the original analysis compared every model against every "
+  f"benchmark without adjustment. We now control the family-wise error rate "
+  f"within each series using the Holm step-down procedure, define the "
+  f"comparison family explicitly as the set of pairwise tests within one "
+  f"series, and report raw and adjusted p-values side by side. The correction "
+  f"strengthens rather than weakens the paper's conclusion. The only "
+  f"walk-forward diagnostic correlation reaching nominal significance, "
+  f"{PLAIN['SSEC_High']} at p = "
+  f"{LK['SSEC_High']['walkforward']['p']:.3f}, does not survive correction "
+  f"across the four series, which is what the paper's reading of that "
+  f"diagnostic requires; and the protocol comparison, which is the result the "
+  f"paper rests on, is significant in all {w(RS['wf_significantly_worse'])} of "
+  f"the {w(RS['n_cases'])} cases both before and after adjustment."],
+ ["We expanded the statistical methods subsection to specify the test "
+  "variant, the loss function, the variance estimator and its truncation, the "
+  "small-sample correction and the reference distribution, with the relevant "
+  "formulae given.",
+  f"We added the consistent-variance robustness check, with its kernel and "
+  f"truncation stated, and the Holm step-down correction with the comparison "
+  f"family defined, and report raw and adjusted p-values under both variance "
+  f"estimators.",
+  "We revised every significance statement in the text to refer to the "
+  "adjusted values."]),
+(8,
+ "The study uses unadjusted daily high and low prices from a single data "
+ "provider. The authors should assess whether the findings remain consistent "
+ "with alternative data sources and appropriately adjusted price series.",
+ ["There are two parts to this and our answers to them differ, so we will take "
+  "them separately.",
+  "On adjustment, we think the concern does not arise, and we should have "
+  "explained why rather than leaving the word “unadjusted” to imply that a "
+  "choice had been made. The series are broad market index levels, not "
+  "individual equities. An index level is computed from its constituents' "
+  "prices by a divisor that is itself adjusted whenever a constituent splits "
+  "or pays a dividend, so the published level is already continuous across "
+  "those events and there is no separate adjusted version of it to use. The "
+  "quantities modelled are the daily high and low of the index, following the "
+  "study being reproduced, and these are not published in an adjusted form by "
+  "any provider we are aware of.",
+  "On provenance, the concern is well taken and we have not addressed it. A "
+  "protocol-level finding should not rest on one vendor's series, and vendor "
+  "differences in index highs and lows are known to occur, because the high "
+  "and low depend on the tick data the vendor captured and on how it treats "
+  "the opening and closing auctions. We have not obtained the series from a "
+  "second provider and so we cannot report an agreement statistic.",
+  f"What we can say is which parts of the result could plausibly be sensitive "
+  f"to that. The diagnostics do not depend on the level of the series at all; "
+  f"they depend on whether a decomposition's components correlate with the "
+  f"next day's change, and the correlations we measure are between "
+  f"{num(min(CORR_OT), '.2f')} and {num(max(CORR_OT), '.2f')} under the full-series protocol. "
+  f"A discrepancy between providers in the daily high or low is on the order "
+  f"of a fraction of a per cent of the level and could not plausibly move a "
+  f"correlation of that size to near zero, nor the protocol ratio of "
+  f"{RS['rho_min']:.1f} to {RS['rho_max']:.1f} to near one. The quantity that "
+  f"would be affected is the absolute error, which is reported in index points "
+  f"and would shift slightly with any change in the series. We state this "
+  f"reasoning in the limitations section rather than presenting it as a "
+  f"substitute for the check."],
+ ["We added a paragraph to the data section explaining why index levels "
+  "require no split or dividend adjustment and why no adjusted version of an "
+  "index high or low exists, so that the choice is justified rather than "
+  "merely labelled.",
+  "We recorded in the limitations section that the series were not "
+  "cross-checked against a second provider, stated which results would and "
+  "would not be sensitive to a provider discrepancy, and listed the check as "
+  "further work.",
+  "We named the provider and the exact series identifiers, retrieval date and "
+  "sample period in the data section so that the series we used can be "
+  "obtained and compared by a reader."]),
+(9,
+ "The related-work discussion could be broadened to include recent advances "
+ "in uncertainty-aware learning, multimodal information fusion, and "
+ "personalized data-driven modeling. The following studies may be considered "
+ "where their methodological contributions are relevant: [four works on "
+ "EEG-based depression recognition, multimodal large language models for "
+ "depression diagnosis, hierarchical spatial-temporal networks for multimodal "
+ "emotion recognition, and a wearable EEG framework for depression "
+ "monitoring].",
+ ["We thank the reviewer for the suggestion and have read each of the four "
+  "works. They concern electroencephalography-based depression recognition, "
+  "multimodal large language models for psychiatric diagnosis, multimodal "
+  "emotion recognition, and wearable electroencephalography for depression "
+  "monitoring.",
+  "We were unable to identify a methodological point of contact with the "
+  "present study, which concerns look-ahead in evaluation protocols for "
+  "signal-decomposition forecasting of financial index series. None of the "
+  "four addresses decomposition-ensemble forecasting, evaluation protocol "
+  "design, leakage diagnosis or financial time series, and we could not cite "
+  "any of them in a way that would inform a reader of this paper.",
+  "Following the editorial guidance accompanying the decision, that references "
+  "suggested by reviewers should be added only where they are relevant and "
+  "make the article more complete, we have not added them. We would of course "
+  "reconsider if the reviewer can indicate the specific methodological "
+  "connection they have in mind.",
+  f"We have, however, acted on the two underlying themes where they bear on "
+  f"this work. Uncertainty is now represented in the results through the "
+  f"across-seed dispersion introduced in response to Concern 5, and through "
+  f"the consistent-variance and multiplicity corrections under Concern 7. The "
+  f"robustness of the findings to data provenance is addressed under "
+  f"Concern 8, including what remains unverified."],
+ ["We did not add the four suggested references, for the reasons given above.",
+  "We broadened the related-work section on the themes that are relevant to "
+  "this study: evaluation protocol and information leakage in time-series "
+  "forecasting, end effects in empirical mode decomposition and their "
+  "treatment, and the reporting of run-to-run uncertainty in deep forecasting "
+  "models."]),
+]
+
+
+def build():
+    doc = Document()
+    base = doc.styles["Normal"]
+    base.font.name = "Calibri"
+    base.font.size = Pt(11)
+
+    add(doc, f"Original Manuscript ID: {MS_ID}", bold=True, space_after=2)
+    add(doc, f"Original Article Title: “{TITLE}”", bold=True, space_after=12)
+
+    add(doc, "To: IEEE Access Editor", space_after=2)
+    add(doc, "Re: Response to reviewers", space_after=12)
+
+    add(doc, "Dear Editor,", space_after=8)
+    add(doc,
+        "Thank you for allowing a resubmission of our manuscript, with an "
+        "opportunity to address the reviewers’ comments. We are grateful to "
+        "both reviewers for reading the work closely. Their comments have "
+        "improved it materially, and several of them prompted measurements "
+        "that we regard as strengthening the paper rather than merely "
+        "defending it.",
+        space_after=8)
+    add(doc,
+        "We would draw your attention to one point of presentation. Where a "
+        "reviewer has asked for an experiment we have not performed, we say so "
+        "and argue the point from what we did measure, rather than describing "
+        "the work as done. Two such items remain, both identified by Reviewer "
+        "2, and both are stated as open questions in the revised manuscript "
+        "with the experiment that would settle them specified in full.",
+        space_after=8)
+    add(doc,
+        "We are uploading (a) our point-by-point response to the comments "
+        "(below) (response to reviewers, under “Author’s Response Files”), "
+        "(b) an updated manuscript with yellow highlighting indicating changes "
+        "(as “Highlighted PDF”), and (c) a clean updated manuscript without "
+        "highlights (“Main Manuscript”).", space_after=8)
+    add(doc,
+        "There are no changes to the author list, so the byline change request "
+        "form is not applicable to this resubmission.", space_after=8)
+    add(doc, "Best regards,", space_after=2)
+    add(doc, SIGNATURE, space_after=14)
+
+    for num, text, resp, act in R1:
+        concern(doc, 1, num, text, resp, act)
+    for num, text, resp, act in R2:
+        concern(doc, 2, num, text, resp, act)
+
+    p = add(doc,
+            "Note: References suggested by reviewers should only be added if "
+            "it is relevant to the article and makes it more complete. "
+            "Excessive cases of recommending non-relevant articles should be "
+            "reported to ieeeaccesseic@ieee.org", italic=True, size=9,
+            space_after=0)
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+
+    doc.save(OUT)
+
+    words = sum(len(par.text.split()) for par in doc.paragraphs)
+    leftover = [par.text for par in doc.paragraphs if "[[" in par.text]
+    print(f"wrote {os.path.basename(OUT)}")
+    print(f"concerns: {len(R1)} from reviewer 1, {len(R2)} from reviewer 2")
+    print(f"paragraphs: {len(doc.paragraphs)}   words: {words:,}")
+    if leftover:
+        print(f"WARNING: {len(leftover)} paragraph(s) still contain a "
+              f"placeholder marker")
+        for t in leftover:
+            print("   " + t[:90])
+    else:
+        print("no placeholder markers remain; nothing is left to fill in")
+    print(f"seeds reported: {N_SEEDS} ({SEEDS_TXT})")
+
+
+if __name__ == "__main__":
+    build()

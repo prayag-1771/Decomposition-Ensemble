@@ -1,0 +1,162 @@
+{
+ "counts": [
+  20,
+  50
+ ],
+ "seed": 0,
+ "second_stage_held_fixed": {
+  "K": 10,
+  "alpha": 100.0
+ },
+ "note": "one decomposition of the same training portion at each realisation count, second-stage parameters fixed at the values every saved search returned",
+ "series": {
+  "SPX_High": {
+   "train_end": 2015,
+   "days": 2015,
+   "n20": {
+    "components": 17,
+    "K": 10,
+    "alpha": 100.0,
+    "seconds": 3.7,
+    "recon_max_err": 3.666547354562681,
+    "hf_std": 16.08634545204247,
+    "oos_skill_vs_persistence": 0.3147499679606677,
+    "corr_hf_nextchange": -0.5905778876635356
+   },
+   "n50": {
+    "components": 17,
+    "K": 10,
+    "alpha": 100.0,
+    "seconds": 6.7,
+    "recon_max_err": 4.1253252802771385,
+    "hf_std": 15.56443826573748,
+    "oos_skill_vs_persistence": 0.35415092499452916,
+    "corr_hf_nextchange": -0.6161543754272143
+   },
+   "agreement_between_counts": {
+    "correlation": 0.9560419696123903,
+    "rms_difference": 4.72244417064369,
+    "rms_difference_pct_of_signal": 29.353975696767275,
+    "std_a": 16.08634545204247,
+    "std_b": 15.56443826573748,
+    "std_ratio": 0.9675558884483161
+   }
+  },
+  "SPX_Low": {
+   "train_end": 2015,
+   "days": 2015,
+   "n20": {
+    "components": 17,
+    "K": 10,
+    "alpha": 100.0,
+    "seconds": 3.4,
+    "recon_max_err": 6.3423544299012065,
+    "hf_std": 17.856814107402126,
+    "oos_skill_vs_persistence": 0.3403801692534387,
+    "corr_hf_nextchange": -0.5881684476732641
+   },
+   "n50": {
+    "components": 17,
+    "K": 10,
+    "alpha": 100.0,
+    "seconds": 6.6,
+    "recon_max_err": 5.780615175901403,
+    "hf_std": 17.21012408803544,
+    "oos_skill_vs_persistence": 0.3418675035635752,
+    "corr_hf_nextchange": -0.6069774631465579
+   },
+   "agreement_between_counts": {
+    "correlation": 0.9613025580681149,
+    "rms_difference": 4.9217179323423395,
+    "rms_difference_pct_of_signal": 27.556709943765707,
+    "std_a": 17.856814107402126,
+    "std_b": 17.21012408803544,
+    "std_ratio": 0.9637846921921746
+   }
+  },
+  "SSEC_High": {
+   "train_end": 1945,
+   "days": 1945,
+   "n20": {
+    "components": 17,
+    "K": 10,
+    "alpha": 100.0,
+    "seconds": 3.3,
+    "recon_max_err": 2.0720053516743064,
+    "hf_std": 12.747270171009236,
+    "oos_skill_vs_persistence": 0.37666259878935593,
+    "corr_hf_nextchange": -0.6075942037004132
+   },
+   "n50": {
+    "components": 17,
+    "K": 10,
+    "alpha": 100.0,
+    "seconds": 5.6,
+    "recon_max_err": 2.570589656986158,
+    "hf_std": 12.511363285134022,
+    "oos_skill_vs_persistence": 0.41683272954017747,
+    "corr_hf_nextchange": -0.6208367504436165
+   },
+   "agreement_between_counts": {
+    "correlation": 0.9847783521127982,
+    "rms_difference": 2.2163254598399806,
+    "rms_difference_pct_of_signal": 17.386667330215783,
+    "std_a": 12.747270171009236,
+    "std_b": 12.511363285134022,
+    "std_ratio": 0.9814935368349116
+   }
+  },
+  "SSEC_Low": {
+   "train_end": 1945,
+   "days": 1945,
+   "n20": {
+    "components": 17,
+    "K": 10,
+    "alpha": 100.0,
+    "seconds": 3.4,
+    "recon_max_err": 2.3268354345314037,
+    "hf_std": 15.027730418301816,
+    "oos_skill_vs_persistence": 0.31988927114172083,
+    "corr_hf_nextchange": -0.6246110827407667
+   },
+   "n50": {
+    "components": 17,
+    "K": 10,
+    "alpha": 100.0,
+    "seconds": 6.2,
+    "recon_max_err": 3.1923326346163776,
+    "hf_std": 14.776616712872078,
+    "oos_skill_vs_persistence": 0.3657615408418101,
+    "corr_hf_nextchange": -0.6357635866939193
+   },
+   "agreement_between_counts": {
+    "correlation": 0.9861335918953811,
+    "rms_difference": 2.4944711030076476,
+    "rms_difference_pct_of_signal": 16.59895513964903,
+    "std_a": 15.027730418301816,
+    "std_b": 14.776616712872078,
+    "std_ratio": 0.9832899780312858
+   }
+  }
+ },
+ "protocol_effect_for_comparison": {
+  "SPX_High": 2.646869971488512,
+  "SPX_Low": 2.590863276096771,
+  "SSEC_High": 3.2980070689219447,
+  "SSEC_Low": 2.4796412694790537
+ },
+ "verdict": {
+  "realisation_count_amplitude_change_pct": [
+   1.6710021968714184,
+   3.6215307807825448
+  ],
+  "realisation_count_waveform_difference_pct": [
+   16.59895513964903,
+   29.353975696767275
+  ],
+  "protocol_boundary_amplitude_ratio": [
+   2.4796412694790537,
+   3.2980070689219447
+  ]
+ }
+}

@@ -1,0 +1,26 @@
+device: cuda | torch 2.6.0+cu124 | NVIDIA GeForce GTX 1650
+23:35:30  onetime_SPX_High       trm c07  loss 0.006309  144 epochs   411 s  peak  420 MB
+23:42:40  onetime_SPX_High       trm c11  loss 0.010762  150 epochs   430 s  peak  408 MB
+23:47:46  walkforward_SPX_High   trm c04  loss 0.017185   98 epochs   305 s  peak  410 MB
+23:55:42  walkforward_SPX_High   trm c09  loss 0.049676  150 epochs   476 s  peak  410 MB
+00:01:26  onetime_SPX_Low        trm c01  loss 0.027650  126 epochs   343 s  peak  410 MB
+device: cuda | torch 2.6.0+cu124 | NVIDIA GeForce GTX 1650
+00:19:42  onetime_SPX_Low        trm c00  loss 0.030964  150 epochs   280 s  peak  420 MB
+00:23:24  onetime_SPX_Low        trm c11  loss 0.012037  133 epochs   222 s  peak  408 MB
+00:28:00  onetime_SPX_Low        trm c14  loss 0.008038  150 epochs   276 s  peak  410 MB
+00:32:20  walkforward_SPX_Low    trm c04  loss 0.016562  150 epochs   259 s  peak  410 MB
+00:36:31  walkforward_SPX_Low    trm c09  loss 0.022578  150 epochs   251 s  peak  410 MB
+00:40:47  walkforward_SPX_Low    trm c14  loss 0.003389  150 epochs   255 s  peak  410 MB
+00:44:14  onetime_SSEC_High      trm c03  loss 0.020124  131 epochs   207 s  peak  406 MB
+00:47:51  onetime_SSEC_High      trm c09  loss 0.044419  138 epochs   217 s  peak  406 MB
+00:50:54  onetime_SSEC_High      trm c13  loss 0.004956  117 epochs   183 s  peak  406 MB
+00:54:47  walkforward_SSEC_High  trm c01  loss 0.023520  150 epochs   232 s  peak  406 MB
+00:58:44  walkforward_SSEC_High  trm c06  loss 0.005657  150 epochs   237 s  peak  406 MB
+01:02:39  walkforward_SSEC_High  trm c11  loss 0.011563  150 epochs   235 s  peak  406 MB
+01:06:33  onetime_SSEC_Low       trm c00  loss 0.034330  150 epochs   234 s  peak  406 MB
+01:10:28  onetime_SSEC_Low       trm c05  loss 0.009612  150 epochs   235 s  peak  406 MB
+01:14:25  onetime_SSEC_Low       trm c10  loss 0.068811  150 epochs   237 s  peak  406 MB
+01:17:31  onetime_SSEC_Low       trm c15  loss 0.003535  118 epochs   186 s  peak  406 MB
+01:21:01  walkforward_SSEC_Low   trm c03  loss 0.020190  132 epochs   209 s  peak  406 MB
+01:24:59  walkforward_SSEC_Low   trm c07  loss 0.006278  150 epochs   238 s  peak  406 MB
+01:28:53  walkforward_SSEC_Low   trm c12  loss 0.005670  150 epochs   234 s  peak  406 MB

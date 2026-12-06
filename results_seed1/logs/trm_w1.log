@@ -1,0 +1,57 @@
+device: cuda | torch 2.6.0+cu124 | NVIDIA GeForce GTX 1650
+23:28:39  FAILED onetime_SPX_High trm c04
+Traceback (most recent call last):
+  File "G:\VSC_NEW\CONFERENCE\Decomposition_Forecasting\prayag\run_training.py", line 245, in worker
+    info, peak, secs = train_part(tag, head, c, device, epochs, seed, fused, amp)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "G:\VSC_NEW\CONFERENCE\Decomposition_Forecasting\prayag\run_training.py", line 101, in train_part
+    p_te, p_tr, info = train_component(
+                       ^^^^^^^^^^^^^^^^
+  File "G:\VSC_NEW\CONFERENCE\Decomposition_Forecasting\prayag\..\shared\models.py", line 192, in train_component
+    model = Forecaster(head).to(dev)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\praya\AppData\Local\Programs\Python\Python311\Lib\site-packages\torch\nn\modules\module.py", line 1343, in to
+    return self._apply(convert)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\praya\AppData\Local\Programs\Python\Python311\Lib\site-packages\torch\nn\modules\module.py", line 903, in _apply
+    module._apply(fn)
+  File "C:\Users\praya\AppData\Local\Programs\Python\Python311\Lib\site-packages\torch\nn\modules\module.py", line 903, in _apply
+    module._apply(fn)
+  File "C:\Users\praya\AppData\Local\Programs\Python\Python311\Lib\site-packages\torch\nn\modules\rnn.py", line 285, in _apply
+    ret = super()._apply(fn, recurse)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\praya\AppData\Local\Programs\Python\Python311\Lib\site-packages\torch\nn\modules\module.py", line 930, in _apply
+    param_applied = fn(param)
+                    ^^^^^^^^^
+  File "C:\Users\praya\AppData\Local\Programs\Python\Python311\Lib\site-packages\torch\nn\modules\module.py", line 1329, in convert
+    return t.to(
+           ^^^^^
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+23:35:14  onetime_SPX_High       trm c08  loss 0.012734  139 epochs   394 s  peak  420 MB
+23:41:40  onetime_SPX_High       trm c10  loss 0.079077  141 epochs   386 s  peak  408 MB
+23:48:22  walkforward_SPX_High   trm c01  loss 0.029264  131 epochs   401 s  peak  410 MB
+23:56:16  walkforward_SPX_High   trm c10  loss 0.059424  150 epochs   474 s  peak  410 MB
+device: cuda | torch 2.6.0+cu124 | NVIDIA GeForce GTX 1650
+00:19:39  onetime_SPX_Low        trm c06  loss 0.010655  150 epochs   277 s  peak  420 MB
+00:23:39  onetime_SPX_Low        trm c09  loss 0.042993  144 epochs   240 s  peak  408 MB
+00:26:03  onetime_SPX_Low        trm c15  loss 0.365078   83 epochs   144 s  peak  410 MB
+00:29:24  walkforward_SPX_Low    trm c01  loss 0.050005  103 epochs   200 s  peak  410 MB
+00:33:36  walkforward_SPX_Low    trm c06  loss 0.012166  150 epochs   252 s  peak  410 MB
+00:37:48  walkforward_SPX_Low    trm c11  loss 0.009922  150 epochs   253 s  peak  410 MB
+00:41:47  onetime_SSEC_High      trm c00  loss 0.039423  150 epochs   238 s  peak  406 MB
+00:45:42  onetime_SSEC_High      trm c05  loss 0.009271  150 epochs   235 s  peak  406 MB
+00:49:32  onetime_SSEC_High      trm c10  loss 0.081104  150 epochs   230 s  peak  406 MB
+00:53:22  onetime_SSEC_High      trm c15  loss 0.002811  150 epochs   230 s  peak  406 MB
+00:57:14  walkforward_SSEC_High  trm c03  loss 0.017866  150 epochs   232 s  peak  406 MB
+01:01:08  walkforward_SSEC_High  trm c08  loss 0.008309  150 epochs   233 s  peak  406 MB
+01:05:03  walkforward_SSEC_High  trm c13  loss 0.004550  150 epochs   236 s  peak  406 MB
+01:09:01  onetime_SSEC_Low       trm c02  loss 0.028774  150 epochs   237 s  peak  406 MB
+01:12:59  onetime_SSEC_Low       trm c07  loss 0.005264  150 epochs   238 s  peak  406 MB
+01:16:53  onetime_SSEC_Low       trm c13  loss 0.004284  150 epochs   234 s  peak  406 MB
+01:20:49  walkforward_SSEC_Low   trm c01  loss 0.023797  150 epochs   236 s  peak  406 MB
+01:24:42  walkforward_SSEC_Low   trm c06  loss 0.023119  149 epochs   233 s  peak  406 MB
+01:28:36  walkforward_SSEC_Low   trm c11  loss 0.010843  150 epochs   234 s  peak  406 MB

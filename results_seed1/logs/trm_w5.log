@@ -1,0 +1,5 @@
+device: cuda | torch 2.6.0+cu124 | NVIDIA GeForce GTX 1650
+23:35:12  onetime_SPX_High       trm c02  loss 0.031347  137 epochs   395 s  peak  420 MB
+23:42:13  onetime_SPX_High       trm c09  loss 0.021781  146 epochs   421 s  peak  408 MB
+23:50:06  walkforward_SPX_High   trm c03  loss 0.018800  150 epochs   473 s  peak  410 MB
+23:57:03  walkforward_SPX_High   trm c12  loss 0.005356  134 epochs   416 s  peak  410 MB

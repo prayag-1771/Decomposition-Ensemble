@@ -1,0 +1,294 @@
+seed 1  ->  G:\VSC_NEW\CONFERENCE\Decomposition_Forecasting\results_seed1
+epochs 150   free now 3756 MB
+
+[trm] 131 components, 8 workers
+[trm] 1/131 in   6.3 min     9.5/h   eta 824.3 min   free 2142 MB   workers 8
+[trm] 3/131 in   6.8 min    26.3/h   eta 292.2 min   free 2166 MB   workers 8
+[trm] 4/131 in   7.2 min    33.4/h   eta 228.3 min   free 2178 MB   workers 8
+[trm] 6/131 in   7.7 min    46.7/h   eta 160.6 min   free 1606 MB   workers 8
+[trm] 8/131 in   7.9 min    60.9/h   eta 121.2 min   free 2226 MB   workers 8
+[trm] 9/131 in  11.7 min    46.0/h   eta 159.0 min   free 2258 MB   workers 8
+[trm] 10/131 in  13.2 min    45.3/h   eta 160.2 min   free 2256 MB   workers 8
+[trm] 11/131 in  13.4 min    49.2/h   eta 146.3 min   free 2254 MB   workers 8
+[trm] 12/131 in  13.9 min    51.7/h   eta 138.1 min   free 2103 MB   workers 8
+[trm] 13/131 in  14.3 min    54.7/h   eta 129.5 min   free 2119 MB   workers 8
+[trm] 14/131 in  14.6 min    57.5/h   eta 122.1 min   free 2117 MB   workers 8
+[trm] 16/131 in  14.8 min    64.9/h   eta 106.3 min   free 2201 MB   workers 8
+[trm] 17/131 in  19.1 min    53.3/h   eta 128.4 min   free 2061 MB   workers 8
+[trm] 18/131 in  19.5 min    55.4/h   eta 122.3 min   free 2037 MB   workers 8
+[trm] 19/131 in  20.0 min    57.0/h   eta 117.8 min   free 2106 MB   workers 8
+[trm] 20/131 in  21.0 min    57.2/h   eta 116.5 min   free 2185 MB   workers 8
+[trm] 21/131 in  21.7 min    58.2/h   eta 113.5 min   free 2146 MB   workers 8
+[trm] 23/131 in  22.7 min    60.9/h   eta 106.5 min   free 2138 MB   workers 8
+[trm] 24/131 in  22.8 min    63.0/h   eta 101.8 min   free 2138 MB   workers 8
+[trm] 25/131 in  27.2 min    55.2/h   eta 115.3 min   free 2087 MB   workers 8
+[trm] 26/131 in  27.4 min    57.0/h   eta 110.6 min   free 2087 MB   workers 8
+[trm] 27/131 in  27.9 min    58.1/h   eta 107.4 min   free 2150 MB   workers 8
+[trm] 28/131 in  28.1 min    59.9/h   eta 103.2 min   free 2212 MB   workers 8
+[trm] 29/131 in  28.7 min    60.6/h   eta 101.1 min   free 2151 MB   workers 8
+[trm] 30/131 in  28.9 min    62.3/h   eta  97.3 min   free 2151 MB   workers 8
+[trm] 32/131 in  30.4 min    63.1/h   eta  94.1 min   free 2151 MB   workers 8
+[trm] 34/131 in  33.1 min    61.7/h   eta  94.4 min   free 2204 MB   workers 8
+seed 1  ->  G:\VSC_NEW\CONFERENCE\Decomposition_Forecasting\results_seed1
+epochs 150   free now 3935 MB
+
+[trm] 97 components, 5 workers
+[trm] 1/97 in   4.5 min    13.3/h   eta 432.2 min   free 2925 MB   workers 5
+[trm] 3/97 in   4.8 min    37.2/h   eta 151.7 min   free 2949 MB   workers 5
+[trm] 5/97 in   5.0 min    59.9/h   eta  92.2 min   free 2973 MB   workers 5
+[trm] 6/97 in   7.3 min    49.0/h   eta 111.4 min   free 2971 MB   workers 5
+[trm] 7/97 in   8.4 min    50.3/h   eta 107.4 min   free 2969 MB   workers 5
+[trm] 8/97 in   8.7 min    55.2/h   eta  96.7 min   free 2967 MB   workers 5
+[trm] 9/97 in   8.9 min    61.0/h   eta  86.6 min   free 2965 MB   workers 5
+[trm] 10/97 in   9.2 min    65.2/h   eta  80.0 min   free 2963 MB   workers 5
+[trm] 11/97 in  11.4 min    58.1/h   eta  88.9 min   free 2963 MB   workers 5
+[trm] 12/97 in  11.9 min    60.7/h   eta  84.1 min   free 2963 MB   workers 5
+[trm] 13/97 in  12.9 min    60.6/h   eta  83.2 min   free 2963 MB   workers 5
+[trm] 14/97 in  13.2 min    63.6/h   eta  78.3 min   free 2963 MB   workers 5
+[trm] 15/97 in  13.7 min    65.6/h   eta  75.0 min   free 2963 MB   workers 5
+[trm] 16/97 in  14.7 min    65.2/h   eta  74.5 min   free 2963 MB   workers 5
+[trm] 17/97 in  16.4 min    62.3/h   eta  77.1 min   free 2963 MB   workers 5
+[trm] 18/97 in  17.1 min    63.3/h   eta  74.9 min   free 2963 MB   workers 5
+[trm] 19/97 in  17.6 min    64.9/h   eta  72.1 min   free 2963 MB   workers 5
+[trm] 20/97 in  17.9 min    67.1/h   eta  68.9 min   free 2963 MB   workers 5
+[trm] 21/97 in  18.9 min    66.7/h   eta  68.4 min   free 2963 MB   workers 5
+[trm] 22/97 in  20.4 min    64.7/h   eta  69.5 min   free 2963 MB   workers 5
+[trm] 23/97 in  20.6 min    67.1/h   eta  66.2 min   free 2963 MB   workers 5
+[trm] 24/97 in  21.7 min    66.2/h   eta  66.1 min   free 2963 MB   workers 5
+[trm] 25/97 in  22.2 min    67.4/h   eta  64.1 min   free 2963 MB   workers 5
+[trm] 26/97 in  23.1 min    67.6/h   eta  63.0 min   free 2963 MB   workers 5
+[trm] 27/97 in  24.6 min    65.9/h   eta  63.7 min   free 2963 MB   workers 5
+[trm] 28/97 in  24.8 min    67.9/h   eta  61.0 min   free 2963 MB   workers 5
+[trm] 29/97 in  26.1 min    66.7/h   eta  61.2 min   free 2963 MB   workers 5
+[trm] 30/97 in  26.4 min    68.1/h   eta  59.0 min   free 2963 MB   workers 5
+[trm] 31/97 in  27.1 min    68.6/h   eta  57.7 min   free 2963 MB   workers 5
+[trm] 32/97 in  28.4 min    67.5/h   eta  57.8 min   free 2963 MB   workers 5
+[trm] 33/97 in  28.6 min    69.2/h   eta  55.5 min   free 2963 MB   workers 5
+[trm] 34/97 in  29.3 min    69.7/h   eta  54.2 min   free 2963 MB   workers 5
+[trm] 35/97 in  29.4 min    71.3/h   eta  52.2 min   free 2963 MB   workers 5
+[trm] 36/97 in  30.9 min    69.8/h   eta  52.4 min   free 2963 MB   workers 5
+[trm] 37/97 in  32.3 min    68.8/h   eta  52.4 min   free 2963 MB   workers 5
+[trm] 38/97 in  32.6 min    69.9/h   eta  50.6 min   free 2963 MB   workers 5
+[trm] 39/97 in  33.1 min    70.6/h   eta  49.3 min   free 2963 MB   workers 5
+[trm] 40/97 in  33.3 min    72.1/h   eta  47.4 min   free 2963 MB   workers 5
+[trm] 41/97 in  34.8 min    70.7/h   eta  47.5 min   free 2963 MB   workers 5
+[trm] 43/97 in  36.0 min    71.7/h   eta  45.2 min   free 2963 MB   workers 5
+[trm] 44/97 in  36.1 min    73.1/h   eta  43.5 min   free 2963 MB   workers 5
+[trm] 45/97 in  37.1 min    72.7/h   eta  42.9 min   free 2963 MB   workers 5
+[trm] 46/97 in  38.6 min    71.4/h   eta  42.8 min   free 2963 MB   workers 5
+[trm] 47/97 in  39.1 min    72.0/h   eta  41.6 min   free 2963 MB   workers 5
+[trm] 48/97 in  39.8 min    72.3/h   eta  40.6 min   free 2963 MB   workers 5
+[trm] 49/97 in  40.0 min    73.5/h   eta  39.2 min   free 2963 MB   workers 5
+[trm] 50/97 in  40.8 min    73.5/h   eta  38.4 min   free 2963 MB   workers 5
+[trm] 51/97 in  42.5 min    72.0/h   eta  38.3 min   free 2963 MB   workers 5
+[trm] 52/97 in  43.0 min    72.6/h   eta  37.2 min   free 2963 MB   workers 5
+[trm] 53/97 in  43.7 min    72.8/h   eta  36.2 min   free 2963 MB   workers 5
+[trm] 54/97 in  44.0 min    73.6/h   eta  35.0 min   free 2963 MB   workers 5
+[trm] 55/97 in  44.8 min    73.6/h   eta  34.2 min   free 2963 MB   workers 5
+[trm] 56/97 in  46.3 min    72.5/h   eta  33.9 min   free 2963 MB   workers 5
+[trm] 57/97 in  47.0 min    72.8/h   eta  33.0 min   free 2963 MB   workers 5
+[trm] 58/97 in  47.7 min    73.0/h   eta  32.1 min   free 2963 MB   workers 5
+[trm] 59/97 in  47.8 min    74.0/h   eta  30.8 min   free 2963 MB   workers 5
+[trm] 60/97 in  48.7 min    73.9/h   eta  30.0 min   free 2963 MB   workers 5
+[trm] 61/97 in  50.4 min    72.7/h   eta  29.7 min   free 2963 MB   workers 5
+[trm] 62/97 in  50.7 min    73.4/h   eta  28.6 min   free 2963 MB   workers 5
+[trm] 63/97 in  51.0 min    74.1/h   eta  27.5 min   free 2963 MB   workers 5
+[trm] 64/97 in  51.9 min    74.0/h   eta  26.7 min   free 2963 MB   workers 5
+[trm] 65/97 in  52.7 min    74.0/h   eta  25.9 min   free 2963 MB   workers 5
+[trm] 66/97 in  54.4 min    72.8/h   eta  25.5 min   free 2963 MB   workers 5
+[trm] 68/97 in  54.5 min    74.8/h   eta  23.3 min   free 2963 MB   workers 5
+[trm] 69/97 in  55.7 min    74.3/h   eta  22.6 min   free 2963 MB   workers 5
+[trm] 70/97 in  56.5 min    74.3/h   eta  21.8 min   free 2963 MB   workers 5
+[trm] 71/97 in  57.9 min    73.6/h   eta  21.2 min   free 2963 MB   workers 5
+[trm] 72/97 in  58.2 min    74.2/h   eta  20.2 min   free 2963 MB   workers 5
+[trm] 73/97 in  58.6 min    74.8/h   eta  19.2 min   free 2963 MB   workers 5
+[trm] 74/97 in  59.7 min    74.3/h   eta  18.6 min   free 2963 MB   workers 5
+[trm] 75/97 in  60.6 min    74.3/h   eta  17.8 min   free 2963 MB   workers 5
+[trm] 76/97 in  61.9 min    73.7/h   eta  17.1 min   free 2963 MB   workers 5
+[trm] 77/97 in  62.2 min    74.2/h   eta  16.2 min   free 2963 MB   workers 5
+[trm] 78/97 in  62.4 min    75.0/h   eta  15.2 min   free 2963 MB   workers 5
+[trm] 79/97 in  62.7 min    75.6/h   eta  14.3 min   free 2963 MB   workers 5
+[trm] 80/97 in  63.6 min    75.5/h   eta  13.5 min   free 2963 MB   workers 5
+[trm] 81/97 in  65.7 min    73.9/h   eta  13.0 min   free 2963 MB   workers 5
+[trm] 82/97 in  66.1 min    74.5/h   eta  12.1 min   free 2963 MB   workers 5
+[trm] 83/97 in  66.2 min    75.2/h   eta  11.2 min   free 2963 MB   workers 5
+[trm] 84/97 in  66.4 min    75.9/h   eta  10.3 min   free 2963 MB   workers 5
+[trm] 85/97 in  66.7 min    76.4/h   eta   9.4 min   free 2963 MB   workers 5
+[trm] 86/97 in  69.6 min    74.1/h   eta   8.9 min   free 2963 MB   workers 5
+[trm] 87/97 in  69.9 min    74.7/h   eta   8.0 min   free 2963 MB   workers 5
+[trm] 89/97 in  70.3 min    76.0/h   eta   6.3 min   free 2963 MB   workers 5
+[trm] 90/97 in  70.8 min    76.3/h   eta   5.5 min   free 2963 MB   workers 5
+[trm] 91/97 in  72.8 min    75.0/h   eta   4.8 min   free 2963 MB   workers 5
+[trm] 92/97 in  73.8 min    74.8/h   eta   4.0 min   free 2963 MB   workers 5
+[trm] 93/97 in  73.9 min    75.5/h   eta   3.2 min   free 3158 MB   workers 4
+[trm] 94/97 in  74.1 min    76.1/h   eta   2.4 min   free 3352 MB   workers 3
+[trm] 95/97 in  74.3 min    76.7/h   eta   1.6 min   free 3547 MB   workers 2
+[trm] 96/97 in  74.6 min    77.2/h   eta   0.8 min   free 3741 MB   workers 1
+[trm] 97/97 in  76.0 min    76.6/h   eta   0.0 min   free 3935 MB   workers 0
+[trm] pass finished: 131 parts present, 76.0 min
+[tcn] 131 components, 5 workers
+[tcn] 1/131 in   2.2 min    27.7/h   eta 281.9 min   free 2827 MB   workers 5
+[tcn] 5/131 in   2.3 min   128.4/h   eta  58.9 min   free 2963 MB   workers 5
+[tcn] 6/131 in   4.2 min    86.3/h   eta  86.9 min   free 2963 MB   workers 5
+[tcn] 10/131 in   4.3 min   138.2/h   eta  52.5 min   free 2963 MB   workers 5
+[tcn] 11/131 in   6.0 min   109.8/h   eta  65.6 min   free 2963 MB   workers 5
+[tcn] 15/131 in   6.3 min   141.8/h   eta  49.1 min   free 2827 MB   workers 5
+[tcn] 16/131 in   7.3 min   130.6/h   eta  52.8 min   free 2793 MB   workers 5
+[tcn] 20/131 in   8.4 min   143.6/h   eta  46.4 min   free 2929 MB   workers 5
+[tcn] 21/131 in   9.4 min   134.7/h   eta  49.0 min   free 2963 MB   workers 5
+[tcn] 22/131 in   9.5 min   138.6/h   eta  47.2 min   free 2963 MB   workers 5
+[tcn] 23/131 in  10.0 min   137.6/h   eta  47.1 min   free 2963 MB   workers 5
+[tcn] 25/131 in  10.4 min   144.7/h   eta  43.9 min   free 2963 MB   workers 5
+[tcn] 26/131 in  11.4 min   137.2/h   eta  45.9 min   free 2963 MB   workers 5
+[tcn] 27/131 in  11.5 min   140.4/h   eta  44.4 min   free 2963 MB   workers 5
+[tcn] 28/131 in  12.2 min   137.6/h   eta  44.9 min   free 2963 MB   workers 5
+[tcn] 30/131 in  12.4 min   145.4/h   eta  41.7 min   free 2963 MB   workers 5
+[tcn] 31/131 in  13.0 min   142.6/h   eta  42.1 min   free 2963 MB   workers 5
+[tcn] 32/131 in  13.4 min   143.5/h   eta  41.4 min   free 2963 MB   workers 5
+[tcn] 33/131 in  13.9 min   142.6/h   eta  41.2 min   free 2963 MB   workers 5
+[tcn] 34/131 in  14.2 min   143.4/h   eta  40.6 min   free 2963 MB   workers 5
+[tcn] 35/131 in  14.4 min   145.9/h   eta  39.5 min   free 2963 MB   workers 5
+[tcn] 36/131 in  15.1 min   143.4/h   eta  39.7 min   free 2963 MB   workers 5
+[tcn] 38/131 in  15.4 min   148.1/h   eta  37.7 min   free 2963 MB   workers 5
+[tcn] 39/131 in  16.1 min   145.6/h   eta  37.9 min   free 2963 MB   workers 5
+[tcn] 40/131 in  16.4 min   146.3/h   eta  37.3 min   free 2963 MB   workers 5
+[tcn] 42/131 in  17.1 min   147.6/h   eta  36.2 min   free 2963 MB   workers 5
+[tcn] 43/131 in  17.4 min   148.2/h   eta  35.6 min   free 2963 MB   workers 5
+[tcn] 44/131 in  18.2 min   144.7/h   eta  36.1 min   free 2963 MB   workers 5
+[tcn] 45/131 in  18.4 min   146.6/h   eta  35.2 min   free 2963 MB   workers 5
+[tcn] 48/131 in  19.1 min   150.9/h   eta  33.0 min   free 2963 MB   workers 5
+[tcn] 49/131 in  20.3 min   145.2/h   eta  33.9 min   free 2963 MB   workers 5
+[tcn] 50/131 in  20.4 min   146.9/h   eta  33.1 min   free 2963 MB   workers 5
+[tcn] 51/131 in  20.9 min   146.3/h   eta  32.8 min   free 2963 MB   workers 5
+[tcn] 53/131 in  21.1 min   150.8/h   eta  31.0 min   free 2963 MB   workers 5
+[tcn] 54/131 in  22.3 min   145.6/h   eta  31.7 min   free 2963 MB   workers 5
+[tcn] 56/131 in  22.4 min   149.8/h   eta  30.0 min   free 2963 MB   workers 5
+[tcn] 57/131 in  23.1 min   148.1/h   eta  30.0 min   free 2963 MB   workers 5
+[tcn] 58/131 in  23.3 min   149.6/h   eta  29.3 min   free 2963 MB   workers 5
+[tcn] 59/131 in  24.3 min   145.9/h   eta  29.6 min   free 2963 MB   workers 5
+[tcn] 61/131 in  24.4 min   149.8/h   eta  28.0 min   free 2867 MB   workers 5
+[tcn] 63/131 in  25.1 min   150.6/h   eta  27.1 min   free 2771 MB   workers 5
+[tcn] 64/131 in  26.1 min   147.1/h   eta  27.3 min   free 2723 MB   workers 5
+[tcn] 65/131 in  26.3 min   148.4/h   eta  26.7 min   free 2769 MB   workers 5
+[tcn] 66/131 in  26.5 min   149.7/h   eta  26.0 min   free 2815 MB   workers 5
+[tcn] 68/131 in  27.0 min   151.4/h   eta  25.0 min   free 2907 MB   workers 5
+[tcn] 69/131 in  28.1 min   147.2/h   eta  25.3 min   free 2953 MB   workers 5
+[tcn] 71/131 in  28.3 min   150.6/h   eta  23.9 min   free 2953 MB   workers 5
+[tcn] 72/131 in  28.8 min   150.0/h   eta  23.6 min   free 2955 MB   workers 5
+[tcn] 73/131 in  29.0 min   151.2/h   eta  23.0 min   free 2953 MB   workers 5
+[tcn] 74/131 in  30.0 min   148.2/h   eta  23.1 min   free 2953 MB   workers 5
+[tcn] 75/131 in  30.1 min   149.3/h   eta  22.5 min   free 2953 MB   workers 5
+[tcn] 76/131 in  30.3 min   150.5/h   eta  21.9 min   free 2953 MB   workers 5
+[tcn] 77/131 in  30.6 min   150.8/h   eta  21.5 min   free 2955 MB   workers 5
+[tcn] 78/131 in  30.8 min   151.9/h   eta  20.9 min   free 2953 MB   workers 5
+[tcn] 79/131 in  32.0 min   148.2/h   eta  21.0 min   free 2953 MB   workers 5
+[tcn] 81/131 in  32.1 min   151.2/h   eta  19.8 min   free 2953 MB   workers 5
+[tcn] 82/131 in  32.6 min   150.7/h   eta  19.5 min   free 2953 MB   workers 5
+[tcn] 83/131 in  32.8 min   151.7/h   eta  19.0 min   free 2953 MB   workers 5
+[tcn] 84/131 in  33.8 min   149.0/h   eta  18.9 min   free 2953 MB   workers 5
+[tcn] 86/131 in  34.0 min   151.8/h   eta  17.8 min   free 2953 MB   workers 5
+[tcn] 87/131 in  34.2 min   152.8/h   eta  17.3 min   free 2953 MB   workers 5
+[tcn] 88/131 in  34.5 min   153.1/h   eta  16.9 min   free 2953 MB   workers 5
+[tcn] 89/131 in  35.7 min   149.7/h   eta  16.8 min   free 2953 MB   workers 5
+[tcn] 91/131 in  35.8 min   152.4/h   eta  15.8 min   free 2953 MB   workers 5
+[tcn] 92/131 in  36.0 min   153.3/h   eta  15.3 min   free 2953 MB   workers 5
+[tcn] 93/131 in  36.5 min   152.8/h   eta  14.9 min   free 2953 MB   workers 5
+[tcn] 94/131 in  37.3 min   151.0/h   eta  14.7 min   free 2953 MB   workers 5
+[tcn] 95/131 in  37.5 min   151.9/h   eta  14.2 min   free 2953 MB   workers 5
+[tcn] 97/131 in  37.9 min   153.8/h   eta  13.3 min   free 2953 MB   workers 5
+[tcn] 98/131 in  38.4 min   153.3/h   eta  12.9 min   free 2955 MB   workers 5
+[tcn] 99/131 in  39.4 min   150.9/h   eta  12.7 min   free 2953 MB   workers 5
+[tcn] 100/131 in  39.5 min   151.8/h   eta  12.3 min   free 2953 MB   workers 5
+[tcn] 102/131 in  39.7 min   154.2/h   eta  11.3 min   free 2953 MB   workers 5
+[tcn] 103/131 in  39.9 min   155.0/h   eta  10.8 min   free 2953 MB   workers 5
+[tcn] 104/131 in  40.4 min   154.6/h   eta  10.5 min   free 2953 MB   workers 5
+[tcn] 105/131 in  41.0 min   153.5/h   eta  10.2 min   free 2953 MB   workers 5
+[tcn] 106/131 in  41.5 min   153.1/h   eta   9.8 min   free 2953 MB   workers 5
+[tcn] 108/131 in  41.7 min   155.4/h   eta   8.9 min   free 2953 MB   workers 5
+[tcn] 109/131 in  42.4 min   154.3/h   eta   8.6 min   free 2953 MB   workers 5
+[tcn] 110/131 in  42.9 min   153.9/h   eta   8.2 min   free 2953 MB   workers 5
+[tcn] 112/131 in  43.6 min   154.3/h   eta   7.4 min   free 2955 MB   workers 5
+[tcn] 114/131 in  43.7 min   156.5/h   eta   6.5 min   free 2953 MB   workers 5
+[tcn] 115/131 in  44.7 min   154.3/h   eta   6.2 min   free 2953 MB   workers 5
+[tcn] 116/131 in  45.4 min   153.3/h   eta   5.9 min   free 2953 MB   workers 5
+[tcn] 118/131 in  45.6 min   155.4/h   eta   5.0 min   free 3015 MB   workers 5
+[tcn] 119/131 in  45.7 min   156.1/h   eta   4.6 min   free 2953 MB   workers 5
+[tcn] 120/131 in  46.7 min   154.1/h   eta   4.3 min   free 2953 MB   workers 5
+[tcn] 122/131 in  47.4 min   154.4/h   eta   3.5 min   free 2955 MB   workers 5
+[tcn] 124/131 in  47.6 min   156.4/h   eta   2.7 min   free 2953 MB   workers 5
+[tcn] 125/131 in  48.6 min   154.4/h   eta   2.3 min   free 2953 MB   workers 5
+[tcn] 126/131 in  49.2 min   153.5/h   eta   2.0 min   free 2953 MB   workers 5
+[tcn] 129/131 in  49.4 min   156.6/h   eta   0.8 min   free 3408 MB   workers 3
+[tcn] 130/131 in  49.8 min   156.8/h   eta   0.4 min   free 3605 MB   workers 2
+[tcn] 131/131 in  50.3 min   156.4/h   eta   0.0 min   free 3801 MB   workers 1
+[tcn] pass finished: 131 parts present, 50.4 min
+
+assembling prediction files ...
+
+=== onetime_SPX_High | head=tcn | 16 components ===
+  RMSE     5.759 | MAE     4.210 | MAPE  0.0660% | R2  0.99992
+  wrote pred_onetime_SPX_High_tcn.npz
+
+=== onetime_SPX_High | head=trm | 16 components ===
+  RMSE     7.630 | MAE     5.691 | MAPE  0.0893% | R2  0.99986
+  wrote pred_onetime_SPX_High_trm.npz
+
+=== onetime_SPX_Low | head=tcn | 16 components ===
+  RMSE     7.666 | MAE     5.445 | MAPE  0.0866% | R2  0.99986
+  wrote pred_onetime_SPX_Low_tcn.npz
+
+=== onetime_SPX_Low | head=trm | 16 components ===
+  RMSE    11.290 | MAE     7.618 | MAPE  0.1214% | R2  0.99971
+  wrote pred_onetime_SPX_Low_trm.npz
+
+=== onetime_SSEC_High | head=tcn | 17 components ===
+  RMSE     7.119 | MAE     3.687 | MAPE  0.1023% | R2  0.99956
+  wrote pred_onetime_SSEC_High_tcn.npz
+
+=== onetime_SSEC_High | head=trm | 17 components ===
+  RMSE     9.482 | MAE     5.084 | MAPE  0.1411% | R2  0.99921
+  wrote pred_onetime_SSEC_High_trm.npz
+
+=== onetime_SSEC_Low | head=tcn | 17 components ===
+  RMSE     4.903 | MAE     3.216 | MAPE  0.0908% | R2  0.99979
+  wrote pred_onetime_SSEC_Low_tcn.npz
+
+=== onetime_SSEC_Low | head=trm | 17 components ===
+  RMSE     6.203 | MAE     4.075 | MAPE  0.1152% | R2  0.99966
+  wrote pred_onetime_SSEC_Low_trm.npz
+
+=== walkforward_SPX_High | head=tcn | 16 components ===
+  RMSE    60.303 | MAE    46.341 | MAPE  0.7193% | R2  0.99147
+  wrote pred_walkforward_SPX_High_tcn.npz
+
+=== walkforward_SPX_High | head=trm | 16 components ===
+  RMSE    61.070 | MAE    46.704 | MAPE  0.7247% | R2  0.99125
+  wrote pred_walkforward_SPX_High_trm.npz
+
+=== walkforward_SPX_Low | head=tcn | 16 components ===
+  RMSE    67.196 | MAE    50.559 | MAPE  0.7938% | R2  0.98963
+  wrote pred_walkforward_SPX_Low_tcn.npz
+
+=== walkforward_SPX_Low | head=trm | 16 components ===
+  RMSE    66.315 | MAE    50.323 | MAPE  0.7909% | R2  0.98990
+  wrote pred_walkforward_SPX_Low_trm.npz
+
+=== walkforward_SSEC_High | head=tcn | 16 components ===
+  RMSE    45.483 | MAE    30.482 | MAPE  0.8310% | R2  0.98155
+  wrote pred_walkforward_SSEC_High_tcn.npz
+
+=== walkforward_SSEC_High | head=trm | 16 components ===
+  RMSE    45.269 | MAE    29.907 | MAPE  0.8160% | R2  0.98172
+  wrote pred_walkforward_SSEC_High_trm.npz
+
+=== walkforward_SSEC_Low | head=tcn | 17 components ===
+  RMSE    42.684 | MAE    29.397 | MAPE  0.8097% | R2  0.98376
+  wrote pred_walkforward_SSEC_Low_tcn.npz
+
+=== walkforward_SSEC_Low | head=trm | 17 components ===
+  RMSE    42.698 | MAE    29.312 | MAPE  0.8078% | R2  0.98375
+  wrote pred_walkforward_SSEC_Low_trm.npz
+
+assembled 16 prediction file(s)
+
+seed 1 done in 126.5 min (2.11 h)   timings -> G:\VSC_NEW\CONFERENCE\Decomposition_Forecasting\results_seed1/run_timing.json

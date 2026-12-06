@@ -1,0 +1,14 @@
+{
+  "trm": {
+    "workers": 5,
+    "minutes": 75.96,
+    "parts": 131
+  },
+  "tcn": {
+    "workers": 5,
+    "minutes": 50.42,
+    "parts": 131
+  },
+  "total_minutes": 126.54,
+  "seed": 1
+}

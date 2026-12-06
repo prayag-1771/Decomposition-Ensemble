@@ -217,13 +217,21 @@ def _claim(tag, head, c):
     return lock
 
 
-def worker(device, epochs, seed=0, fused=False, amp=False, only=None):
-    """Claim and train free units until none is left for this process."""
+def worker(device, epochs, seed=0, fused=False, amp=False, only=None, head_only=None):
+    """Claim and train free units until none is left for this process.
+
+    head_only restricts the process to one head. The two heads reach different
+    memory high-water marks, so a pass confined to one of them can be run with
+    the worker count that head allows instead of the count the hungrier one
+    forces on a mixed pass.
+    """
     os.makedirs(os.path.join(RES, 'parts'), exist_ok=True)
     failed = set()
     while True:
         unit = lock = None
         for u in parts.units(DATA, RES, only):
+            if head_only and u[1] != head_only:
+                continue
             if u in failed:
                 continue
             lock = _claim(*u)
@@ -265,13 +273,25 @@ if __name__ == '__main__':
     ap.add_argument('--assemble', action='store_true',
                     help='build prediction files from saved components')
     ap.add_argument('--only', default=None, help='substring filter on the tag (worker)')
+    ap.add_argument('--worker-head', choices=list(parts.HEADS), default=None,
+                    help='confine a worker to one head (worker)')
     ap.add_argument('--epochs', type=int, default=150)
     ap.add_argument('--bias', action='store_true',
                     help='apply the OLS bias correction to BOTH heads')
     ap.add_argument('--device', default='cuda')
     ap.add_argument('--fused', action='store_true', help='single-kernel Adam (CUDA)')
     ap.add_argument('--amp', action='store_true', help='float16 autocast with loss scaling')
+    ap.add_argument('--seed', type=int, default=0,
+                    help='base seed; component c trains with seed + c, as before')
+    ap.add_argument('--results', default=None,
+                    help='write parts and prediction files here instead of '
+                         '../results, so repeated seeds do not overwrite one another')
     a = ap.parse_args()
+
+    if a.results:
+        RES = os.path.abspath(a.results)
+        os.makedirs(os.path.join(RES, 'parts'), exist_ok=True)
+        os.makedirs(os.path.join(RES, 'logs'), exist_ok=True)
 
     tags = sorted(f[:-4] for f in os.listdir(DATA)
                   if f.endswith('.npz') and not f.startswith('series'))
@@ -305,10 +325,13 @@ if __name__ == '__main__':
           % (a.device, torch.__version__,
              torch.cuda.get_device_name(0) if a.device == 'cuda' else 'cpu'), flush=True)
     if a.worker:
-        sys.exit(worker(a.device, a.epochs, fused=a.fused, amp=a.amp, only=a.only))
+        sys.exit(worker(a.device, a.epochs, seed=a.seed, fused=a.fused, amp=a.amp,
+                        only=a.only, head_only=a.worker_head))
     if a.all:
         for t in tags:
             for h in parts.HEADS:
-                run(t, h, a.device, a.epochs, a.bias, fused=a.fused, amp=a.amp)
+                run(t, h, a.device, a.epochs, a.bias, seed=a.seed,
+                    fused=a.fused, amp=a.amp)
     else:
-        run(a.tag, a.head, a.device, a.epochs, a.bias, fused=a.fused, amp=a.amp)
+        run(a.tag, a.head, a.device, a.epochs, a.bias, seed=a.seed,
+            fused=a.fused, amp=a.amp)

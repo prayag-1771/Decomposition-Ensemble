@@ -1,0 +1,27 @@
+device: cuda | torch 2.6.0+cu124 | NVIDIA GeForce GTX 1650
+01:33:02  onetime_SPX_High       tcn c02  loss 0.007899  150 epochs   125 s  peak  292 MB
+01:35:02  onetime_SPX_High       tcn c06  loss 0.001648  150 epochs   120 s  peak  408 MB
+01:37:01  onetime_SPX_High       tcn c12  loss 0.000933  150 epochs   119 s  peak  408 MB
+01:39:01  walkforward_SPX_High   tcn c02  loss 0.007335  150 epochs   120 s  peak  442 MB
+01:41:03  walkforward_SPX_High   tcn c08  loss 0.005621  150 epochs   122 s  peak  408 MB
+01:43:05  walkforward_SPX_High   tcn c12  loss 0.000958  150 epochs   122 s  peak  408 MB
+01:45:07  onetime_SPX_Low        tcn c01  loss 0.008500  150 epochs   121 s  peak  408 MB
+01:47:07  onetime_SPX_Low        tcn c07  loss 0.000904  150 epochs   121 s  peak  408 MB
+01:49:08  onetime_SPX_Low        tcn c12  loss 0.001011  150 epochs   120 s  peak  408 MB
+01:51:08  walkforward_SPX_Low    tcn c01  loss 0.007828  150 epochs   120 s  peak  408 MB
+01:53:10  walkforward_SPX_Low    tcn c06  loss 0.001749  150 epochs   121 s  peak  408 MB
+01:55:11  walkforward_SPX_Low    tcn c12  loss 0.001067  150 epochs   121 s  peak  408 MB
+01:57:06  onetime_SSEC_High      tcn c01  loss 0.007881  150 epochs   115 s  peak  302 MB
+01:59:02  onetime_SSEC_High      tcn c06  loss 0.001352  150 epochs   116 s  peak  406 MB
+02:00:58  onetime_SSEC_High      tcn c11  loss 0.004590  150 epochs   116 s  peak  406 MB
+02:02:52  onetime_SSEC_High      tcn c16  loss 0.508773  150 epochs   113 s  peak  406 MB
+02:04:47  walkforward_SSEC_High  tcn c04  loss 0.004570  150 epochs   116 s  peak  406 MB
+02:06:43  walkforward_SSEC_High  tcn c10  loss 0.038723  150 epochs   116 s  peak  406 MB
+02:08:02  walkforward_SSEC_High  tcn c15  loss 0.505816  101 epochs    79 s  peak  406 MB
+02:09:59  onetime_SSEC_Low       tcn c01  loss 0.009419  150 epochs   116 s  peak  406 MB
+02:11:39  onetime_SSEC_Low       tcn c06  loss 0.001508  132 epochs   100 s  peak  406 MB
+02:13:34  onetime_SSEC_Low       tcn c12  loss 0.001314  150 epochs   114 s  peak  406 MB
+02:15:29  walkforward_SSEC_Low   tcn c00  loss 0.018695  150 epochs   115 s  peak  406 MB
+02:17:23  walkforward_SSEC_Low   tcn c05  loss 0.002572  150 epochs   114 s  peak  406 MB
+02:19:17  walkforward_SSEC_Low   tcn c10  loss 0.035725  150 epochs   114 s  peak  406 MB
+02:20:32  walkforward_SSEC_Low   tcn c15  loss 0.000001  115 epochs    74 s  peak  406 MB
