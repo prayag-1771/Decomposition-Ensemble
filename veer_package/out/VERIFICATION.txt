@@ -1,0 +1,14 @@
+Verification report
+==================================================================
+      ok  boundary_SPX_High        1956 dates, 17 components, K=10, alpha=100.0, 2219.0 s
+      ok  boundary_SPX_Low         1956 dates, 17 components, K=10, alpha=100.0, 2227.6 s
+      ok  boundary_SSEC_High       1886 dates, 17 components, K=10, alpha=100.0, 2121.2 s
+      ok  boundary_SSEC_Low        1886 dates, 17 components, K=10, alpha=100.0, 2156.0 s
+      ok  pso_wide_SPX_High.json   K=30, alpha=10.0, at a corner
+      ok  pso_wide_SPX_Low.json    K=30, alpha=10.0, at a corner
+      ok  pso_wide_SSEC_High.json  K=30, alpha=10.0, at a corner
+      ok  pso_wide_SSEC_Low.json   K=30, alpha=10.0, at a corner
+      ok  notes.txt                4093 bytes
+      ok  environment.txt          394 bytes
+
+No problems found.

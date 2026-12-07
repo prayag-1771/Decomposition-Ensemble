@@ -1,0 +1,10 @@
+python 3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]
+Windows-10-10.0.26300-SP0
+cpu AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD
+numpy 2.4.4
+scipy 1.17.1
+
+physical cores 4
+RAM 13.9 GB
+processes run at once  4, one per series, one thread each
+GPU  NVIDIA GeForce GTX 1650, 4 GB, used for the training that follows rather than for either job here

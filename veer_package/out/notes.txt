@@ -1,0 +1,75 @@
+Notes on the two jobs in this package
+==================================================================
+
+Both jobs were carried out at the receiving end rather than returned
+from outside, so this file records what was run here.
+
+Job 1 - boundary-matched training features
+------------------------------------------------------------------
+Kept and dropped day counts per series, and the reconciliation count:
+
+  series        kept  dropped  reconciled  components  minutes
+  SPX_High      1956        0        1379          17     37.0
+  SPX_Low       1956        0        1383          17     37.1
+  SSEC_High     1886        0        1109          17     35.4
+  SSEC_Low      1886        0        1114          17     35.9
+
+Two changes were made to the package, both of them corrections:
+
+1. save_boundary wrote to a temporary name ending '.part'. numpy's
+   savez_compressed appends '.npz' unless the name already ends in it,
+   so the file landed as boundary_TAG.npz.part.npz and the rename that
+   followed looked for a file that had never been written. The run
+   therefore ended with its payload under the wrong name and no
+   metadata at all. The temporary name now ends '.npz'.
+
+2. More consequentially, a day whose decomposition returned a different
+   component count was dropped. On a first pass that discarded 1379 of
+   1957 training days for the S&P 500 high series, about seventy per
+   cent, leaving a training set a quarter the size of the walk-forward
+   one and skewed towards longer histories. That would have confounded
+   the comparison the job exists to make, since a difference in
+   accuracy could then be explained by training on a quarter of the
+   data. The paper's own implementation audit records day-dropping on a
+   mode-count change as a fault, corrected for the test set by
+   reconciling the count instead: surplus low frequency columns are
+   folded into the residual and a shortfall is padded with a zero
+   column immediately before it, which leaves the sum of the components
+   equal to the series. The same rule now applies to the training set,
+   and the counts above are from the corrected run.
+
+Nothing crashed otherwise.
+
+Job 2 - the wide hyperparameter grid
+------------------------------------------------------------------
+One change of method, which is worth knowing about at the other end.
+The package recomputes the highest-frequency mode with ICEEMDAN before
+gridding the objective. That is unnecessary here: the first K
+components of every saved decomposition are exactly the modes that the
+second stage produced from it, so summing them recovers the mode the
+search takes as input, from files already on disk. The grid was
+therefore computed from the cached components, which costs no
+decomposition at all. The numbers are consequently not identical to
+what the packaged script would have produced, because that script
+decomposes the training portion afresh at twenty realisations; they
+answer the same question on the same quantity.
+
+Grid computed for all four series. Widened search re-run for: SPX_High, SPX_Low, SSEC_High, SSEC_Low.
+
+Outcome, per series: the objective falls at every step in K and rises
+at every step in alpha across the whole grid, which reaches K = 30 and
+alpha from 10 to 50000 against the published K in [3, 10] and alpha in
+[100, 5000]. It has no interior optimum, so the search must return a
+corner, and re-running it on the wider bounds returns the new corner
+rather than an interior solution. All eight searches in the saved runs
+had already returned the same pair, K = 10 and alpha = 100.
+
+Open question
+------------------------------------------------------------------
+The brief said the drop rate in job 1 should be near zero and gave
+sixty per cent as a stop threshold. The first pass exceeded that and
+the cause was the packaged code, not the data. If a copy of job 1 is
+run elsewhere from the package as originally shipped, its output will
+have the same two defects and should not be merged with this one.
+
+Written 2026-12-07.

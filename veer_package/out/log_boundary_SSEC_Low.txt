@@ -1,0 +1,63 @@
+==================================================================
+boundary-matched training features | SSEC_Low
+started 2026-12-07 07:34:17
+series length 2425  realizations 20  seed 0
+==================================================================
+    train_end=1946  components=17  K=10  alpha=100.0
+    50/1887 decompositions | 18 s elapsed | 0.36 s each | eta 11.1 min
+    100/1887 decompositions | 39 s elapsed | 0.39 s each | eta 11.6 min
+    150/1887 decompositions | 64 s elapsed | 0.43 s each | eta 12.4 min
+    200/1887 decompositions | 92 s elapsed | 0.46 s each | eta 12.9 min
+    250/1887 decompositions | 119 s elapsed | 0.48 s each | eta 13.0 min
+    300/1887 decompositions | 159 s elapsed | 0.53 s each | eta 14.0 min
+    350/1887 decompositions | 198 s elapsed | 0.56 s each | eta 14.5 min
+    400/1887 decompositions | 240 s elapsed | 0.60 s each | eta 14.9 min
+    450/1887 decompositions | 285 s elapsed | 0.63 s each | eta 15.1 min
+    500/1887 decompositions | 333 s elapsed | 0.67 s each | eta 15.4 min
+    550/1887 decompositions | 383 s elapsed | 0.70 s each | eta 15.5 min
+    600/1887 decompositions | 436 s elapsed | 0.73 s each | eta 15.6 min
+    650/1887 decompositions | 486 s elapsed | 0.75 s each | eta 15.4 min
+    700/1887 decompositions | 544 s elapsed | 0.78 s each | eta 15.4 min
+    750/1887 decompositions | 606 s elapsed | 0.81 s each | eta 15.3 min
+    800/1887 decompositions | 671 s elapsed | 0.84 s each | eta 15.2 min
+    850/1887 decompositions | 738 s elapsed | 0.87 s each | eta 15.0 min
+    900/1887 decompositions | 790 s elapsed | 0.88 s each | eta 14.4 min
+    950/1887 decompositions | 836 s elapsed | 0.88 s each | eta 13.7 min
+    1000/1887 decompositions | 878 s elapsed | 0.88 s each | eta 13.0 min
+    1050/1887 decompositions | 922 s elapsed | 0.88 s each | eta 12.2 min
+    1100/1887 decompositions | 968 s elapsed | 0.88 s each | eta 11.5 min
+    1150/1887 decompositions | 1015 s elapsed | 0.88 s each | eta 10.8 min
+    1200/1887 decompositions | 1066 s elapsed | 0.89 s each | eta 10.2 min
+    1250/1887 decompositions | 1123 s elapsed | 0.90 s each | eta 9.5 min
+    1300/1887 decompositions | 1182 s elapsed | 0.91 s each | eta 8.9 min
+    1350/1887 decompositions | 1245 s elapsed | 0.92 s each | eta 8.3 min
+    1400/1887 decompositions | 1314 s elapsed | 0.94 s each | eta 7.6 min
+    1450/1887 decompositions | 1387 s elapsed | 0.96 s each | eta 7.0 min
+    1500/1887 decompositions | 1462 s elapsed | 0.97 s each | eta 6.3 min
+    1550/1887 decompositions | 1540 s elapsed | 0.99 s each | eta 5.6 min
+    1600/1887 decompositions | 1622 s elapsed | 1.01 s each | eta 4.9 min
+    1650/1887 decompositions | 1710 s elapsed | 1.04 s each | eta 4.1 min
+    1700/1887 decompositions | 1797 s elapsed | 1.06 s each | eta 3.3 min
+    1750/1887 decompositions | 1892 s elapsed | 1.08 s each | eta 2.5 min
+    1800/1887 decompositions | 1986 s elapsed | 1.10 s each | eta 1.6 min
+    1850/1887 decompositions | 2087 s elapsed | 1.13 s each | eta 0.7 min
+    kept 1886 training dates, dropped 0, 35.9 min
+
+wrote G:\VSC_NEW\CONFERENCE\Decomposition_Forecasting\veer_package\out\boundary_SSEC_Low.npz
+  tag: SSEC_Low
+  protocol: boundary_matched_training
+  K: 10
+  alpha: 100.0
+  n_components: 17
+  train_end: 1946
+  n: 2425
+  window: 30
+  num_realizations: 20
+  seed: 0
+  n_decompositions: 1887
+  n_train_dates: 1886
+  n_skipped: 0
+  n_reconciled: 1114
+  seconds: 2156.0
+
+total 48.2 min

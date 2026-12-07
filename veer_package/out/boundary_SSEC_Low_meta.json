@@ -1,0 +1,17 @@
+{
+  "tag": "SSEC_Low",
+  "protocol": "boundary_matched_training",
+  "K": 10,
+  "alpha": 100.0,
+  "n_components": 17,
+  "train_end": 1946,
+  "n": 2425,
+  "window": 30,
+  "num_realizations": 20,
+  "seed": 0,
+  "n_decompositions": 1887,
+  "n_train_dates": 1886,
+  "n_skipped": 0,
+  "n_reconciled": 1114,
+  "seconds": 2156.0
+}

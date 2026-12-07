@@ -1,0 +1,15 @@
+device: cuda | torch 2.6.0+cu124 | NVIDIA GeForce GTX 1650
+08:28:26  boundary_SPX_High      trm c04  loss 0.347441  150 epochs   272 s  peak  420 MB
+08:32:07  boundary_SPX_High      trm c09  loss 0.454775  131 epochs   221 s  peak  410 MB
+08:34:51  boundary_SPX_High      trm c11  loss 0.943548   97 epochs   165 s  peak  410 MB
+08:39:35  boundary_SPX_Low       trm c02  loss 0.192547  150 epochs   283 s  peak  410 MB
+08:44:48  boundary_SPX_Low       trm c08  loss 0.363955  106 epochs   313 s  peak  410 MB
+08:46:13  boundary_SPX_Low       trm c12  loss 0.995211   48 epochs    85 s  peak  410 MB
+08:47:44  boundary_SPX_Low       trm c15  loss 0.998641   51 epochs    91 s  peak  410 MB
+08:51:56  boundary_SSEC_High     trm c03  loss 0.213940  146 epochs   252 s  peak  406 MB
+08:55:33  boundary_SSEC_High     trm c08  loss 0.346755  122 epochs   216 s  peak  406 MB
+08:57:22  boundary_SSEC_High     trm c12  loss 0.999455   60 epochs   109 s  peak  406 MB
+08:59:06  boundary_SSEC_High     trm c15  loss 0.995349   57 epochs   104 s  peak  406 MB
+09:03:21  boundary_SSEC_Low      trm c03  loss 0.169478  150 epochs   255 s  peak  406 MB
+09:07:33  boundary_SSEC_Low      trm c07  loss 0.091425  150 epochs   252 s  peak  406 MB
+09:09:06  boundary_SSEC_Low      trm c16  loss 1.015721   52 epochs    92 s  peak  406 MB

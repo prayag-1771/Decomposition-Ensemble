@@ -1,0 +1,65 @@
+==================================================================
+boundary-matched training features | SPX_High
+started 2026-12-07 07:34:16
+series length 2513  realizations 20  seed 0
+==================================================================
+    train_end=2016  components=17  K=10  alpha=100.0
+    50/1957 decompositions | 19 s elapsed | 0.38 s each | eta 11.9 min
+    100/1957 decompositions | 40 s elapsed | 0.40 s each | eta 12.2 min
+    150/1957 decompositions | 65 s elapsed | 0.43 s each | eta 13.0 min
+    200/1957 decompositions | 95 s elapsed | 0.48 s each | eta 13.9 min
+    250/1957 decompositions | 128 s elapsed | 0.51 s each | eta 14.5 min
+    300/1957 decompositions | 166 s elapsed | 0.55 s each | eta 15.3 min
+    350/1957 decompositions | 204 s elapsed | 0.58 s each | eta 15.6 min
+    400/1957 decompositions | 246 s elapsed | 0.61 s each | eta 16.0 min
+    450/1957 decompositions | 291 s elapsed | 0.65 s each | eta 16.3 min
+    500/1957 decompositions | 337 s elapsed | 0.67 s each | eta 16.4 min
+    550/1957 decompositions | 387 s elapsed | 0.70 s each | eta 16.5 min
+    600/1957 decompositions | 438 s elapsed | 0.73 s each | eta 16.5 min
+    650/1957 decompositions | 487 s elapsed | 0.75 s each | eta 16.3 min
+    700/1957 decompositions | 544 s elapsed | 0.78 s each | eta 16.3 min
+    750/1957 decompositions | 603 s elapsed | 0.80 s each | eta 16.2 min
+    800/1957 decompositions | 668 s elapsed | 0.83 s each | eta 16.1 min
+    850/1957 decompositions | 733 s elapsed | 0.86 s each | eta 15.9 min
+    900/1957 decompositions | 784 s elapsed | 0.87 s each | eta 15.3 min
+    950/1957 decompositions | 827 s elapsed | 0.87 s each | eta 14.6 min
+    1000/1957 decompositions | 871 s elapsed | 0.87 s each | eta 13.9 min
+    1050/1957 decompositions | 913 s elapsed | 0.87 s each | eta 13.1 min
+    1100/1957 decompositions | 957 s elapsed | 0.87 s each | eta 12.4 min
+    1150/1957 decompositions | 1003 s elapsed | 0.87 s each | eta 11.7 min
+    1200/1957 decompositions | 1052 s elapsed | 0.88 s each | eta 11.1 min
+    1250/1957 decompositions | 1106 s elapsed | 0.89 s each | eta 10.4 min
+    1300/1957 decompositions | 1164 s elapsed | 0.90 s each | eta 9.8 min
+    1350/1957 decompositions | 1223 s elapsed | 0.91 s each | eta 9.2 min
+    1400/1957 decompositions | 1287 s elapsed | 0.92 s each | eta 8.5 min
+    1450/1957 decompositions | 1355 s elapsed | 0.93 s each | eta 7.9 min
+    1500/1957 decompositions | 1426 s elapsed | 0.95 s each | eta 7.2 min
+    1550/1957 decompositions | 1498 s elapsed | 0.97 s each | eta 6.6 min
+    1600/1957 decompositions | 1579 s elapsed | 0.99 s each | eta 5.9 min
+    1650/1957 decompositions | 1668 s elapsed | 1.01 s each | eta 5.2 min
+    1700/1957 decompositions | 1748 s elapsed | 1.03 s each | eta 4.4 min
+    1750/1957 decompositions | 1841 s elapsed | 1.05 s each | eta 3.6 min
+    1800/1957 decompositions | 1938 s elapsed | 1.08 s each | eta 2.8 min
+    1850/1957 decompositions | 2035 s elapsed | 1.10 s each | eta 2.0 min
+    1900/1957 decompositions | 2134 s elapsed | 1.12 s each | eta 1.1 min
+    1950/1957 decompositions | 2211 s elapsed | 1.13 s each | eta 0.1 min
+    kept 1956 training dates, dropped 0, 37.0 min
+
+wrote G:\VSC_NEW\CONFERENCE\Decomposition_Forecasting\veer_package\out\boundary_SPX_High.npz
+  tag: SPX_High
+  protocol: boundary_matched_training
+  K: 10
+  alpha: 100.0
+  n_components: 17
+  train_end: 2016
+  n: 2513
+  window: 30
+  num_realizations: 20
+  seed: 0
+  n_decompositions: 1957
+  n_train_dates: 1956
+  n_skipped: 0
+  n_reconciled: 1379
+  seconds: 2219.0
+
+total 49.3 min

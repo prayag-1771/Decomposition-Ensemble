@@ -1,0 +1,17 @@
+saved decompositions: 8 searches, all returned the same pair ({'K': 10, 'alpha': 100.0})
+
+SPX_Low: recovered the highest-frequency function over 1985 days from 10 saved modes (16 components total)
+                2          3          5          8         10         14         18         24         30
+    10      1.193     0.2014     0.0259   0.003273   0.001591   0.000561  7.101e-05  3.642e-06   2.27e-08
+    50      19.68      3.968     0.5643     0.0971    0.04754    0.01223   0.004956   0.003252   0.001059
+   100      46.62       12.3      1.993     0.6325     0.3027    0.06791    0.01807    0.00761   0.004545
+   300      111.2      52.74      13.03       3.18      2.114      1.183     0.8865     0.6777     0.1482
+  1000        249      146.6      58.24      20.06      12.01      7.139      1.773     0.7932     0.5545
+  3000      343.3      248.6      166.2      74.41      49.05      17.52      8.746      3.965      1.517
+ 10000      418.3      367.3      286.6      180.5      137.3      77.97      46.91      19.93      10.52
+ 50000      460.2      446.4      391.8      324.4      278.8      225.6      176.4      116.9       77.8
+  grid minimum at alpha=10, K=30  (on the edge)   69 s
+  objective falls with K on 8/8 rows, rises with alpha on 9/9 columns
+  widened search returned K=30, alpha=10 in 1782 s (at a corner of the new bounds)
+
+wrote paper/pso_search_SPX_Low.json

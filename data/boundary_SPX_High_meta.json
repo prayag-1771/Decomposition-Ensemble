@@ -1,0 +1,22 @@
+{
+  "tag": "boundary_SPX_High",
+  "protocol": "boundary_matched",
+  "n_components": 16,
+  "K": 10,
+  "alpha": 100.0,
+  "n_train_windows": 1956,
+  "n_train_windows_walkforward": 1986,
+  "train_windows_vs_walkforward_pct": 98.5,
+  "n_test_windows": 497,
+  "components_from_boundary_run": 17,
+  "components_in_test_half": 16,
+  "rows_reconciled": 1956,
+  "train_end": 2016,
+  "n": 2513,
+  "window": 30,
+  "seed": 0,
+  "num_realizations": 20,
+  "boundary_days_skipped": 0,
+  "boundary_days_reconciled": 1379,
+  "test_half_taken_from": "walkforward_SPX_High.npz"
+}

@@ -1,0 +1,17 @@
+{
+  "tag": "SPX_High",
+  "protocol": "boundary_matched_training",
+  "K": 10,
+  "alpha": 100.0,
+  "n_components": 17,
+  "train_end": 2016,
+  "n": 2513,
+  "window": 30,
+  "num_realizations": 20,
+  "seed": 0,
+  "n_decompositions": 1957,
+  "n_train_dates": 1956,
+  "n_skipped": 0,
+  "n_reconciled": 1379,
+  "seconds": 2219.0
+}

@@ -44,6 +44,7 @@ SOURCES = {
     "bound": "boundary_amplitude.json",
     "res": "results_numbers.json",
     "real": "realisations_evidence.json",
+    "bres": "boundary_result.json",
 }
 OPTIONAL = {"psosearch": "pso_search_SPX_High.json"}
 
@@ -662,6 +663,18 @@ CHECK_RATIO = [D["res"]["series"][s]["baselines"]["Persistence"]["RMSE"]
                / BP["series"][s]["reconstruction_check_max_revision"]
                for s in BP["series"]]
 
+# the third protocol: boundary-matched training
+BR = D["bres"]
+BRS = BR["summary"]
+BR_CB = BRS["boundary_over_walkforward_range"]
+BR_CP = BRS["boundary_over_persistence_range"]
+BR_CASES = BRS["cases"]
+BR_BETTER = BRS["boundary_significantly_better_than_walkforward"]
+BR_BEATS = BRS["boundary_beats_persistence"]
+BR_WORSE = sum(1 for s in BR["series"] for h in ("tcn", "trm")
+                if BR["series"][s]["heads"][h]["p_bc"] < 0.05
+                and BR["series"][s]["heads"][h]["DM_boundary_vs_walkforward"] > 0)
+
 RL_SKILL_LO = [RL["series"][s][f"n{RL_LO}"]["oos_skill_vs_persistence"]
                for s in RL["series"]]
 RL_SKILL_HI = [RL["series"][s][f"n{RL_HI}"]["oos_skill_vs_persistence"]
@@ -771,28 +784,43 @@ R2 = [
   f"{rng(RATIO['walkforward'])}. The architecture, the epoch budget and the "
   f"stopping rule are identical in both, so the difference is a property of "
   f"the inputs.",
-  "What we have not done is split the measured degradation into a look-ahead "
-  "share and a boundary share, and we do not want to imply otherwise. The "
-  "experiment that would do so is the one the reviewer's comment points to, "
-  "and the manuscript already proposes it, at the cost it quotes of one "
-  "extra decomposition per training day. What the manuscript does not do is "
-  "carry it out, and nor have we yet. The revision states it precisely: "
-  "construct every training window "
-  "from an expanding decomposition terminating at that window's own final day, "
-  "so that training and test inputs are boundary-matched and the only "
-  "remaining difference between the protocols is whether the decomposition saw "
-  "the future. Comparing that variant against the walk-forward protocol then "
-  "isolates look-ahead, and comparing it against the full-series protocol "
-  "isolates the mismatch. We report it as the principal open question rather "
-  "than as a result.",
-  "We would add one observation about what that experiment can and cannot "
-  "recover, because it bears on how the paper now frames its conclusion. "
-  "Boundary-matched training removes a model's expectation of interior-like "
-  "inputs. It does not make the boundary estimate of the component any better "
-  "determined, and the measurement above shows that the estimate carries more "
-  "revision than it carries spread. We therefore expect the mismatch share to "
-  "be real but partial, and we have written the conclusion so that it does not "
-  "depend on which share turns out to be larger."],
+  "We have now carried that experiment out, and it does not divide the "
+  "degradation the way the question implies. The manuscript already "
+  "proposes the variant, at the cost it quotes of one extra decomposition "
+  "per training day; we built it and trained it. Every training window is "
+  "constructed from a decomposition terminating at that window's own final "
+  "day, so training inputs are boundary values exactly as test inputs are, "
+  "and the test inputs are those of the walk-forward protocol unchanged. "
+  "The training set retains 98 per cent of the walk-forward one, so the "
+  "comparison is not a comparison of sample sizes.",
+  f"Matching the training distribution does not recover accuracy. It costs "
+  f"a further {(BR_CB[0] - 1) * 100:.0f} to {(BR_CB[1] - 1) * 100:.0f} per "
+  f"cent of root mean squared error, on every one of the {w(BR_CASES)} "
+  f"series-and-head combinations, and the loss is significant in each "
+  f"case. Boundary-matched training beats the walk-forward protocol in "
+  f"{w(BR_BETTER) if BR_BETTER else 'none'} of them and beats persistence "
+  f"in {w(BR_BEATS) if BR_BEATS else 'none'}, at "
+  f"{BR_CP[0]:.2f} to {BR_CP[1]:.2f} times the persistence error.",
+  "The consequence for the reviewer's question is direct, and it is the "
+  "opposite of what we had expected to report. If the train-test mismatch "
+  "were responsible for a material share of the degradation, removing it "
+  "would recover a corresponding share. Removing it makes the forecast "
+  "worse. The mismatch is therefore not the mechanism, and the degradation "
+  "under a causal protocol is attributable to the loss of the look-ahead "
+  "that the full-series protocol supplied, not to the distribution shift.",
+  f"The reason sits in the measurement above. Matching the training "
+  f"distribution does not make a boundary estimate any better determined, "
+  f"and at the boundary the component carries revision of "
+  f"{BP_PCT[0]:.0f} to {BP_PCT[1]:.0f} per cent of its own spread. "
+  f"Boundary-matched training therefore fits a noisier mapping throughout, "
+  f"and generalises worse than a model fitted on well-determined interior "
+  f"windows and applied to boundary ones. A remedy for this pipeline would "
+  f"have to improve the endpoint estimate itself; it cannot be obtained by "
+  f"rearranging which windows the model is trained on.",
+  "We note that this strengthens the paper's conclusion rather than "
+  "qualifying it. The inflation we report cannot be explained away as an "
+  "artefact of a distribution shift, because the shift has been removed "
+  "and the inflation remains."],
  [f"We added a quantitative characterisation of the boundary effect: the "
   f"amplitude inflation figures, and the revision of a component value as a "
   f"function of distance from the decomposition boundary, for all four series, "
@@ -800,15 +828,17 @@ R2 = [
   f"that the measurement can be audited.",
   "We added the training-to-test error ratio under both protocols, and discuss "
   "it as evidence about the inputs rather than about the training procedure.",
-  "We revised the abstract, the results and the conclusion so that the "
-  "headline inflation factor is attributed to look-ahead and boundary "
-  "mismatch together, with the two named as distinct mechanisms and the split "
-  "between them stated as not yet measured. No sentence in the revised "
-  "manuscript attributes the inflation to look-ahead alone.",
-  "We added the boundary-matched protocol to the paper as a specified "
-  "experiment in the further-work section, with the comparison it would "
-  "support set out explicitly, so that a reader can see what remains open and "
-  "how it would be settled."]),
+  "We revised the abstract, the results and the conclusion to name the "
+  "two candidate mechanisms, look-ahead and boundary mismatch, and to "
+  "report which of them the evidence supports. The mismatch is measured "
+  "and found not to account for the degradation, so the inflation is "
+  "attributed to look-ahead on measured grounds rather than by default.",
+  "We added the boundary-matched protocol to the paper as a third "
+  "protocol with its own results table, reported against both of the "
+  "others and against persistence, together with the reason we think it "
+  "fails: matching the training distribution cannot make an endpoint "
+  "estimate better determined. We also state plainly that we expected it "
+  "to recover part of the gap and that it did not."]),
 (3,
  "The PSO optimization repeatedly selects the parameter boundaries (K=10, "
  "α=100), suggesting that the optimization procedure is ineffective. Its "
@@ -956,10 +986,15 @@ R2 += [
   f"the most recent value of the highest-frequency component is revised by "
   f"{BP_PCT[0]:.0f} to {BP_PCT[1]:.0f} per cent of its own spread by a single "
   f"further observation.",
-  "On boundary-aware training specifically: it is the right experiment and we "
-  "have specified it, as set out under Concern 2, but we have not run it and "
-  "we do not want to report an expectation as a result. We have stated it as "
-  "the principal open question, with the comparison it would support.",
+  f"On boundary-aware training specifically, which is the remedy the "
+  f"reviewer names: we have tested it and it does not work. Training every "
+  f"window from a decomposition that ends where the test windows end costs "
+  f"a further {(BR_CB[0] - 1) * 100:.0f} to {(BR_CB[1] - 1) * 100:.0f} per "
+  f"cent of error rather than recovering any, significantly on every "
+  f"series and head, and leaves the forecast at {BR_CP[0]:.2f} to "
+  f"{BR_CP[1]:.2f} times the persistence error. The detail is under "
+  f"Concern 2. We report it as a measured negative result, because a "
+  f"reader attempting the same repair should know that it has been tried.",
   "On alternative causal decomposition strategies: we have added a discussion "
   "of the options and why we did not pursue them in this paper. A "
   "decomposition with explicitly causal boundary handling, one-sided filters "

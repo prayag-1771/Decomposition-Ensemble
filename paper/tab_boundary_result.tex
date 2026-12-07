@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\caption{Boundary-matched training against the other two protocols, on the dates all three test. Protocol C builds every training window from a decomposition terminating at that window's own final day, so its training inputs are boundary values like its test inputs; the test inputs are those of protocol B unchanged. A positive MDM statistic means the boundary-matched forecast has the larger squared error. Matching the training distribution does not recover accuracy: it costs a further 15 to 45 per cent of error, on every series and head, significantly in each case. The boundary-matched forecast is 1.36 to 1.88 times the persistence error, and beats persistence in none of the 8 cases.}
+\label{tab:boundary_result}
+\centering
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Series & Head & RMSE$_{\mathrm{A}}$ & RMSE$_{\mathrm{B}}$ & RMSE$_{\mathrm{C}}$ & Persistence & C/B & MDM & $p$ \\
+\midrule
+S\&P~500 high & TCN & 5.83 & 60.66 & 87.68 & 46.72 & 1.446 & ${+}7.03$ & $<0.001$ \\
+ & TRM & 7.25 & 60.47 & 73.21 & 46.72 & 1.211 & ${+}4.87$ & $<0.001$ \\
+S\&P~500 low & TCN & 7.53 & 68.52 & 79.51 & 57.92 & 1.160 & ${+}4.13$ & $<0.001$ \\
+ & TRM & 10.74 & 65.25 & 78.90 & 57.92 & 1.209 & ${+}4.14$ & $<0.001$ \\
+SSEC high & TCN & 7.13 & 45.60 & 58.62 & 36.21 & 1.285 & ${+}6.07$ & $<0.001$ \\
+ & TRM & 9.29 & 45.30 & 51.98 & 36.21 & 1.148 & ${+}5.13$ & $<0.001$ \\
+SSEC low & TCN & 4.99 & 42.52 & 57.29 & 36.91 & 1.347 & ${+}5.77$ & $<0.001$ \\
+ & TRM & 7.82 & 42.54 & 52.22 & 36.91 & 1.228 & ${+}6.00$ & $<0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

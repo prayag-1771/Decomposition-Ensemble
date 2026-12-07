@@ -40,6 +40,7 @@ EV = load("response_evidence.json")
 PS = load("pso_evidence.json")
 RL = load("realisations_evidence.json")
 BP = load("boundary_profile.json")
+BR = load("boundary_result.json")
 if EV is None:
     sys.exit("response_evidence.json is missing; run tools/response_evidence.py")
 
@@ -314,6 +315,45 @@ def tab_boundary():
         rf"& \% at {far} days & Decay & Total (\%)", rows)
 
 
+def tab_boundary_result():
+    if BR is None or not BR.get("series"):
+        return None
+    rows = []
+    for s in SERIES:
+        if s not in BR["series"]:
+            continue
+        first = True
+        for h in ("tcn", "trm"):
+            e = BR["series"][s]["heads"][h]
+            name = LABEL[s] if first else ""
+            first = False
+            rows.append(" & ".join([
+                name, HNAME[h],
+                f"{e['rmse_onetime']:.2f}", f"{e['rmse_walkforward']:.2f}",
+                f"{e['rmse_boundary']:.2f}", f"{e['rmse_persistence']:.2f}",
+                f"{e['boundary_vs_walkforward']:.3f}",
+                sgn(e["DM_boundary_vs_walkforward"]), pfmt(e["p_bc"])]))
+    su = BR["summary"]
+    lo, hi = su["boundary_over_walkforward_range"]
+    pl, ph = su["boundary_over_persistence_range"]
+    return table(
+        f"Boundary-matched training against the other two protocols, on the "
+        f"dates all three test. Protocol C builds every training window from a "
+        f"decomposition terminating at that window's own final day, so its "
+        f"training inputs are boundary values like its test inputs; the test "
+        f"inputs are those of protocol B unchanged. A positive MDM statistic "
+        f"means the boundary-matched forecast has the larger squared error. "
+        f"Matching the training distribution does not recover accuracy: it "
+        f"costs a further {(lo - 1) * 100:.0f} to {(hi - 1) * 100:.0f} per "
+        f"cent of error, on every series and head, significantly in each case. "
+        f"The boundary-matched forecast is {pl:.2f} to {ph:.2f} times the "
+        f"persistence error, and beats persistence in none of the "
+        f"{su['cases']} cases.",
+        "tab:boundary_result", "ll" + "r" * 7,
+        r"Series & Head & RMSE$_{\mathrm{A}}$ & RMSE$_{\mathrm{B}}$ "
+        r"& RMSE$_{\mathrm{C}}$ & Persistence & C/B & MDM & $p$", rows)
+
+
 def fig_boundary():
     if BP is None:
         return
@@ -355,7 +395,8 @@ def main():
                        ("tab_pso_grid.tex", tab_pso_grid()),
                        ("tab_realisations.tex", tab_realisations()),
                        ("tab_params.tex", tab_trm()),
-                       ("tab_boundary.tex", tab_boundary())):
+                       ("tab_boundary.tex", tab_boundary()),
+                       ("tab_boundary_result.tex", tab_boundary_result())):
         if body is None:
             print(f"  ({name} skipped, its result file is absent)")
             continue

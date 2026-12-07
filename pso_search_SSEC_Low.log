@@ -1,0 +1,17 @@
+saved decompositions: 8 searches, all returned the same pair ({'K': 10, 'alpha': 100.0})
+
+SSEC_Low: recovered the highest-frequency function over 1915 days from 10 saved modes (17 components total)
+                2          3          5          8         10         14         18         24         30
+    10     0.7623     0.1554    0.01674   0.004632   0.002123  0.0003382  7.625e-05  2.606e-06  8.683e-09
+    50      12.08      2.955     0.4233    0.07448    0.03382   0.007101   0.004025   0.001942  0.0009836
+   100      30.38      9.187      1.712     0.3165     0.2047    0.06145    0.01461    0.00523   0.002837
+   300      82.44      40.64      10.26      1.868      1.271     0.8679      0.614     0.3362     0.1645
+  1000      181.4      108.9      47.31      13.04      7.945      3.328      1.722      1.062     0.7804
+  3000      253.4      208.5      113.9      49.94      33.33      13.47      7.949      2.567       1.16
+ 10000      314.2        274      205.7      136.1      101.8      55.01      36.56         15      7.737
+ 50000        351        329      285.9      251.1        214      163.4      132.4      87.24      56.33
+  grid minimum at alpha=10, K=30  (on the edge)   67 s
+  objective falls with K on 8/8 rows, rises with alpha on 9/9 columns
+  widened search returned K=30, alpha=10 in 1761 s (at a corner of the new bounds)
+
+wrote paper/pso_search_SSEC_Low.json

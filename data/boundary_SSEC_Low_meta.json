@@ -1,0 +1,22 @@
+{
+  "tag": "boundary_SSEC_Low",
+  "protocol": "boundary_matched",
+  "n_components": 17,
+  "K": 10,
+  "alpha": 100.0,
+  "n_train_windows": 1886,
+  "n_train_windows_walkforward": 1916,
+  "train_windows_vs_walkforward_pct": 98.4,
+  "n_test_windows": 479,
+  "components_from_boundary_run": 17,
+  "components_in_test_half": 17,
+  "rows_reconciled": 0,
+  "train_end": 1946,
+  "n": 2425,
+  "window": 30,
+  "seed": 0,
+  "num_realizations": 20,
+  "boundary_days_skipped": 0,
+  "boundary_days_reconciled": 1114,
+  "test_half_taken_from": "walkforward_SSEC_Low.npz"
+}

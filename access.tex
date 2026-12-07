@@ -355,6 +355,25 @@ immediately before it, which leaves the sum of the components unchanged. Each
 series needs one decomposition per test day plus one, $498$ for the S\&P~500
 and $480$ for the SSEC.
 
+\subsection{Protocol C: boundary matched training}
+Protocols A and B differ in two respects at once, which is one more than a
+clean comparison allows: whether the decomposition saw the future, and
+whether the training and the test windows are drawn from the same part of a
+decomposition. Under protocol B the training windows come from the interior
+of a single decomposition of the training portion while every test window
+ends at a cut, so a degradation measured between A and B could be
+attributed to either cause. Protocol C removes the second difference. Every
+training window is built the way Eq.~\eqref{eq:walkforward} builds a
+test window, from a decomposition of the history ending on that window's own
+final day, and the component target for day $t$ is taken from the
+decomposition that includes day $t$, as under protocol B. The test inputs
+are those of protocol B unchanged. This costs one decomposition per training
+day, $1956$ per S\&P~500 series and $1886$ per SSEC series. Where a day's
+decomposition returns a different number of intrinsic mode functions the
+count is reconciled as under protocol B rather than the day discarded, which
+retains $98$ per cent of the training windows protocol B has, so the two are
+not comparisons of different sample sizes.
+
 \subsection{Matching the two protocols}
 Two practical differences between the protocols were measured rather than
 assumed away. Protocol A was run with $50$ noise realisations, as in the
@@ -586,9 +605,9 @@ fix $K$, $\alpha$ and $C$, and decompose every history from the split onward:
 $498$ decompositions per S\&P~500 series and $480$ per SSEC series, $1956$ in
 all.
 \item Train one network per component, protocol, series and head, each with a
-fixed seed: $16$ or $17$ components, two protocols, four series and two heads,
-$262$ networks per seed and $786$ over the three seeds, producing $16$ forecast
-files per seed.
+fixed seed: $16$ or $17$ components, two protocols, four series and two
+heads, $262$ networks per seed and $786$ over the three seeds, producing
+$16$ forecast files per seed, and a further $130$ networks for protocol C.
 \item Score every forecast file against the price on the dates shared by both
 protocols ($496$ per S\&P~500 series and $478$ per SSEC series), together with
 the five benchmarks and the MDM test.
@@ -1059,6 +1078,51 @@ newest day, which is the one a causal forecast must use, is revised by more
 than its own spread; twenty eight days inside the cut the same revision is
 one to four per cent of it.\label{fig:boundary}}
 
+\subsection{Does boundary matched training help?}
+Protocol C answers that directly, and the answer is no.
+Table~\ref{tab:boundary_result} reports it against both other protocols
+and against persistence. Matching the training windows to the test windows
+costs a further $15$ to $45$ per cent of RMSE on every series and head,
+significant in each case, and leaves the forecast at $1.36$ to $1.88$ times
+the persistence error where protocol B stood at $1.13$ to $1.30$. Protocol C
+beats protocol B in none of the eight cases and persistence in none.
+
+The consequence for the interpretation matters more than the numbers. If the
+train and test mismatch accounted for a material share of the degradation
+between protocols A and B, removing it would recover a corresponding share;
+removing it makes the forecast worse. The mismatch is therefore not the
+mechanism, and the accuracy protocol A enjoys is attributable to the future
+information in its inputs rather than to a favourable training
+distribution. Why protocol C fails is Table~\ref{tab:boundary} and
+Fig.~\ref{fig:boundary}: matching the training distribution cannot make an
+endpoint estimate better determined, and at the cut the high frequency group
+carries revision larger than its own spread, so protocol C fits a noisier
+mapping throughout and generalises worse than a model fitted on
+well determined interior windows. A remedy for this pipeline would have to
+improve the endpoint estimate itself; it cannot be had by rearranging which
+windows the model is trained on. We expected protocol C to recover part of
+the gap and report that it did not.
+
+\begin{table*}[!t]
+\caption{Boundary-matched training against the other two protocols, on the dates all three test. Protocol C builds every training window from a decomposition terminating at that window's own final day, so its training inputs are boundary values like its test inputs; the test inputs are those of protocol B unchanged. A positive MDM statistic means the boundary-matched forecast has the larger squared error. Matching the training distribution does not recover accuracy: it costs a further 15 to 45 per cent of error, on every series and head, significantly in each case. The boundary-matched forecast is 1.36 to 1.88 times the persistence error, and beats persistence in none of the 8 cases.}
+\label{tab:boundary_result}
+\centering
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Series & Head & RMSE$_{\mathrm{A}}$ & RMSE$_{\mathrm{B}}$ & RMSE$_{\mathrm{C}}$ & Persistence & C/B & MDM & $p$ \\
+\midrule
+S\&P~500 high & TCN & 5.83 & 60.66 & 87.68 & 46.72 & 1.446 & ${+}7.03$ & $<0.001$ \\
+ & TRM & 7.25 & 60.47 & 73.21 & 46.72 & 1.211 & ${+}4.87$ & $<0.001$ \\
+S\&P~500 low & TCN & 7.53 & 68.52 & 79.51 & 57.92 & 1.160 & ${+}4.13$ & $<0.001$ \\
+ & TRM & 10.74 & 65.25 & 78.90 & 57.92 & 1.209 & ${+}4.14$ & $<0.001$ \\
+SSEC high & TCN & 7.13 & 45.60 & 58.62 & 36.21 & 1.285 & ${+}6.07$ & $<0.001$ \\
+ & TRM & 9.29 & 45.30 & 51.98 & 36.21 & 1.148 & ${+}5.13$ & $<0.001$ \\
+SSEC low & TCN & 4.99 & 42.52 & 57.29 & 36.91 & 1.347 & ${+}5.77$ & $<0.001$ \\
+ & TRM & 7.82 & 42.54 & 52.22 & 36.91 & 1.228 & ${+}6.00$ & $<0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{The head comparison}
 Under full series decomposition the TCN head was significantly more accurate
 than the TRM head on all four series. Under walk forward decomposition the
@@ -1082,8 +1146,10 @@ has seen the prices it is asked to forecast. Input windows are expressed
 relative to their last value rather than min max scaled, so our absolute errors
 are not directly comparable with those reported for that design. Walk forward
 training windows come from the interior of the training decomposition while
-walk forward test windows end at a boundary; whether a boundary matched
-training scheme would narrow the gap to persistence is untested here.
+walk forward test windows end at a boundary. Protocol C tests whether
+matching the two narrows the gap to persistence and finds that it widens it,
+so the question is settled for that remedy, though not for a decomposition
+with an explicitly causal endpoint, which we have not built.
 
 \section{Conclusion}\label{sec:conclusion}
 We built a decomposition ensemble stock forecaster of the kind this literature
@@ -1100,7 +1166,11 @@ signature of information from day $t$ inside the features for day $t-1$. With
 the decomposition restricted to the available history, the error rose by a
 factor of $4.8$ to $10.5$, every forecast fell significantly behind
 persistence, and the reported advantage of the convolutional head over the
-recursive head disappeared. Decomposition ensemble results for daily index
+recursive head disappeared. Building every training window the way the test
+windows are built, so that the two match at the decomposition boundary,
+widens the gap to persistence rather than narrowing it, which places the
+degradation with the loss of future information rather than with the
+change of input distribution. Decomposition ensemble results for daily index
 levels should therefore be read as claims about the evaluation protocol until
 they are shown to survive a causal decomposition and a persistence benchmark,
 and the two checks proposed here, the input diagnostic and the leakage ratio,
