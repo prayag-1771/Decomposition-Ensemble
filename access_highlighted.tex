@@ -7,9 +7,9 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{url}
-\hl{\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
-T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \usepackage{soul}
 \usepackage{xcolor}
 \sethlcolor{yellow}
@@ -28,16 +28,16 @@ T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 \begin{document}
 
-\history{Date of publication xxxx 00, 0000, date of current version xxxx 00,
-0000.}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
 \doi{}
 
 \title{Causal Evaluation of Decomposition Ensemble Stock Index Forecasting:
 Reported Accuracy Depends on the Decomposition Seeing the Future}
 
 \author{\uppercase{Prayag Sharma}\authorrefmark{1},
-\uppercase{Veer Vikram Saxena}\authorrefmark{1}, \uppercase{Ayush
-Srivastava}\authorrefmark{1}, \uppercase{Prashanth Kumar}\authorrefmark{2},
+\uppercase{Veer Vikram Saxena}\authorrefmark{1},
+\uppercase{Ayush Srivastava}\authorrefmark{1},
+\uppercase{Prashanth Kumar}\authorrefmark{2},
 \uppercase{and Ravi Tiwari}\authorrefmark{2}}
 
 \address[1]{School of Computer Science and Engineering (SCOPE), Vellore
@@ -52,9 +52,8 @@ prashanthkumar.b@vit.ac.in; ravi.tiwari@vit.ac.in)}
 \tfootnote{The authors received no funding for this research.}
 
 \markboth
-\hl{{Sharma \headeretal: Causal Evaluation of Decomposition Ensemble
-Forecasting} {Sharma \headeretal: Causal Evaluation of Decomposition Ensemble
-Forecasting}}
+{Sharma \headeretal: Causal Evaluation of Decomposition Ensemble Forecasting}
+{Sharma \headeretal: Causal Evaluation of Decomposition Ensemble Forecasting}
 
 \corresp{Corresponding author: Ravi Tiwari (e-mail: ravi.tiwari@vit.ac.in).}
 
@@ -95,8 +94,7 @@ on its protocol visible.}
 \end{abstract}
 
 \begin{keywords}
-Deep learning, Financial time series, Look ahead bias, Boundary issue, Walk
-forward validation, Diebold and Mariano test
+Deep learning, Financial time series, Look ahead bias, Boundary issue, Walk forward validation, Diebold and Mariano test
 \end{keywords}
 
 \titlepgskip=-15pt
@@ -767,9 +765,9 @@ SSEC low & full series & ${-}0.579$ & $<0.001$ & $0.556$ \\
 {Next day change of the S\&P~500 highest price plotted against the high
 frequency group on the last day of the input window, for the $496$ test dates
 both protocols share. Left, full series decomposition; right, walk forward
-decomposition. The figure shows the shape of the relation that
+decomposition. \hl{The figure shows the shape of the relation that
 Table~\ref{tab:diagnostic} summarises with one coefficient per
-series.\label{fig:mechanism}}
+series.}\label{fig:mechanism}}
 
 \subsection{Forecast accuracy under the two protocols}
 Table~\ref{tab:accuracy} reports the accuracy of both heads under both
@@ -864,8 +862,8 @@ SSEC low & TCN, full series & $4.95 \pm 0.04$ & $3.21 \pm 0.01$ & $0.091 \pm 0.0
 \Figure[!t](topskip=0pt, botskip=0pt, midskip=0pt){figs/fig_trace.png}
 {Price, persistence and the two TCN forecasts over the first $100$ shared
 test days of the S\&P~500 highest price (top) and the SSEC highest price
-(bottom). The figure adds the timing of the forecasts, which the error
-measures in Table~\ref{tab:accuracy} do not show.\label{fig:trace}}
+(bottom). \hl{The figure adds the timing of the forecasts, which the error
+measures in Table~\ref{tab:accuracy} do not show.}\label{fig:trace}}
 
 \subsection{How much of the accuracy depends on the protocol}
 Table~\ref{tab:leakage} and Fig.~\ref{fig:rho} give the leakage inflation
@@ -929,9 +927,9 @@ SSEC low & TCN & $8.61 \pm 0.09$ & 8.52 & 8.70 & yes \\
 {Leakage inflation ratio $\rho$ by series and head. A star marks a
 significant MDM test of the walk forward forecast against the full series
 forecast ($p<0.05$); the line at $\rho=1$ is where decomposing the full series
-would give no advantage. The figure makes the consistency of the effect across
-series and heads visible at a glance, which the rows of
-Table~\ref{tab:leakage} do not.\label{fig:rho}}
+would give no advantage. \hl{The figure makes the consistency of the effect
+across series and heads visible at a glance, which the rows of
+Table~\ref{tab:leakage} do not.}\label{fig:rho}}
 
 \subsection{Comparison with benchmarks}
 Table~\ref{tab:baselines} gives the RMSE of the five benchmarks. Persistence
@@ -1159,12 +1157,12 @@ SSEC low & 26.03 & 40.22 & 154 & 2.6 & 60 & 186 \\
 \end{table*}
 
 \Figure[!t](topskip=0pt, botskip=0pt, midskip=0pt){figs/fig_boundary.png}
-\hl{{How far the high frequency group moves when one further day is observed,
+{\hl{How far the high frequency group moves when one further day is observed,
 by distance from the decomposition cut, for all four series. The dashed line
 marks a revision equal to the group's own standard deviation. The newest day,
 which is the one a causal forecast must use, is revised by more than its own
 spread; twenty eight days inside the cut the same revision is one to four per
-cent of it.\label{fig:boundary}}}
+cent of it.}\label{fig:boundary}}
 
 \subsection{Does boundary matched training help?}
 \hl{Protocol C answers that directly, and the answer is no.
