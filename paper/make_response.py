@@ -355,7 +355,7 @@ if PV and PV.get("independent_close", {}).get("SPX"):
         f"{_ic['rms_difference']:.2f} index points, "
         f"{_ic['rms_as_pct_of_range']:.3f} per cent of the range the series "
         f"covers, and a correlation of "
-        f"{_ic['correlation']:.6f}. The largest single disagreement is "
+        f"{_ic['correlation']:.8f}. The largest single disagreement is "
         f"{_ic['max_difference']:.2f} index points. We could not find a "
         f"freely available source of daily highs and lows independent of the "
         f"vendor for either index, so the two series actually modelled are "
@@ -421,7 +421,7 @@ if HZ_OK:
         f"random walk forecast is made at the same origin, {w(HH)} days "
         f"before the day it predicts, so the model is not credited with the "
         f"{w(HH - 1)} days of information the benchmark would otherwise be "
-        f"denied. Scoring an {w(HH)}-day forecast against a one-day "
+        f"denied. Scoring a forecast {w(HH)} days ahead against a one-day "
         f"persistence benchmark would have flattered every model in the "
         f"study, including ours.")
 
@@ -1338,7 +1338,7 @@ R2 += [
   f"A discrepancy between providers in the daily high or low is on the order "
   f"of a fraction of a per cent of the level and could not plausibly move a "
   f"correlation of that size to near zero, nor the protocol ratio of "
-  f"{RS['rho_min']:.1f} to {RS['rho_max']:.1f} to near one. The quantity that "
+  f"{min(RHO_MEAN):.1f} to {max(RHO_MEAN):.1f} to near one. The quantity that "
   f"would be affected is the absolute error, which is reported in index points "
   f"and would shift slightly with any change in the series. We state this "
   f"reasoning in the limitations section rather than presenting it as a "
