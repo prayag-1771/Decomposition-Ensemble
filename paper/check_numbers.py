@@ -68,6 +68,20 @@ cp = [C['series'][s_]['heads'][h]['boundary_vs_persistence']
 claim('protocol C 1.36 to 1.88 times persistence', [1.36, 1.88], rng(cp), nd=2)
 claim('protocol C beats persistence in none',
       0, C['summary']['boundary_beats_persistence'], nd=0)
+# protocol C across its three seeds, which the limitations and the caption quote
+CS = C.get('across_seeds')
+if CS is None:
+    checks.append((False, 'protocol C has no across-seed record', 3, 'absent'))
+else:
+    claim('protocol C three seeds', 3, CS['n_seeds'], nd=0)
+    claim('protocol C C/B sd at most 0.042', 0.042, CS['cb_sd_max'], nd=3)
+    claim('protocol C C/B never below 1.148', 1.148, CS['cb_min'], nd=3)
+    claim('protocol C worse than B under every seed',
+          1, int(CS['worse_than_walkforward_in_every_seed']), nd=0)
+    claim('protocol C beats persistence under no seed',
+          0, int(CS['beats_persistence_in_any_seed']), nd=0)
+    claim('protocol C verdict never changes with the seed',
+          0, len(CS['cases_where_verdict_differs_between_seeds']), nd=0)
 # the seed dispersion the abstract and limitations rely on
 claim('seed dispersion median 1.3 percent worst 11.8',
       [1.3, 11.8], [E['across_seeds']['rmse_cv_median'] * 100,

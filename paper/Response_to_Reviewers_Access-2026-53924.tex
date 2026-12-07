@@ -1,0 +1,421 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{parskip}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\begin{document}
+
+\textbf{Original Manuscript ID: Access-2026-53924}\\
+\textbf{Original Article Title: ``Causal Evaluation of Decomposition Ensemble Stock Index Forecasting: Reported Accuracy Depends on the Decomposition ``Seeing'' the Future''}
+
+To: IEEE Access Editor\\
+Re: Response to reviewers
+
+Dear Editor,
+
+Thank you for allowing a resubmission of our manuscript, with an opportunity to address the reviewers' comments. We are grateful to both reviewers for reading the work closely. Their comments have improved it materially, and several of them prompted measurements that we regard as strengthening the paper rather than merely defending it.
+
+We would draw your attention to one point of presentation. Where a reviewer has asked for an experiment we have not performed, we say so and argue the point from what we did measure, rather than describing the work as done. Two such items remain, both identified by Reviewer 2, and both are stated as open questions in the revised manuscript with the experiment that would settle them specified in full.
+
+We are uploading (a) our point-by-point response to the comments (below) (response to reviewers, under ``Author's Response Files''), (b) an updated manuscript with yellow highlighting indicating changes (as ``Highlighted PDF''), and (c) a clean updated manuscript without highlights (``Main Manuscript'').
+
+There are no changes to the author list, so the byline change request form is not applicable to this resubmission.
+
+Best regards,\\
+Ravi Tiwari et al.
+
+\bigskip
+\noindent\textbf{Reviewer\#1, Concern \# 1:}
+
+\emph{The abstract states, ``we identified and corrected twelve implementation issues,'' whereas the fourth contribution listed in Section I mentions that ``fourteen issues were identified; twelve were corrected, while the remaining two were retained as design choices.'' This discrepancy must be clarified.}
+
+\noindent\textbf{Author response:}
+
+The reviewer is correct and we thank them for catching it. The two statements describe the same audit, but the abstract compressed it inaccurately. The accurate account is the one in Section I: fourteen discrepancies between the source model as published and a faithful re-implementation were identified, twelve were corrected, and two were deliberately retained because correcting them would have changed the model being reproduced rather than repaired a defect. Both retained items are listed with their justification in the audit table.
+
+The error was confined to the wording of the abstract. No result, table or figure depends on it, and no number changes.
+
+\noindent\textbf{Author action:}
+
+We rewrote the relevant abstract sentence to state that fourteen implementation issues were identified, twelve of which were corrected and two of which were retained as documented design choices.
+
+We re-checked every other place where the audit is summarised, so that the counts now agree throughout the abstract, the contribution list in Section I, the audit table and the discussion.
+
+\bigskip
+\noindent\textbf{Reviewer\#1, Concern \# 2:}
+
+\emph{The authors acknowledge the use of only two indices, a single forecast horizon, and one random seed per network; however, the implications of these choices for the generalizability of the results are addressed only by a single sentence in the abstract. These limitations should be explicitly discussed in a dedicated section, and the language used to frame the study's claims should be adjusted to reflect a more cautious tone.}
+
+\noindent\textbf{Author response:}
+
+We accept this. A single clause in the abstract is not an adequate treatment of scope, particularly for a paper whose central claim concerns how results of this kind should be evaluated.
+
+One of the three limitations named has been removed rather than merely declared: every network is now trained under three independent random seeds, and all error measures are reported with their dispersion across seeds, as described under Concern 8. The other two, the set of indices and the single forecast horizon, remain restrictions of this study, and we now state them as such rather than leaving them to a subordinate clause.
+
+We also want to be precise about what the restriction does and does not affect, because the two are often conflated. The size of the inflation we report is specific to the configurations tested and we do not claim otherwise. The mechanism, by contrast, does not depend on the choice of index or horizon: a decomposition computed over a span that includes the evaluation period distributes information from that period across its components, and any supervised model fitted on those components can use it. That is a property of the protocol, not of these two series. The new section separates the two claims explicitly.
+
+\noindent\textbf{Author action:}
+
+The manuscript already carried a limitations subsection listing five bounding choices, among them the single seed and the single horizon. We promoted it to a section of its own, ``Limitations and scope of the claims'', and expanded it so that it states and discusses: the two indices and the single sample period examined; the one-day forecast horizon; the number of random seeds and the measured dispersion across them; the use of a single data provider and unadjusted index levels; the restriction to one decomposition family, ICEEMDAN with a variational second stage, and two forecasting heads; and the fact that the conclusions concern evaluation protocol rather than the intrinsic predictability of these series.
+
+We revised the claim language throughout. Statements that previously read as general are now bounded to the configurations tested; the abstract and the conclusion attribute the inflation to the protocol used in the reproduced pipeline rather than to decomposition-ensemble forecasting as a whole; and the quantitative claims are stated with the dispersion across seeds attached, so that no figure is presented with more precision than the evidence supports.
+
+\bigskip
+\noindent\textbf{Reviewer\#1, Concern \# 3:}
+
+\emph{The authors state that the PSO returns boundary values (K=10, $\alpha$=100) in all decompositions, and that the ``optimization step effectively selects nothing.'' This undermines the rationale for the two-stage decomposition design. The reasons for retaining this step, as well as its impact on the interpretation of the results, should be discussed.}
+
+\noindent\textbf{Author response:}
+
+This is a fair challenge and both reviewers raise it. Our reason for retaining the step was fidelity: the object of the study is a published pipeline, and removing one of its stages would have invalidated the comparison against the published accuracy figures. We should have said so explicitly, and we should have established whether the boundary solution is a property of the objective itself or an artefact of the search bounds we inherited. The manuscript states that the objective falls monotonically as K grows and alpha shrinks, and that the search returned the bounds on all eight decompositions, but it asserts that rather than demonstrating it, and it does not test whether the corner is a property of the objective or an artefact of the bounds. We have now measured it, and the answer is unambiguous.
+
+The objective being minimised is the reconstruction error of the second decomposition. We evaluated it over a grid far wider than the published bounds: alpha between 10 and 50000 and K between 2 and 30, against the published alpha between 100 and 5000 and K between 3 and 10. On all four series the objective decreases at every step as K increases, at every value of alpha, and increases at every step as alpha increases, at every value of K. It is therefore monotone over the whole admissible region, and it has no interior stationary point to find.
+
+The consequence is that the search returns a corner by construction, and that widening the bounds moves the answer to the new corner rather than revealing an optimum. On the S\&P 500 high series the objective is 0.2676 at the corner the published bounds permit (K = 10, alpha = 100) and 4.1 $\times$ 10$^{-8}$ at the corner of the widened grid (alpha = 10, K = 30), a reduction of about 7 orders of magnitude obtained purely by being allowed to move further into the corner. The grid minimum lies on the edge for every series.
+
+We also re-ran the search itself, unchanged except for its bounds, rather than relying on the shape of the objective alone. On the S\&P 500 high series it returned K = 30 and alpha = 10, the corner of the widened range, after 34 minutes of evaluation. The search therefore behaves exactly as the shape of its objective requires: given wider bounds it travels to the new edge, and it would do so for any bounds we chose.
+
+This is consistent with what the saved runs already showed: eight independent searches were performed across the two protocols and four series, and every one of them returned the same pair, K = 10 and alpha = 100. We now report the stage for what it is, a fixed choice of parameters determined by the bounds rather than by the data, and we no longer describe it as adaptive.
+
+\noindent\textbf{Author action:}
+
+We added a subsection reporting this test: the widened ranges, the objective over the grid, the direction of its variation in each parameter, and the location of the minimum for every series.
+
+We rewrote the description of the pipeline so that the second stage is presented as a fixed parameter choice rather than as an optimisation that adapts to the data, and we state why the stage was nevertheless retained in the reproduction.
+
+We added to the discussion what this implies for the design: a reconstruction-error objective cannot select a mode count, because more modes always reconstruct better, so a well-posed version of this stage would require either a penalty on the number of modes or a criterion evaluated on held-out data. We state that as a defect of the published design rather than of our reproduction of it.
+
+\bigskip
+\noindent\textbf{Reviewer\#1, Concern \# 4:}
+
+\emph{The abstract mentions that, in full-series decomposition, linear regression explains 51--60\% of the price change for the following day, whereas under a walk-forward approach, it explains ``none.'' The numerical equivalent (e.g., the R$^{2}$ value) for ``none'' should be provided. The diagnostic result must be supported by a concrete metric, making the term ``none'' quantifiable.}
+
+\noindent\textbf{Author response:}
+
+Agreed. ``None'' was shorthand for a value not distinguishable from zero, and it should have been reported as a number. The diagnostic measures out-of-sample skill relative to the persistence benchmark, so zero means no information beyond the previous day's price, and a negative value means the regression is marginally worse than that benchmark.
+
+Under full-series decomposition the regression attains an out-of-sample skill of 0.552 (S\&P 500 high), 0.509 (S\&P 500 low), 0.596 (SSEC high) and 0.556 (SSEC low), that is 50.9 to 59.6 per cent. Under walk-forward decomposition the corresponding values are $-$0.014, $-$0.030, $-$0.015 and $-$0.009, that is between $-$3.0 and $-$0.9 per cent.
+
+The companion correlation between the highest-frequency component and the next day's price change tells the same story: it lies between $-$0.580 and $-$0.526 under full-series decomposition, with every p-value below 1.2 $\times$ 10$^{-36}$, and between 0.002 and 0.098 under walk-forward decomposition, with p-values between 0.033 and 0.969.
+
+\noindent\textbf{Author action:}
+
+We kept the word ``none'' in the abstract but attached the measured range to it, so that the claim is quantified where it is made, and the diagnostic subsection now reports the out-of-sample skill and the correlation with its p-value for every series under both protocols.
+
+We also state in the text that the single walk-forward correlation reaching nominal significance (SSEC high, p = 0.033) does not survive the family-wise correction now applied across the four series, which is consistent with the conclusion that no exploitable information remains.
+
+\bigskip
+\noindent\textbf{Reviewer\#1, Concern \# 5:}
+
+\emph{The authors state that they employ early stopping based on training loss rather than validation loss to prevent data leakage. However, this approach may increase the risk of overfitting. The rationale for this choice and its potential impact on overfitting should be discussed.}
+
+\noindent\textbf{Author response:}
+
+The reviewer identifies a genuine tension and we did not argue the point carefully enough. Our concern was that a validation split drawn from after the training window would reintroduce precisely the look-ahead the paper is about, and that a split differing between the two protocols would confound the comparison. We therefore gave both protocols an identical fixed epoch budget with early stopping on the training objective.
+
+We accept that this does not eliminate overfitting risk; it removes one route to leakage. The right response is to show how much overfitting actually occurred, which we can do directly, because every component's fitted values on its own training rows were retained alongside its test predictions.
+
+The ratio of test error to training error, in root mean squared terms, is 1.39 to 2.37 under the full-series protocol, with a median of 1.73 over the eight series-and-head combinations. A model that had been driven deep into its training data by an unchecked epoch budget would show a far larger gap than that, so on this evidence the stopping rule did not produce severe overfitting where the inputs are of the kind the model was fitted on.
+
+Under the walk-forward protocol the same ratio is 8.25 to 17.91, median 12.39. We draw the reviewer's attention to why that is not a statement about the stopping rule: the rule, the epoch budget and the architecture are identical under both protocols, so a defect in the rule cannot produce a ratio of about 1.7 in one case and about 12 in the other. What differs is the inputs. Under the walk-forward protocol the training windows are drawn from the interior of a decomposition while every test window terminates at a decomposition boundary, which is the train-test mismatch that Reviewer 2 identifies in their second concern. The gap is a measurement of that mismatch, and we now present it as such.
+
+We should be clear about what we have not done. We have not re-trained the grid with early stopping on a validation split taken from the interior of the training window. That split would be admissible under both protocols, and it remains the natural alternative; we state it in the limitations section as an untested variant rather than implying that the question is closed.
+
+\noindent\textbf{Author action:}
+
+We expanded the training subsection to state the reasoning explicitly, including why a validation split drawn from after the training window would be inadmissible here, and why a split differing between protocols would confound the comparison.
+
+We added the measured ratio of test to training error for every series, head and protocol, so that the degree of overfitting is visible rather than asserted, and we discuss the contrast between the two protocols as evidence about the inputs rather than about the stopping rule.
+
+We recorded in the limitations section that early stopping on an interior validation split has not been tested, and what it would establish.
+
+\bigskip
+\noindent\textbf{Reviewer\#1, Concern \# 6:}
+
+\emph{Protocol A was executed with 50 noise realizations, and Protocol B with 20; while the authors note that they measured the difference, the justification provided is limited. The relationship between computational constraints and the observed difference should be articulated more clearly.}
+
+\noindent\textbf{Author response:}
+
+The asymmetry follows from the cost structure of the two protocols, and we should have shown the arithmetic. The full-series protocol decomposes each series once, so the realisation count multiplies a single decomposition; all four series at 50 realisations took 25 minutes. The walk-forward protocol decomposes the history afresh for every test day, so the same count multiplies several hundred decompositions per series; all four series at 20 realisations took 1 hour 31 minutes. At 50 realisations that pass would take approximately 3 hours 46 minutes, and it would have to be repeated for every variant in the study.
+
+The substantive question, though, is not what the asymmetry cost but whether it confounds the comparison, and that is measurable. We decomposed the same training portion of each series twice, at 20 and at 50 realisations, holding the second-stage parameters fixed at the values every search returns, and compared the highest-frequency component the two produce.
+
+The manuscript already reported one version of this comparison: the largest difference in any component between the two counts, at 1.3 per cent of the price range, against the 1.5 per cent that separates two runs differing only in their seed. The revision reports it for every series, and on the component that carries the argument.
+
+They agree closely. The correlation between the two versions of that component is between 0.9560 and 0.9861; the root mean squared difference between them is 16.60 to 29.35 per cent of the component's own magnitude, which is 0.08 to 0.14 per cent of the price range on the manuscript's normalisation; and the component's amplitude changes by 1.67 to 3.62 per cent. Set against that, the effect we attribute to the protocol is an amplitude ratio of 2.48 to 3.30 between the boundary and the interior, that is a change of 148 to 230 per cent. The realisation count therefore moves the decomposition by far less than the protocol does, and the comparison is not an artefact of it.
+
+We note for completeness that the diagnostic which carries the paper's argument is unchanged between the two counts: the out-of-sample skill of the highest-frequency component measured on this training portion is 0.315 to 0.377 at 20 realisations and 0.342 to 0.417 at 50.
+
+\noindent\textbf{Author action:}
+
+We added the cost arithmetic and the measured timings to the subsection that matches the two protocols, so that the constraint is quantified rather than asserted.
+
+We added the 20-against-50 realisation comparison described above, reporting the agreement between the two decompositions and the diagnostic computed from each, and placed it alongside the measured boundary effect so that the two magnitudes can be compared directly.
+
+We state in the limitations section that the walk-forward pass itself was not repeated at the higher realisation count, and that the comparison above is what supports the claim that doing so would not change the finding.
+
+\bigskip
+\noindent\textbf{Reviewer\#1, Concern \# 7:}
+
+\emph{The TRM architecture is described as a ``two-layer latent network, six times per cycle, for three cycles''; however, the architectural details are not sufficiently clear for a reader to replicate the model. The dimensions and cyclic structure of the TRM must be clarified in detail.}
+
+\noindent\textbf{Author response:}
+
+Accepted; the description was too compressed to rebuild from. The full specification is as follows.
+
+Both heads share one encoder: a two-layer bidirectional LSTM with 64 hidden units per direction and inter-layer dropout 0.1, taking a univariate component window, followed by a four-head self-attention block over the 128-dimensional output with a residual connection and layer normalisation. The encoder accounts for 199,936 of the parameters in either model.
+
+The recursive head projects the final encoder position from 128 to 64 dimensions, giving the conditioning vector. It maintains two 64-dimensional state vectors, a latent state and an answer state, both initialised to zero. The latent network and the answer network are each two-layer perceptrons of shape 64 to 128 to 64 with SiLU activation, dropout 0.1 and a terminating layer normalisation. A single cycle performs six residual latent updates, in each of which the latent network receives the sum of the conditioning vector, the answer state and the latent state, and its output is added to the latent state; the cycle then applies one residual answer update, in which the answer network receives the sum of the answer state and the latent state. Three such cycles are run. The first two are executed without gradient tracking and their states are detached, so the gradient is taken through the final cycle only. A linear layer maps the resulting answer state to the scalar forecast.
+
+The parameter counts are 241,665 in total for the recursive model, of which 41,729 belong to the head, and 232,897 in total for the convolutional model, of which 32,961 belong to the head. The two models therefore differ in size by 8,768 parameters, about 3.8 per cent, so neither arm of the comparison is favoured by capacity.
+
+We note for completeness that both heads are trained under an identical budget and identical post-processing, because the source study gave the two arms different treatment, which would not be a controlled comparison.
+
+\noindent\textbf{Author action:}
+
+We expanded the description in the manuscript to give the projection and the shape of each network, the activation, the dropout rate, the number of inner updates per cycle, the number of cycles and which of them carry gradient, and added a table of parameter counts per part. The full specification above is reproduced in that subsection.
+
+We added the recursion in equation form so that the state updates are unambiguous, and stated the reference implementation the head follows.
+
+\bigskip
+\noindent\textbf{Reviewer\#1, Concern \# 8:}
+
+\emph{The MDM test was conducted using networks trained with a single random seed; consequently, model variability is not reflected in the statistical test. The uncertainty arising from this situation should be addressed with cautious language when interpreting the results.}
+
+\noindent\textbf{Author response:}
+
+We accept this, and rather than only softening the language we have reduced the limitation: the whole grid, including the protocol C introduced in this revision, has been re-trained under three independent random seeds (seeds 0, 1 and 2), identical in every other respect, so that run-to-run variability enters the analysis as a measured quantity. This also answers Reviewer 2, Concern 5.
+
+The dispersion is small relative to the effect under examination. Across the sixteen series-and-head-and-protocol combinations, the standard deviation of the root mean squared error across seeds is a median of 1.25 per cent of its mean. The largest value is 11.8 per cent, for the SSEC low, recursive head, full-series protocol, and we report that case with its spread rather than its central value alone.
+
+The quantity the paper's conclusion rests on is the ratio of walk-forward to full-series error. Across seeds that ratio has a mean of 4.83 to 10.47 over the eight series-and-head combinations, with a standard deviation of between 0.050 and 0.73. The direction and the significance of every comparison are the same under every seed: in all eight cases the walk-forward forecast is worse than the full-series forecast and the difference is significant at the five per cent level, and in all sixteen cases the verdict against the persistence benchmark is unchanged. No conclusion in the paper depends on which seed is used.
+
+\noindent\textbf{Author action:}
+
+We re-trained every protocol, including the protocol C introduced in this revision, under three random seeds per network and report the mean and standard deviation of every error measure, rather than a single run's value.
+
+We recomputed the forecast comparison tests for each seed and report whether the outcome is stable across seeds, so that a conclusion resting on one favourable initialisation would be visible.
+
+Where a quantity varies appreciably across seeds we now give its spread in the table and say so in the text, and the abstract quotes the ratio as a range rather than a point value.
+
+\bigskip
+\noindent\textbf{Reviewer\#2, Concern \# 1:}
+
+\emph{The manuscript primarily exposes data leakage in existing decomposition-based forecasting pipelines; its methodological novelty and original contribution beyond this evaluation framework remain limited.}
+
+\noindent\textbf{Author response:}
+
+We accept the characterisation in part, and would argue that it describes most of the contribution rather than a shortfall in it. The larger part of the paper is an evaluation study by design: it re-implements a published design faithfully, changes exactly one thing about how that design is evaluated, and measures the consequence. Work of this kind has an established place where a result the literature treats as genuine turns out to depend on protocol. We would add that the recursive head is not part of that re-implementation but a variant of our own, and that the finding about it, that its reported disadvantage against the convolutional head holds only under the non-causal protocol, is a result about comparing architectures rather than about leakage.
+
+We also think the contribution is wider than exposure alone, and that we under-stated three parts of it.
+
+First, the two diagnostics are reusable and cheap. They detect the defect from the decomposed inputs alone, with no need to re-implement or retrain the forecaster, so a reader can apply them to their own pipeline in minutes. That is the part of the paper most likely to be used by others.
+
+Second, the revision has added a quantitative characterisation of the end-of-series behaviour of these decompositions which we have not seen reported for this model family. The value of the highest-frequency component on the most recent day is revised by 128 to 154 per cent of that component's own standard deviation as soon as one further day is observed, and the same revision 28 days inside the series is smaller by a factor of 31 to 84. The quantity a causal pipeline must forecast from is therefore the least determined part of the decomposition, which is a structural statement about the method rather than about these two series.
+
+Third, we now show that the second-stage parameter search in this pipeline is not merely ineffective in practice but ill-posed in principle, because its objective is monotone in both parameters over the whole admissible region, as reported under Reviewer 1, Concern 3. Together with the audit of fourteen implementation discrepancies, that is a reproducibility contribution for a pipeline which is widely re-used.
+
+We have rewritten the contribution statement so that these are explicit, rather than leaving the paper to read as a single negative finding.
+
+\noindent\textbf{Author action:}
+
+We rewrote the contributions paragraph in Section I to state four contributions: the protocol comparison and the measured inflation; the two transferable diagnostics; the quantification of the end-of-series instability of the decomposition, which is new in this revision; and the implementation audit together with the demonstration that the second-stage search cannot select anything.
+
+We added a paragraph to the related-work section positioning the study within evaluation and reproducibility work on leakage-sensitive protocols, so that the intended category of contribution is unambiguous.
+
+\bigskip
+\noindent\textbf{Reviewer\#2, Concern \# 2:}
+
+\emph{The walk-forward protocol introduces a substantial boundary distribution shift: training windows are sampled from the interior of the decomposed series, whereas test windows terminate at the decomposition boundary. The authors should distinguish the effect of information leakage from the effect of this train--test mismatch.}
+
+\noindent\textbf{Author response:}
+
+This is the most important comment we received and the reviewer is right. As the paper stood, the degradation under the walk-forward protocol could be attributed to either of two causes and we did not separate them. We have taken the comment in two parts: first to establish that the shift is real and to measure it properly, which we can do, and then to say precisely what would be needed to split the degradation between the two causes, which we have specified but not yet carried out.
+
+The shift is real and it is large. Our existing measure of it was the amplitude of the highest-frequency component, whose standard deviation at the decomposition boundary is 2.65 times its interior value for the S\&P 500 high series, 2.59 times its interior value for the S\&P 500 low series, 3.30 times its interior value for the SSEC high series and 2.48 times its interior value for the SSEC low series.
+
+The revision adds the measurement the reviewer asks for, the discrepancy as a function of distance from the boundary. It can be obtained from the runs already performed, because consecutive test points provide two causal decompositions of the same history that differ only in where it was cut: the decomposition for one test day covers the thirty days ending at that day, and the decomposition for the next covers twenty-nine of the same days with each one day further from the cut. Comparing them shows how much the estimate of a given day is revised when one further observation arrives. Both are causal, both used the same realisation count and the same second-stage parameters, so nothing but the cut point differs.
+
+The result is that the component value on the most recent day is revised by 128 to 154 per cent of that component's own standard deviation by a single further observation, falling to 1.8 to 4.1 per cent at a distance of 28 days, a decay by a factor of 31 to 84. Compared across the full window, a day's value at the boundary differs from the estimate of the same day 29 steps later by 186 to 229 per cent of the component's spread. The input a causal pipeline is obliged to use is therefore the part of the decomposition that is least determined by the data.
+
+As a check on that measurement, the same comparison applied to the sum of all components, which reconstructs the series whatever the cut point, gives a revision of at most 1.61 index points. That is consistent with the reconstruction error of the decomposition itself, and it is 33 to 43 times smaller than the typical one-day move in these series, which is what a one-day misalignment of the comparison would have produced.
+
+A second, independent indication of the mismatch comes from the training error. Under the full-series protocol the test error is 1.39 to 2.37 times the training error, with training and test windows alike drawn from the interior of one decomposition. Under the walk-forward protocol, where the training windows remain interior but every test window terminates at a boundary, the same ratio is 8.25 to 17.91. The architecture, the epoch budget and the stopping rule are identical in both, so the difference is a property of the inputs.
+
+We have now carried that experiment out, and it does not divide the degradation the way the question implies. The manuscript already proposes the variant, at the cost it quotes of one extra decomposition per training day; we built it and trained it. Every training window is constructed from a decomposition terminating at that window's own final day, so training inputs are boundary values exactly as test inputs are, and the test inputs are those of the walk-forward protocol unchanged. The training set retains 98 per cent of the walk-forward one, so the comparison is not a comparison of sample sizes.
+
+Matching the training distribution does not recover accuracy. It costs a further 15 to 45 per cent of root mean squared error, on every one of the eight series-and-head combinations, and the loss is significant in each case. Boundary-matched training beats the walk-forward protocol in none of them and beats persistence in none, at 1.36 to 1.88 times the persistence error.
+
+The consequence for the reviewer's question is direct, and it is the opposite of what we had expected to report. If the train-test mismatch were responsible for a material share of the degradation, removing it would recover a corresponding share. Removing it makes the forecast worse. The mismatch is therefore not the mechanism, and the degradation under a causal protocol is attributable to the loss of the look-ahead that the full-series protocol supplied, not to the distribution shift.
+
+The reason sits in the measurement above. Matching the training distribution does not make a boundary estimate any better determined, and at the boundary the component carries revision of 128 to 154 per cent of its own spread. Boundary-matched training therefore fits a noisier mapping throughout, and generalises worse than a model fitted on well-determined interior windows and applied to boundary ones. A remedy for this pipeline would have to improve the endpoint estimate itself; it cannot be obtained by rearranging which windows the model is trained on.
+
+Protocol C was trained under the same three independent base seeds as the other two protocols, so it carries the same seed evidence as the rest of the paper. Its ratio to protocol B has a standard deviation of at most 0.042 across those seeds and spans 1.15 to 1.49; boundary-matched training is the less accurate of the two, significantly, in every one of the eight cases under every seed, and it beats persistence under none of them. The finding does not depend on the initialisation.
+
+We note that this strengthens the paper's conclusion rather than qualifying it. The inflation we report cannot be explained away as an artefact of a distribution shift, because the shift has been removed and the inflation remains.
+
+\noindent\textbf{Author action:}
+
+We added a quantitative characterisation of the boundary effect: the amplitude inflation figures, and the revision of a component value as a function of distance from the decomposition boundary, for all four series, with the reconstruction check described above reported alongside it so that the measurement can be audited.
+
+We added the training-to-test error ratio under both protocols, and discuss it as evidence about the inputs rather than about the training procedure.
+
+We revised the abstract, the results and the conclusion to name the two candidate mechanisms, look-ahead and boundary mismatch, and to report which of them the evidence supports. The mismatch is measured and found not to account for the degradation, so the inflation is attributed to look-ahead on measured grounds rather than by default.
+
+We added the boundary-matched protocol to the paper as a third protocol with its own results table, reported against both of the others and against persistence, together with the reason we think it fails: matching the training distribution cannot make an endpoint estimate better determined. We also state plainly that we expected it to recover part of the gap and that it did not.
+
+\bigskip
+\noindent\textbf{Reviewer\#2, Concern \# 3:}
+
+\emph{The PSO optimization repeatedly selects the parameter boundaries (K=10, $\alpha$=100), suggesting that the optimization procedure is ineffective. Its necessity and impact on the proposed framework should be reconsidered.}
+
+\noindent\textbf{Author response:}
+
+We agree, and we have treated this together with Reviewer 1, Concern 3, where the measurements are given in full. In summary: the stage was retained for fidelity to the pipeline under study; we had not tested whether the corner solution was an artefact of the inherited search bounds; and we have now evaluated the objective over a grid spanning alpha between 10 and 50000 and K between 2 and 30, against the published alpha between 100 and 5000 and K between 3 and 10.
+
+The objective is monotone over that whole region on all four series, decreasing at every step in K and increasing at every step in alpha, so it has no interior optimum and the search must return a corner. Widening the bounds moves the answer to the new corner rather than revealing a solution. All eight searches in the saved runs returned the same pair.
+
+The necessity question therefore has a clear answer: as specified, the stage is not an optimisation at all, and the pipeline is equivalent to one in which the mode count and the penalty are fixed constants. We now say so, and we say what a well-posed version would require, namely a penalty on the number of modes or a criterion evaluated on data not used to fit the decomposition. Neither is present in the published design.
+
+\noindent\textbf{Author action:}
+
+As described under Reviewer 1, Concern 3: we report the widened grid and the direction of the objective in each parameter for every series; we describe the stage as a fixed parameter choice rather than as data-adaptive; and we state what would be needed to make the stage well posed. We also note in the discussion that this does not affect the paper's protocol comparison, because the stage is configured identically under both protocols.
+
+\bigskip
+\noindent\textbf{Reviewer\#2, Concern \# 4:}
+
+\emph{The experiments cover only two stock indices, one ten-year period, and a one-day forecasting horizon. Broader validation across markets, market regimes, and forecasting horizons is needed.}
+
+\noindent\textbf{Author response:}
+
+We accept the limitation. The original scope was chosen to match the study being reproduced, since the first purpose of the work was to reproduce that study's reported accuracy before changing anything, but the reviewer is right that a claim about evaluation protocol is more persuasive the wider the set of conditions over which it is shown to hold.
+
+We have not broadened the experiments, and we would rather say so than report a partial extension that invites the same comment again. The revision instead does three things which we believe answer the substance of the concern.
+
+It separates the two claims the paper makes, because the scope restriction bears on them very differently. The magnitude we report, an inflation of roughly sevenfold in root mean squared error, is specific to these indices, this period, this horizon and this pipeline, and the revised text claims nothing beyond them. The mechanism is not specific in the same way: a decomposition computed over a span that includes the evaluation period distributes information from that period across its components, and a supervised model fitted on those components can use it. Nothing in that argument refers to a particular market, regime or horizon, and the revised manuscript states it as a property of the protocol while keeping every numerical claim bounded to what was tested.
+
+It states what would be expected to change with horizon, and why that cannot be read off the present results. The diagnostic the paper relies on regresses the next day's change on the current component value; at a longer horizon both the leakage available to the full-series protocol and the difficulty of the forecast change together, so the inflation factor could move in either direction. We do not speculate about which, and we have added the extension to the further-work section as a defined experiment rather than an aspiration: the cached walk-forward decompositions can be reused unchanged, so only the target offset and the retraining differ.
+
+It makes the check cheap for a reader to run on their own data, which is the most useful response we can give to a request for broader validation. The two diagnostics require only the decomposed inputs and no retraining, and the revision states them in a form that can be applied to any series and horizon in a few minutes.
+
+\noindent\textbf{Author action:}
+
+We added the restriction to the new limitations section, naming the two indices, the single sample period, the one-day horizon and the single pipeline, and stating that the reported magnitude is specific to them.
+
+We separated the magnitude claim from the mechanism claim throughout the abstract, results and conclusion, so that neither is stated with the other's scope.
+
+We added the extension to additional indices, additional sample periods and longer horizons to the further-work section as specified experiments, including which parts of the present computation they can reuse, and we state the diagnostics in a form that allows a reader to perform the check themselves.
+
+\bigskip
+\noindent\textbf{Reviewer\#2, Concern \# 5:}
+
+\emph{Each network is evaluated using only one random seed. Multiple independent runs are necessary to establish the robustness and reproducibility of the reported performance differences.}
+
+\noindent\textbf{Author response:}
+
+Agreed, and this has been done. The full grid has been re-trained under three independent random seeds (seeds 0, 1 and 2), identical in every other respect, and all error measures are now reported with their dispersion across seeds. The detail is given under Reviewer 1, Concern 8.
+
+In summary: the standard deviation of the root mean squared error across seeds is a median of 1.25 per cent of its mean over the sixteen combinations of series, head and protocol, with a largest value of 11.8 per cent for the SSEC low, recursive head, full-series protocol. The ratio of walk-forward to full-series error, which is the quantity the conclusion rests on, has a standard deviation across seeds of between 0.050 and 0.73 against a mean of between 4.83 and 10.47. The direction and the significance of every comparison are identical under every seed.
+
+\noindent\textbf{Author action:}
+
+We re-trained every protocol, including the protocol C introduced in this revision, under three random seeds and report mean and standard deviation for every error measure, with the comparison tests recomputed per seed and the stability of each outcome stated.
+
+We quote the headline ratio in the abstract as a range across seeds rather than as a single value.
+
+\bigskip
+\noindent\textbf{Reviewer\#2, Concern \# 6:}
+
+\emph{The walk-forward models perform significantly worse than the persistence baseline across all four price series. The authors should investigate whether boundary-aware training or alternative causal decomposition strategies can address this performance degradation.}
+
+\noindent\textbf{Author response:}
+
+We confirm the finding as stated. Under the walk-forward protocol the forecasters are beaten by persistence in all eight of the eight series-and-head combinations, and the difference is significant in every one; on the S\&P 500 high series with the convolutional head the root mean squared error is 60.66 against 46.72 for persistence. Across all cases the models' error is 1.13 to 1.30 times the persistence error.
+
+Before discussing remedies we would draw attention to a measurement already in the manuscript that we think we under-used, because it bears directly on what any remedy could achieve. The same networks are also beaten by a forecast that simply copies the last value of each of its own input windows and sums them: that forecast scores between 36.46 and 58.02, which is within 0.7 per cent of the persistence benchmark on every series, while the trained networks score 1.13 to 1.30 times persistence, that is 1.12 to 1.29 times the copying forecast. A trained model performing worse than the trivial reading of its own inputs is not a model that has failed to extract the available signal. It is a model whose inputs are unstable, and the measurement under Concern 2 says exactly how unstable: the most recent value of the highest-frequency component is revised by 128 to 154 per cent of its own spread by a single further observation.
+
+On boundary-aware training specifically, which is the remedy the reviewer names: we have tested it and it does not work. Training every window from a decomposition that ends where the test windows end costs a further 15 to 45 per cent of error rather than recovering any, significantly on every series and head, and leaves the forecast at 1.36 to 1.88 times the persistence error. The detail is under Concern 2. We report it as a measured negative result, because a reader attempting the same repair should know that it has been tried.
+
+On alternative causal decomposition strategies: we have added a discussion of the options and why we did not pursue them in this paper. A decomposition with explicitly causal boundary handling, one-sided filters or a forecast-extended series before decomposition, would each change the method under study rather than its evaluation, which is outside the scope of a reproduction. We say which of them we regard as most promising and what evidence would settle the matter, and we are explicit that the paper does not establish that no causally admissible configuration of this pipeline can beat persistence. What it establishes is that this one does not, and that the previously reported accuracy of this pipeline does not survive a causal protocol.
+
+\noindent\textbf{Author action:}
+
+We report the walk-forward results against persistence for every series and head, together with the copying forecast described above, so that the nature of the failure is visible rather than only its size.
+
+We revised the conclusion to state the negative result in the scope it actually has: this pipeline, evaluated causally, does not beat persistence on these series, and whether a boundary-aware variant would is open.
+
+We added a discussion of causal decomposition alternatives and of boundary-aware training, with the experiment specified and the open question stated precisely rather than left implicit.
+
+\bigskip
+\noindent\textbf{Reviewer\#2, Concern \# 7:}
+
+\emph{The statistical analysis relies heavily on the modified Diebold--Mariano test. The authors should clarify how serial dependence and multiple pairwise comparisons are handled to ensure the reliability of the significance claims.}
+
+\noindent\textbf{Author response:}
+
+We should have stated both explicitly in the methods, and we have now also checked that neither affects the conclusions.
+
+On serial dependence: we use the Harvey, Leybourne and Newbold modification, with the loss differential formed from squared errors, a long-run variance truncated at the conventional h $-$ 1 autocovariances for an h-step forecast, that modification's small-sample correction factor, and a Student t reference distribution with T $-$ 1 degrees of freedom. At the one-day horizon h $-$ 1 is zero, so no autocovariance terms enter. That is the standard choice, because under the null of equal predictive accuracy the one-step loss differential is serially uncorrelated, but it holds only if the forecasts are optimal, which is not guaranteed and is plainly false for the walk-forward forecasts here.
+
+We therefore recomputed every test with a heteroskedasticity and autocorrelation consistent long-run variance, using a Bartlett kernel and the conventional plug-in truncation, which for 496 test days is 5 lags. No conclusion changes: across the 24 tests, every outcome that was significant at the five per cent level after correction remains so, and every outcome that was not remains not. We report the consistent estimator alongside the published one so that a reader can see the difference rather than take our word for it.
+
+On multiplicity: the original analysis compared every model against every benchmark without adjustment. We now control the family-wise error rate within each series using the Holm step-down procedure, define the comparison family explicitly as the set of pairwise tests within one series, and report raw and adjusted p-values side by side. The correction strengthens rather than weakens the paper's conclusion. The only walk-forward diagnostic correlation reaching nominal significance, SSEC high at p = 0.033, does not survive correction across the four series, which is what the paper's reading of that diagnostic requires; and the protocol comparison, which is the result the paper rests on, is significant in all eight of the eight cases both before and after adjustment.
+
+\noindent\textbf{Author action:}
+
+We expanded the statistical methods subsection to specify the test variant, the loss function, the variance estimator and its truncation, the small-sample correction and the reference distribution, with the relevant formulae given.
+
+We added the consistent-variance robustness check, with its kernel and truncation stated, and the Holm step-down correction with the comparison family defined, and report raw and adjusted p-values under both variance estimators.
+
+We revised every significance statement in the text to refer to the adjusted values.
+
+\bigskip
+\noindent\textbf{Reviewer\#2, Concern \# 8:}
+
+\emph{The study uses unadjusted daily high and low prices from a single data provider. The authors should assess whether the findings remain consistent with alternative data sources and appropriately adjusted price series.}
+
+\noindent\textbf{Author response:}
+
+There are two parts to this and our answers to them differ, so we will take them separately.
+
+On adjustment, we think the concern does not arise, and we should have explained why rather than leaving the word ``unadjusted'' to imply that a choice had been made. The series are broad market index levels, not individual equities. An index level is computed from its constituents' prices by a divisor that is itself adjusted whenever a constituent splits or pays a dividend, so the published level is already continuous across those events and there is no separate adjusted version of it to use. The quantities modelled are the daily high and low of the index, following the study being reproduced, and these are not published in an adjusted form by any provider we are aware of.
+
+On provenance, the concern is well taken and we have not addressed it. A protocol-level finding should not rest on one vendor's series, and vendor differences in index highs and lows are known to occur, because the high and low depend on the tick data the vendor captured and on how it treats the opening and closing auctions. We have not obtained the series from a second provider and so we cannot report an agreement statistic.
+
+What we can say is which parts of the result could plausibly be sensitive to that. The diagnostics do not depend on the level of the series at all; they depend on whether a decomposition's components correlate with the next day's change, and the correlations we measure are between $-$0.58 and $-$0.53 under the full-series protocol. A discrepancy between providers in the daily high or low is on the order of a fraction of a per cent of the level and could not plausibly move a correlation of that size to near zero, nor the protocol ratio of 4.9 to 10.4 to near one. The quantity that would be affected is the absolute error, which is reported in index points and would shift slightly with any change in the series. We state this reasoning in the limitations section rather than presenting it as a substitute for the check.
+
+\noindent\textbf{Author action:}
+
+We added a paragraph to the data section explaining why index levels require no split or dividend adjustment and why no adjusted version of an index high or low exists, so that the choice is justified rather than merely labelled.
+
+We recorded in the limitations section that the series were not cross-checked against a second provider, stated which results would and would not be sensitive to a provider discrepancy, and listed the check as further work.
+
+We named the provider and the exact series identifiers, retrieval date and sample period in the data section so that the series we used can be obtained and compared by a reader.
+
+\bigskip
+\noindent\textbf{Reviewer\#2, Concern \# 9:}
+
+\emph{The related-work discussion could be broadened to include recent advances in uncertainty-aware learning, multimodal information fusion, and personalized data-driven modeling. The following studies may be considered where their methodological contributions are relevant: [four works on EEG-based depression recognition, multimodal large language models for depression diagnosis, hierarchical spatial-temporal networks for multimodal emotion recognition, and a wearable EEG framework for depression monitoring].}
+
+\noindent\textbf{Author response:}
+
+We thank the reviewer for the suggestion and have read each of the four works. They concern electroencephalography-based depression recognition, multimodal large language models for psychiatric diagnosis, multimodal emotion recognition, and wearable electroencephalography for depression monitoring.
+
+We were unable to identify a methodological point of contact with the present study, which concerns look-ahead in evaluation protocols for signal-decomposition forecasting of financial index series. None of the four addresses decomposition-ensemble forecasting, evaluation protocol design, leakage diagnosis or financial time series, and we could not cite any of them in a way that would inform a reader of this paper.
+
+Following the editorial guidance accompanying the decision, that references suggested by reviewers should be added only where they are relevant and make the article more complete, we have not added them. We would of course reconsider if the reviewer can indicate the specific methodological connection they have in mind.
+
+We have, however, acted on the two underlying themes where they bear on this work. Uncertainty is now represented in the results through the across-seed dispersion introduced in response to Concern 5, and through the consistent-variance and multiplicity corrections under Concern 7. The robustness of the findings to data provenance is addressed under Concern 8, including what remains unverified.
+
+\noindent\textbf{Author action:}
+
+We did not add the four suggested references, for the reasons given above.
+
+We broadened the related-work section on the themes that are relevant to this study: evaluation protocol and information leakage in time-series forecasting, end effects in empirical mode decomposition and their treatment, and the reporting of run-to-run uncertainty in deep forecasting models.
+
+\bigskip
+\noindent\footnotesize\emph{Note: References suggested by reviewers should only be added if it is relevant to the article and makes it more complete. Excessive cases of recommending non-relevant articles should be reported to ieeeaccesseic@ieee.org}
+
+\end{document}

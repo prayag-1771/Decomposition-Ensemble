@@ -275,6 +275,58 @@ SKILL_WF_PCT = [v * 100 for v in SKILL_WF]
 BOUND_TXT = listed([f"{BD[s]['ratio']:.2f} for the {PLAIN[s]} series"
                     for s in SERIES])
 
+# ------------------------------------- the third protocol: boundary training
+BR = D["bres"]
+BRS = BR["summary"]
+BR_CB = BRS["boundary_over_walkforward_range"]
+BR_CP = BRS["boundary_over_persistence_range"]
+BR_CASES = BRS["cases"]
+BR_BETTER = BRS["boundary_significantly_better_than_walkforward"]
+BR_BEATS = BRS["boundary_beats_persistence"]
+BR_WORSE = sum(1 for s in BR["series"] for h in ("tcn", "trm")
+               if BR["series"][s]["heads"][h]["p_bc"] < 0.05
+               and BR["series"][s]["heads"][h]["DM_boundary_vs_walkforward"] > 0)
+BR_MDM = [BR["series"][s]["heads"][h]["DM_boundary_vs_walkforward"]
+          for s in BR["series"] for h in ("tcn", "trm")]
+
+# Protocol C across the seeds, once its folders exist. Until they do, the
+# document keeps the single-seed qualification: the wording follows the runs
+# rather than being asserted ahead of them.
+BR_SEED = BR.get("across_seeds")
+BR_STABLE = bool(BR_SEED and BR_SEED["worse_than_walkforward_in_every_seed"]
+                 and not BR_SEED["beats_persistence_in_any_seed"]
+                 and BR_SEED["n_seeds"] >= N_SEEDS)
+
+if BR_STABLE:
+    GRID_SUBJ = ("the whole grid, including the protocol C introduced in "
+                 "this revision,")
+    RETRAINED = ("every protocol, including the protocol C introduced in "
+                 "this revision,")
+    BR_SEED_PARA = (
+        f"Protocol C was trained under the same "
+        f"{w(BR_SEED['n_seeds'])} independent base seeds as the other two "
+        f"protocols, so it carries the same seed evidence as the rest of the "
+        f"paper. Its ratio to protocol B has a standard deviation of at most "
+        f"{BR_SEED['cb_sd_max']:.3f} across those seeds and spans "
+        f"{BR_SEED['cb_min']:.2f} to {BR_SEED['cb_max']:.2f}; "
+        f"boundary-matched training is the less accurate of the two, "
+        f"significantly, in every one of the {w(BR_CASES)} cases under every "
+        f"seed, and it beats persistence under none of them. The finding does "
+        f"not depend on the initialisation.")
+else:
+    GRID_SUBJ = "the grid of both protocols in the original comparison"
+    RETRAINED = "both protocols of the original comparison"
+    BR_SEED_PARA = (
+        f"One qualification, which the manuscript also states: protocol C was "
+        f"trained under a single base seed where the other two were trained "
+        f"under {w(N_SEEDS)}. Its deficit against protocol B is large beside "
+        f"the dispersion those protocols show across seeds, a statistic of "
+        f"+{min(BR_MDM):.1f} to +{max(BR_MDM):.1f} with p below "
+        f"0.001 in all {w(BR_CASES)} cases against a standard deviation of "
+        f"{min(RHO_SD):.3f} to {max(RHO_SD):.2f} in the inflation ratio, so "
+        f"we do not expect a seed to reverse it. It has not been repeated and "
+        f"we do not claim that it has.")
+
 R1 = [
 (1,
  "The abstract states, “we identified and corrected twelve implementation "
@@ -618,8 +670,7 @@ R1 += [
  "The uncertainty arising from this situation should be addressed with "
  "cautious language when interpreting the results.",
  [f"We accept this, and rather than only softening the language we have "
-  f"reduced the limitation: the grid of both protocols in the original "
-  f"comparison has been re-trained under "
+  f"reduced the limitation: {GRID_SUBJ} has been re-trained under "
   f"{WORD.get(N_SEEDS, N_SEEDS)} independent random seeds (seeds {SEEDS_TXT}), "
   f"identical in every other respect, so that run-to-run variability enters "
   f"the analysis as a measured quantity. This also answers Reviewer 2, "
@@ -640,7 +691,7 @@ R1 += [
   f"difference is significant at the five per cent level, and in all "
   f"{w(len(ERR_CASES))} cases the verdict against the persistence benchmark is "
   f"unchanged. No conclusion in the paper depends on which seed is used."],
- [f"We re-trained both protocols of the original comparison under "
+ [f"We re-trained {RETRAINED} under "
   f"{WORD.get(N_SEEDS, N_SEEDS)} random "
   f"seeds per network and report the mean and standard deviation of every "
   f"error measure, rather than a single run's value.",
@@ -667,18 +718,6 @@ FAR_PCT = [BP["series"][s]["revision_at_max_distance_pct"] for s in BP["series"]
 CHECK_RATIO = [D["res"]["series"][s]["baselines"]["Persistence"]["RMSE"]
                / BP["series"][s]["reconstruction_check_max_revision"]
                for s in BP["series"]]
-
-# the third protocol: boundary-matched training
-BR = D["bres"]
-BRS = BR["summary"]
-BR_CB = BRS["boundary_over_walkforward_range"]
-BR_CP = BRS["boundary_over_persistence_range"]
-BR_CASES = BRS["cases"]
-BR_BETTER = BRS["boundary_significantly_better_than_walkforward"]
-BR_BEATS = BRS["boundary_beats_persistence"]
-BR_WORSE = sum(1 for s in BR["series"] for h in ("tcn", "trm")
-                if BR["series"][s]["heads"][h]["p_bc"] < 0.05
-                and BR["series"][s]["heads"][h]["DM_boundary_vs_walkforward"] > 0)
 
 RL_SKILL_LO = [RL["series"][s][f"n{RL_LO}"]["oos_skill_vs_persistence"]
                for s in RL["series"]]
@@ -822,14 +861,7 @@ R2 = [
   f"windows and applied to boundary ones. A remedy for this pipeline would "
   f"have to improve the endpoint estimate itself; it cannot be obtained by "
   f"rearranging which windows the model is trained on.",
-  f"One qualification, which the manuscript also states: protocol C was "
-  f"trained under a single base seed where the other two were trained "
-  f"under three. Its deficit against protocol B is large beside the "
-  f"dispersion those protocols show across seeds, a statistic of "
-  f"$+4.1$ to $+7.0$ with p below 0.001 in all eight cases against a "
-  f"standard deviation of {min(RHO_SD):.3f} to {max(RHO_SD):.2f} in the "
-  f"inflation ratio, so we do not expect a seed to reverse it. It has not "
-  f"been repeated and we do not claim that it has.",
+  BR_SEED_PARA,
   "We note that this strengthens the paper's conclusion rather than "
   "qualifying it. The inflation we report cannot be explained away as an "
   "artefact of a distribution shift, because the shift has been removed "
@@ -965,7 +997,7 @@ R2 += [
   f"{min(RHO_SD):.3f} and {max(RHO_SD):.2f} against a mean of between "
   f"{min(RHO_MEAN):.2f} and {max(RHO_MEAN):.2f}. The direction and the "
   f"significance of every comparison are identical under every seed."],
- [f"We re-trained both protocols of the original comparison under "
+ [f"We re-trained {RETRAINED} under "
   f"{WORD.get(N_SEEDS, N_SEEDS)} random "
   f"seeds and report mean and standard deviation for every error measure, with "
   f"the comparison tests recomputed per seed and the stability of each outcome "

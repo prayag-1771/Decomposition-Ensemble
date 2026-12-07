@@ -25,3 +25,17 @@ device: cuda | torch 2.6.0+cu124 | NVIDIA GeForce GTX 1650
 02:16:20  walkforward_SSEC_Low   tcn c04  loss 0.003771  150 epochs   116 s  peak  406 MB
 02:18:16  walkforward_SSEC_Low   tcn c09  loss 0.010151  150 epochs   115 s  peak  406 MB
 02:20:11  walkforward_SSEC_Low   tcn c14  loss 0.000549  150 epochs   115 s  peak  406 MB
+device: cuda | torch 2.6.0+cu124 | NVIDIA GeForce GTX 1650
+12:32:17  boundary_SPX_High      tcn c04  loss 0.244537  132 epochs   125 s  peak  258 MB
+12:34:38  boundary_SPX_High      tcn c06  loss 0.071320  150 epochs   142 s  peak  408 MB
+12:36:58  boundary_SPX_High      tcn c12  loss 0.967549  141 epochs   139 s  peak  408 MB
+12:39:27  boundary_SPX_Low       tcn c03  loss 0.176140  150 epochs   149 s  peak  408 MB
+12:41:13  boundary_SPX_Low       tcn c08  loss 0.344919  111 epochs   106 s  peak  408 MB
+12:42:53  boundary_SPX_Low       tcn c12  loss 0.983228  103 epochs   100 s  peak  408 MB
+12:44:44  boundary_SSEC_High     tcn c00  loss 0.822042  113 epochs   110 s  peak  256 MB
+12:47:38  boundary_SSEC_High     tcn c05  loss 0.117032  150 epochs   174 s  peak  404 MB
+12:50:00  boundary_SSEC_High     tcn c10  loss 0.644244  150 epochs   142 s  peak  404 MB
+12:52:21  boundary_SSEC_Low      tcn c01  loss 0.265766  150 epochs   141 s  peak  404 MB
+12:55:00  boundary_SSEC_Low      tcn c06  loss 0.091406  150 epochs   159 s  peak  404 MB
+12:55:49  boundary_SSEC_Low      tcn c13  loss 1.011114   50 epochs    48 s  peak  404 MB
+12:57:38  boundary_SSEC_Low      tcn c15  loss 0.833622  150 epochs   109 s  peak  404 MB

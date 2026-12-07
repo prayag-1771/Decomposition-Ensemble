@@ -48,6 +48,38 @@ def all_baselines(series, test_start, n):
     }
 
 
+def baselines_at_origin(series, target_index, h=1):
+    """The same five baselines for an h-step-ahead forecast.
+
+    A forecast of day t is made at the origin t-h and may use no observation
+    after it, so every baseline here is the one-step baseline evaluated at
+    t-h instead of t-1. With h=1 each formula reduces to the function above,
+    which is asserted rather than assumed: see tools/horizon_result.py.
+    """
+    x = np.asarray(series, dtype=float)
+    t = np.asarray(target_index, dtype=int)
+    o = t - h                       # the last day each forecast may use
+    if o[0] < 20:
+        raise ValueError('not enough history before the first origin')
+    if np.any(np.diff(o) != 1):
+        raise ValueError('origins must be consecutive days')
+
+    d = (x[o[0]] - x[0]) / max(o[0], 1)
+    out = {'Persistence': x[o].copy(), 'Drift': x[o] + h * d}
+    for k in (5, 20):
+        out[f'MA-{k}'] = np.asarray([x[i - k + 1: i + 1].mean() for i in o],
+                                    dtype=float)
+    span = 10
+    a = 2.0 / (span + 1.0)
+    prev = float(x[o[0] - span + 1: o[0] + 1].mean())
+    e = np.empty(len(o))
+    for i, oi in enumerate(o):
+        prev = a * x[oi] + (1 - a) * prev
+        e[i] = prev
+    out['EWMA-10'] = e
+    return out
+
+
 # -------------------------------------------------------------------- metrics
 def metrics(y_true, y_pred):
     y_true = np.asarray(y_true, dtype=float)

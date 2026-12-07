@@ -70,7 +70,7 @@ decomposition their error is 4.8 to 10.5 times larger and they fall
 significantly behind persistence on every series. The reported advantage of
 the convolutional head over the recursive head holds only under full series
 decomposition. The evidence covers two indices and a one day horizon, with
-the two main protocols trained under three independent random seeds. While building the
+each of the three protocols trained under three independent random seeds. While building the
 pipeline we identified fourteen implementation issues, twelve of which we
 corrected and two of which we retain as documented design choices, and we
 propose two inexpensive
@@ -391,8 +391,7 @@ day, $1956$ per S\&P~500 series and $1886$ per SSEC series. Where a day's
 decomposition returns a different number of intrinsic mode functions the
 count is reconciled as under protocol B rather than the day discarded, which
 retains $98$ per cent of the training windows protocol B has, so the two are
-not comparisons of different sample sizes. Protocol C is trained under one
-base seed, where protocols A and B are trained under three.
+not comparisons of different sample sizes.
 
 \subsection{Matching the two protocols}
 Two practical differences between the protocols were measured rather than
@@ -511,9 +510,8 @@ moving average with decay $\beta=0.999$, corrected for its initialisation,
 \end{equation}
 so that the average is taken over the weights actually visited and does not
 depend on how long a component trained. Seeds are fixed per component, and
-the grid of protocols A and B was trained three times under independent base
-seeds, so that run to run variability is measured rather than assumed;
-protocol C, added in revision, was trained once. All
+the whole grid was trained three times under independent base
+seeds, so that run to run variability is measured rather than assumed. All
 networks were trained on a single NVIDIA GeForce GTX~1650 graphics card.
 
 \subsection{Evaluation measures}
@@ -1134,7 +1132,7 @@ windows the model is trained on. We expected protocol C to recover part of
 the gap and report that it did not.
 
 \begin{table*}[!t]
-\caption{Boundary-matched training against the other two protocols, on the dates all three test. Protocol C builds every training window from a decomposition terminating at that window's own final day, so its training inputs are boundary values like its test inputs; the test inputs are those of protocol B unchanged. A positive MDM statistic means the boundary-matched forecast has the larger squared error. Matching the training distribution does not recover accuracy: it costs a further 15 to 45 per cent of error, on every series and head, significantly in each case. The boundary-matched forecast is 1.36 to 1.88 times the persistence error, and beats persistence in none of the 8 cases.}
+\caption{Boundary-matched training against the other two protocols, on the dates all three test. Protocol C builds every training window from a decomposition terminating at that window's own final day, so its training inputs are boundary values like its test inputs; the test inputs are those of protocol B unchanged. A positive MDM statistic means the boundary-matched forecast has the larger squared error. Matching the training distribution does not recover accuracy: it costs a further 15 to 45 per cent of error, on every series and head, significantly in each case. The boundary-matched forecast is 1.36 to 1.88 times the persistence error, and beats persistence in none of the 8 cases. Protocol C was retrained from scratch under 3 independent random seeds; the ratio in the C/B column has a standard deviation of at most 0.042 across them, and protocol C is the less accurate of the two, significantly, in every case under every seed.}
 \label{tab:boundary_result}
 \centering
 \begin{tabular}{@{}llrrrrrrr@{}}
@@ -1166,10 +1164,12 @@ when forecasts are evaluated carefully~\cite{zeng2023,hewamalage2022}.
 
 \section{Limitations and scope of the claims}\label{sec:limitations}
 The evidence covers two indices over one ten year window and a one day
-horizon. Every network of protocols A and B is trained under three independent
-random seeds, and every error measure for them is reported with its
+horizon. Every network is trained under three independent
+random seeds. For protocols A and B every error measure is reported with its
 standard deviation across those runs
-(Tables~\ref{tab:seeds} and~\ref{tab:rho_seeds}); the direction and the
+(Tables~\ref{tab:seeds} and~\ref{tab:rho_seeds}), and for protocol C the
+dispersion of its ratio to protocol B is reported with
+Table~\ref{tab:boundary_result}; the direction and the
 significance of every comparison are the same under each seed. The noise amplitude and the swarm objective were kept
 from the published design~\cite{gong2024}, so other settings could change the
 size of the effect, though not the fact that a decomposition of the full series
@@ -1180,13 +1180,11 @@ training windows come from the interior of the training decomposition while
 walk forward test windows end at a boundary. Protocol C tests whether
 matching the two narrows the gap to persistence and finds that it widens it,
 so the question is settled for that remedy, though not for a decomposition
-with an explicitly causal endpoint, which we have not built. Protocol C was
-itself trained under a single base seed rather than three. Its deficit
-against protocol B is large beside the dispersion the other protocols show
-across seeds, an MDM statistic of $+4.1$ to $+7.0$ with $p<0.001$ in all
-eight cases against a standard deviation of $0.05$ to $0.73$ in the
-inflation ratio, so we do not expect a seed to reverse it; but it has not
-been repeated and we do not claim that it has.
+with an explicitly causal endpoint, which we have not built. That verdict
+survives every seed: the ratio of protocol C to protocol B has a standard
+deviation of at most $0.042$ across the three runs and never falls below
+$1.148$, and protocol C is the less accurate of the two, significantly, in
+all eight cases under each seed.
 
 \section{Conclusion}\label{sec:conclusion}
 We built a decomposition ensemble stock forecaster of the kind this literature

@@ -41,6 +41,7 @@ PS = load("pso_evidence.json")
 RL = load("realisations_evidence.json")
 BP = load("boundary_profile.json")
 BR = load("boundary_result.json")
+HZ = load("horizon_result.json")
 if EV is None:
     sys.exit("response_evidence.json is missing; run tools/response_evidence.py")
 
@@ -336,6 +337,19 @@ def tab_boundary_result():
     su = BR["summary"]
     lo, hi = su["boundary_over_walkforward_range"]
     pl, ph = su["boundary_over_persistence_range"]
+    sd = BR.get("across_seeds")
+    seedtext = ""
+    if sd:
+        seedtext = (
+            f" Protocol C was retrained from scratch under {sd['n_seeds']} "
+            f"independent random seeds; the ratio in the C/B column has a "
+            f"standard deviation of at most {sd['cb_sd_max']:.3f} across them")
+        if sd["worse_than_walkforward_in_every_seed"]:
+            seedtext += (", and protocol C is the less accurate of the two, "
+                         "significantly, in every case under every seed.")
+        else:
+            bad = len(sd["cases_where_verdict_differs_between_seeds"])
+            seedtext += f", and the verdict changes with the seed in {bad} cases."
     return table(
         f"Boundary-matched training against the other two protocols, on the "
         f"dates all three test. Protocol C builds every training window from a "
@@ -348,10 +362,65 @@ def tab_boundary_result():
         f"cent of error, on every series and head, significantly in each case. "
         f"The boundary-matched forecast is {pl:.2f} to {ph:.2f} times the "
         f"persistence error, and beats persistence in none of the "
-        f"{su['cases']} cases.",
+        f"{su['cases']} cases." + seedtext,
         "tab:boundary_result", "ll" + "r" * 7,
         r"Series & Head & RMSE$_{\mathrm{A}}$ & RMSE$_{\mathrm{B}}$ "
         r"& RMSE$_{\mathrm{C}}$ & Persistence & C/B & MDM & $p$", rows)
+
+
+def tab_horizon():
+    if HZ is None or not HZ.get("series"):
+        return None
+    h = HZ["horizon"]
+    rows = []
+    for s in SERIES:
+        if s not in HZ["series"]:
+            continue
+        first = True
+        for hd in ("tcn", "trm"):
+            e = HZ["series"][s]["heads"][hd]
+            name = LABEL[s] if first else ""
+            first = False
+            rows.append(" & ".join([
+                name, HNAME[hd],
+                f"{e['rmse_onetime']:.2f}", f"{e['rmse_walkforward']:.2f}",
+                f"{e['rmse_persistence']:.2f}",
+                f"{e['rho']:.2f}", f"{e['one_step']['rho']:.2f}",
+                f"{e['walkforward_over_persistence']:.2f}",
+                sgn(e["DM_walkforward_vs_onetime"]),
+                pfmt(e["p_wf_vs_ot"])]))
+    su = HZ["summary"]
+    n = su["cases"]
+    lo, hi = su["rho_range"]
+    l1, h1 = su["rho_range_one_step"]
+    wl, wh = su["walkforward_over_persistence_range"]
+    sig = su["walkforward_worse_than_onetime_significantly"]
+    beat = su["walkforward_beats_persistence"]
+    beat_a = su["onetime_beats_persistence"]
+
+    cap = (f"The same comparison at a {h} day horizon. Only the target moves: "
+           f"for a window ending on a given day the target is the price {h} "
+           f"days later instead of one day later, and the inputs are those of "
+           f"the one day experiment unchanged, so the walk forward protocol "
+           f"remains causal. The benchmark moves with the target, being a "
+           f"random walk forecast made at the same origin, {h} days before "
+           f"the day it predicts. The leakage inflation ratio is "
+           f"{lo:.2f} to {hi:.2f}, against {l1:.2f} to {h1:.2f} at one day")
+    cap += ("; the full series protocol is the more accurate in every case, "
+            if su["rho_above_one_in_every_case"] else
+            "; the ordering is not the same in every case, ")
+    cap += (f"significantly so in {sig} of the {n}. "
+            f"The walk forward forecast is {wl:.2f} to {wh:.2f} times the "
+            f"{h} day random walk error and beats it in "
+            f"{beat if beat else 'none'} of the {n} cases, while the full "
+            f"series forecast beats it in "
+            f"{beat_a if beat_a else 'none'}. A positive MDM statistic means "
+            f"the walk forward forecast has the larger squared error.")
+    return table(
+        cap, "tab:horizon", "ll" + "r" * 8,
+        rf"Series & Head & RMSE$_{{\mathrm{{A}}}}$ & RMSE$_{{\mathrm{{B}}}}$ "
+        rf"& {h} day RW & $\rho_{{{h}}}$ & $\rho_{{1}}$ & B/RW & MDM & $p$",
+        rows)
 
 
 def fig_boundary():
@@ -396,7 +465,8 @@ def main():
                        ("tab_realisations.tex", tab_realisations()),
                        ("tab_params.tex", tab_trm()),
                        ("tab_boundary.tex", tab_boundary()),
-                       ("tab_boundary_result.tex", tab_boundary_result())):
+                       ("tab_boundary_result.tex", tab_boundary_result()),
+                       ("tab_horizon.tex", tab_horizon())):
         if body is None:
             print(f"  ({name} skipped, its result file is absent)")
             continue
