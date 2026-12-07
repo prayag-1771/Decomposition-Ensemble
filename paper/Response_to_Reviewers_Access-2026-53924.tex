@@ -17,7 +17,7 @@ Dear Editor,
 
 Thank you for allowing a resubmission of our manuscript and for the opportunity to address the reviewers' comments. We are very grateful to both reviewers for the care they have taken with the work. Their comments have improved the paper considerably, and we have been glad to follow them.
 
-We have replied to every comment in turn below. Where a comment asked for work we were able to carry out, we describe what we did and where it now appears in the manuscript. Where a comment asked for work that lies outside the scope of the present study, we say so plainly and respectfully, and we have recorded it in the revised limitations section as a direction we intend to pursue in future work, with the experiment that would settle it described in full, so that the scope of our claims can be read from the manuscript itself.
+We have replied to every comment in turn below. Where a comment asked for work we were able to carry out, we describe what we did and where it now appears in the manuscript. Where a comment asked for work that lies outside the scope of the present study, we say so plainly and respectfully and describe it as a direction for our future work. In each such case the revised manuscript states the restriction together with the experiment that would settle it, so that the scope of our claims can be read from the manuscript itself.
 
 We are uploading (a) our point-by-point response to the comments (below) (response to reviewers, under ``Author's Response Files''), (b) an updated manuscript with yellow highlighting indicating changes (as ``Highlighted PDF''), and (c) a clean updated manuscript without highlights (``Main Manuscript'').
 
@@ -121,7 +121,7 @@ The ratio of test error to training error, in root mean squared terms, is 1.39 t
 
 Under the walk-forward protocol the same ratio is 8.25 to 17.91, median 12.39. We draw the reviewer's attention to why that is not a statement about the stopping rule: the rule, the epoch budget and the architecture are identical under both protocols, so a defect in the rule cannot produce a ratio of about 1.7 in one case and about 12 in the other. What differs is the inputs. Under the walk-forward protocol the training windows are drawn from the interior of a decomposition while every test window terminates at a decomposition boundary, which is the train-test mismatch that Reviewer 2 identifies in their second concern. The gap is a measurement of that mismatch, and we now present it as such.
 
-We should be clear about what we have not done. Within the scope of this revision we have not been able to re-train the grid with early stopping on a validation split taken from the interior of the training window. We agree that such a split would be admissible under both protocols and that it is the natural alternative, and we intend to carry out that comparison in future work. We have recorded it in the limitations section as an untested variant, so that the question is not presented as closed.
+We should be clear about what we have not done. We have not re-trained the grid with early stopping on a validation split taken from the interior of the training window. We agree that such a split would be admissible under both protocols and that it is the natural alternative, and we intend to carry out that comparison in future work. The manuscript states it as an untested variant so that the question is not presented as closed.
 
 \noindent\textbf{Author action:}
 

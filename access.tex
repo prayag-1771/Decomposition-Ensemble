@@ -1311,25 +1311,7 @@ recursive head disappeared. Building every training window the way the test
 windows are built, so that the two match at the decomposition boundary,
 widens the gap to persistence rather than narrowing it, which places the
 degradation with the loss of future information rather than with the
-change of input distribution.
-
-Several of these restrictions point to work we intend to carry out next. The
-natural controls are a validation split drawn from the interior of the
-training window, which would be admissible under both protocols and would
-separate the stopping rule from the inputs; a wider study over further
-indices, sample periods and horizons, which would establish how far the
-magnitude reported here carries; and an independent source of daily highs and
-lows, which would corroborate the two series directly rather than through the
-closing level of the same index. Beyond the evaluation question, a
-decomposition with explicitly causal boundary handling, whether through
-one sided filters or through a forecast extended series, would change the
-method rather than its evaluation, and is the most promising route to a
-pipeline of this kind that is causally admissible. The predictive uncertainty
-that dedicated methods estimate, as distinct from the run to run dispersion
-reported here, would be worth adding to any such pipeline. These are the
-directions we intend to pursue in future work.
-
-Decomposition ensemble results for daily index
+change of input distribution. Decomposition ensemble results for daily index
 levels should therefore be read as claims about the evaluation protocol until
 they are shown to survive a causal decomposition and a persistence benchmark,
 and the two checks proposed here, the input diagnostic and the leakage ratio,

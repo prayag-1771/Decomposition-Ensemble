@@ -742,13 +742,12 @@ R1 += [
   f"every test window terminates at a decomposition boundary, which is the "
   f"train-test mismatch that Reviewer 2 identifies in their second concern. "
   f"The gap is a measurement of that mismatch, and we now present it as such.",
-  "We should be clear about what we have not done. Within the scope of this "
-  "revision we have not been able to re-train the grid with early stopping on "
-  "a validation split taken from the interior of the training window. We "
-  "agree that such a split would be admissible under both protocols and that "
-  "it is the natural alternative, and we intend to carry out that comparison "
-  "in future work. We have recorded it in the limitations section as an "
-  "untested variant, so that the question is not presented as closed."],
+  "We should be clear about what we have not done. We have not re-trained the "
+  "grid with early stopping on a validation split taken from the interior of "
+  "the training window. We agree that such a split would be admissible under "
+  "both protocols and that it is the natural alternative, and we intend to "
+  "carry out that comparison in future work. The manuscript states it as an "
+  "untested variant so that the question is not presented as closed."],
  ["We expanded the training subsection to state the reasoning explicitly, "
   "including why a validation split drawn from after the training window would "
   "be inadmissible here, and why a split differing between protocols would "
@@ -1139,12 +1138,12 @@ R2 += [
   "study's reported accuracy before changing anything, but the reviewer is "
   "right that a claim about evaluation protocol is more persuasive the wider "
   "the set of conditions over which it is shown to hold.",
-  "We have not been able to broaden the experiments within the scope of this "
-  "revision, and we would rather say so plainly than report a partial "
-  "extension. We fully accept the importance of the wider study and intend to "
-  "pursue it in future work, and we have recorded it as such in the revised "
-  "limitations section. In this revision we have instead done three things "
-  "which we hope go some way towards the substance of the concern.",
+  "We have not broadened the experiments, and we would rather say so plainly "
+  "than report a partial extension. We fully accept the importance of the "
+  "wider study and intend to pursue it in future work, and the revised "
+  "manuscript states the restriction plainly rather than leaving it implied. "
+  "In this revision we have instead done three things which we hope go some "
+  "way towards the substance of the concern.",
   "It separates the two claims the paper makes, because the scope restriction "
   "bears on them very differently. The magnitude we report, an inflation of "
   "roughly sevenfold in root mean squared error, is specific to these indices, "
@@ -1420,10 +1419,10 @@ COVER = [
     "for work we were able to carry out, we describe what we did and where it "
     "now appears in the manuscript. Where a comment asked for work that lies "
     "outside the scope of the present study, we say so plainly and "
-    "respectfully, and we have recorded it in the revised limitations section "
-    "as a direction we intend to pursue in future work, with the experiment "
-    "that would settle it described in full, so that the scope of our claims "
-    "can be read from the manuscript itself.",
+    "respectfully and describe it as a direction for our future work. In each "
+    "such case the revised manuscript states the restriction together with the "
+    "experiment that would settle it, so that the scope of our claims can be "
+    "read from the manuscript itself.",
     "We are uploading (a) our point-by-point response to the comments " "(below) (response to reviewers, under “Author’s Response Files”), " "(b) an updated manuscript with yellow highlighting indicating changes " "(as “Highlighted PDF”), and (c) a clean updated manuscript without " "highlights (“Main Manuscript”).",
     "There are no changes to the author list, so the byline change request " "form is not applicable to this resubmission.",
 ]
