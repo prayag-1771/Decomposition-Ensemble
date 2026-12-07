@@ -6,8 +6,10 @@ sentence while being right in a table.
 """
 import io, json, os, re
 BS = chr(92)
-T = io.open("access.tex", encoding="utf-8").read()
-P = "paper"
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+T = io.open(os.path.join(ROOT, "access.tex"), encoding="utf-8").read()
+P = HERE
 def load(n):
     p = os.path.join(P, n)
     return json.load(io.open(p, encoding="utf-8")) if os.path.exists(p) else None

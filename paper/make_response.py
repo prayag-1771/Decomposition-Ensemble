@@ -618,7 +618,8 @@ R1 += [
  "The uncertainty arising from this situation should be addressed with "
  "cautious language when interpreting the results.",
  [f"We accept this, and rather than only softening the language we have "
-  f"reduced the limitation: the full grid has been re-trained under "
+  f"reduced the limitation: the grid of both protocols in the original "
+  f"comparison has been re-trained under "
   f"{WORD.get(N_SEEDS, N_SEEDS)} independent random seeds (seeds {SEEDS_TXT}), "
   f"identical in every other respect, so that run-to-run variability enters "
   f"the analysis as a measured quantity. This also answers Reviewer 2, "
@@ -639,7 +640,8 @@ R1 += [
   f"difference is significant at the five per cent level, and in all "
   f"{w(len(ERR_CASES))} cases the verdict against the persistence benchmark is "
   f"unchanged. No conclusion in the paper depends on which seed is used."],
- [f"We re-trained the full grid under {WORD.get(N_SEEDS, N_SEEDS)} random "
+ [f"We re-trained both protocols of the original comparison under "
+  f"{WORD.get(N_SEEDS, N_SEEDS)} random "
   f"seeds per network and report the mean and standard deviation of every "
   f"error measure, rather than a single run's value.",
   "We recomputed the forecast comparison tests for each seed and report "
@@ -820,6 +822,14 @@ R2 = [
   f"windows and applied to boundary ones. A remedy for this pipeline would "
   f"have to improve the endpoint estimate itself; it cannot be obtained by "
   f"rearranging which windows the model is trained on.",
+  f"One qualification, which the manuscript also states: protocol C was "
+  f"trained under a single base seed where the other two were trained "
+  f"under three. Its deficit against protocol B is large beside the "
+  f"dispersion those protocols show across seeds, a statistic of "
+  f"$+4.1$ to $+7.0$ with p below 0.001 in all eight cases against a "
+  f"standard deviation of {min(RHO_SD):.3f} to {max(RHO_SD):.2f} in the "
+  f"inflation ratio, so we do not expect a seed to reverse it. It has not "
+  f"been repeated and we do not claim that it has.",
   "We note that this strengthens the paper's conclusion rather than "
   "qualifying it. The inflation we report cannot be explained away as an "
   "artefact of a distribution shift, because the shift has been removed "
@@ -955,7 +965,8 @@ R2 += [
   f"{min(RHO_SD):.3f} and {max(RHO_SD):.2f} against a mean of between "
   f"{min(RHO_MEAN):.2f} and {max(RHO_MEAN):.2f}. The direction and the "
   f"significance of every comparison are identical under every seed."],
- [f"We re-trained every network under {WORD.get(N_SEEDS, N_SEEDS)} random "
+ [f"We re-trained both protocols of the original comparison under "
+  f"{WORD.get(N_SEEDS, N_SEEDS)} random "
   f"seeds and report mean and standard deviation for every error measure, with "
   f"the comparison tests recomputed per seed and the stability of each outcome "
   f"stated.",
