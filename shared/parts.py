@@ -13,7 +13,11 @@ import numpy as np
 SERIES = ('SPX_High', 'SPX_Low', 'SSEC_High', 'SSEC_Low')
 # 'boundary' is the boundary-matched training variant: walk-forward test
 # inputs with training windows built the same way as the test windows.
-PROTOCOLS = ('onetime', 'walkforward', 'boundary')
+# 'h5*' are the same two protocols at a five day horizon: the cached
+# decompositions with their targets shifted, so the inputs are unchanged
+# and the walk-forward one stays causal.
+PROTOCOLS = ('onetime', 'walkforward', 'boundary',
+             'h5onetime', 'h5walkforward')
 HEADS = ('tcn', 'trm')
 
 _n = {}
