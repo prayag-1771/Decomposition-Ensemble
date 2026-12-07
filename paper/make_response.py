@@ -22,6 +22,8 @@ import math
 import os
 import sys
 
+import numpy as np
+
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt
@@ -191,6 +193,18 @@ RL_AMP = [abs(RL["series"][s]["agreement_between_counts"]["std_ratio"] - 1) * 10
           for s in RL["series"]]
 RL_CORR = [RL["series"][s]["agreement_between_counts"]["correlation"]
            for s in RL["series"]]
+
+
+# The manuscript reports this comparison as a fraction of the price range.
+# The same differences are given that way too, so that the two figures can be
+# read side by side instead of appearing to disagree.
+def _price_range(tag):
+    x = np.load(os.path.join(HERE, "..", "data", f"series_{tag}.npy"))
+    return float(x.max() - x.min())
+
+
+RL_DIFF_RANGE = [RL["series"][s]["agreement_between_counts"]["rms_difference"]
+                 / _price_range(s) * 100 for s in RL["series"]]
 RL_LO, RL_HI = RL["counts"]
 
 
@@ -308,9 +322,12 @@ R1 = [
   "components, and any supervised model fitted on those components can use it. "
   "That is a property of the protocol, not of these two series. The new "
   "section separates the two claims explicitly."],
- ["We added a dedicated section, “Limitations and scope of the claims”, which "
-  "states and discusses: the two indices and the single sample period "
-  "examined; the one-day forecast horizon; the number of random seeds and the "
+ ["The manuscript already carried a limitations subsection listing five "
+  "bounding choices, among them the single seed and the single horizon. We "
+  "promoted it to a section of its own, “Limitations and scope of the "
+  "claims”, and expanded it so that it states and discusses: "
+  "the two indices and the single sample period examined; the one-day "
+  "forecast horizon; the number of random seeds and the "
   "measured dispersion across them; the use of a single data provider and "
   "unadjusted index levels; the restriction to one decomposition family, "
   "ICEEMDAN with a variational second stage, and two forecasting heads; and "
@@ -335,7 +352,12 @@ R1 = [
   "comparison against the published accuracy figures. We should have said so "
   "explicitly, and we should have established whether the boundary solution is "
   "a property of the objective itself or an artefact of the search bounds we "
-  "inherited. We have now done the latter, and the answer is unambiguous.",
+  "inherited. The manuscript states that the objective falls monotonically "
+  "as K grows and alpha shrinks, and that the search returned the bounds on "
+  "all eight decompositions, but it asserts that rather than demonstrating "
+  "it, and it does not test whether the corner is a property of the "
+  "objective or an artefact of the bounds. We have now measured it, and the "
+  "answer is unambiguous.",
   f"The objective being minimised is the reconstruction error of the second "
   f"decomposition. We evaluated it over a grid far wider than the published "
   f"bounds: {BOUNDS_WIDE}, against the published {BOUNDS_PUB}. On all four "
@@ -509,10 +531,17 @@ R1 += [
   f"realisations, holding the second-stage parameters fixed at the values every "
   f"search returns, and compared the highest-frequency component the two "
   f"produce.",
+  f"The manuscript already reported one version of this comparison: the "
+  f"largest difference in any component between the two counts, at 1.3 per "
+  f"cent of the price range, against the 1.5 per cent that separates two "
+  f"runs differing only in their seed. The revision reports it for every "
+  f"series, and on the component that carries the argument.",
   f"They agree closely. The correlation between the two versions of that "
   f"component is between {min(RL_CORR):.4f} and {max(RL_CORR):.4f}; the "
   f"root mean squared difference between them is "
-  f"{rng(RL_DIFF)} per cent of the component's own magnitude; and the "
+  f"{rng(RL_DIFF)} per cent of the component's own magnitude, which is "
+  f"{rng(RL_DIFF_RANGE)} per cent of the price range on the manuscript's "
+  f"normalisation; and the "
   f"component's amplitude changes by {rng(RL_AMP)} per cent. Set against that, "
   f"the effect we attribute to the protocol is an amplitude ratio of "
   f"{rng(BRATIO)} between the boundary and the interior, that is a change of "
@@ -643,12 +672,17 @@ R2 = [
  "The manuscript primarily exposes data leakage in existing "
  "decomposition-based forecasting pipelines; its methodological novelty and "
  "original contribution beyond this evaluation framework remain limited.",
- ["We accept the characterisation and would argue that it describes the "
-  "contribution rather than a shortfall in it. The paper is an evaluation "
-  "study by design: it reproduces a published pipeline faithfully, changes "
-  "exactly one thing about how that pipeline is evaluated, and measures the "
-  "consequence. Work of this kind has an established place where a result the "
-  "literature treats as genuine turns out to depend on protocol.",
+ ["We accept the characterisation in part, and would argue that it "
+  "describes most of the contribution rather than a shortfall in it. The "
+  "larger part of the paper is an evaluation study by design: it "
+  "re-implements a published design faithfully, changes exactly one thing "
+  "about how that design is evaluated, and measures the consequence. Work "
+  "of this kind has an established place where a result the literature "
+  "treats as genuine turns out to depend on protocol. We would add that the "
+  "recursive head is not part of that re-implementation but a variant of "
+  "our own, and that the finding about it, that its reported disadvantage "
+  "against the convolutional head holds only under the non-causal protocol, "
+  "is a result about comparing architectures rather than about leakage.",
   "We also think the contribution is wider than exposure alone, and that we "
   "under-stated three parts of it.",
   "First, the two diagnostics are reusable and cheap. They detect the defect "
@@ -740,7 +774,10 @@ R2 = [
   "What we have not done is split the measured degradation into a look-ahead "
   "share and a boundary share, and we do not want to imply otherwise. The "
   "experiment that would do so is the one the reviewer's comment points to, "
-  "and we state it precisely in the revision: construct every training window "
+  "and the manuscript already proposes it, at the cost it quotes of one "
+  "extra decomposition per training day. What the manuscript does not do is "
+  "carry it out, and nor have we yet. The revision states it precisely: "
+  "construct every training window "
   "from an expanding decomposition terminating at that window's own final day, "
   "so that training and test inputs are boundary-matched and the only "
   "remaining difference between the protocols is whether the decomposition saw "
@@ -904,8 +941,9 @@ R2 += [
   f"convolutional head the root mean squared error is {WF_ALL[('SPX_High', 'tcn')]:.2f} "
   f"against {PERS_ALL['SPX_High']:.2f} for persistence. Across all cases the "
   f"models' error is {rng(EXCESS)} times the persistence error.",
-  f"Before discussing remedies we should report one measurement that we think "
-  f"changes how the result should be read, and which the revision adds. The "
+  f"Before discussing remedies we would draw attention to a measurement "
+  f"already in the manuscript that we think we under-used, because it bears "
+  f"directly on what any remedy could achieve. The "
   f"same networks are also beaten by a forecast that simply copies the last "
   f"value of each of its own input windows and sums them: that forecast scores "
   f"between {min(INP_WF):.2f} and {max(INP_WF):.2f}, which is within "

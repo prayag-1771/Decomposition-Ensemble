@@ -57,8 +57,9 @@ def n_done(res, head=None):
     return out
 
 
-def n_todo(res, head):
-    return sum(1 for u in parts.units(DATA, res, include_done=False) if u[1] == head)
+def n_todo(res, head, only=None):
+    return sum(1 for u in parts.units(DATA, res, only=only, include_done=False)
+               if u[1] == head)
 
 
 def gpu_free_mb():
@@ -83,9 +84,9 @@ def clear_stale_locks(res):
     return removed
 
 
-def run_pass(head, workers, seed, res, epochs, stall_min, log):
+def run_pass(head, workers, seed, res, epochs, stall_min, log, only=None):
     """One head, restarting with fewer workers if the card starts paging."""
-    target = n_todo(res, head)
+    target = n_todo(res, head, only)
     if target == 0:
         print(f"[{head}] nothing to do")
         return 0, 0.0
@@ -102,6 +103,8 @@ def run_pass(head, workers, seed, res, epochs, stall_min, log):
         cmd = [sys.executable, TRAINER, "--worker", "--worker-head", head,
                "--epochs", str(epochs), "--device", "cuda", "--fused",
                "--seed", str(seed), "--results", os.path.abspath(res)]
+        if only:
+            cmd += ["--only", only]
         env = dict(os.environ)
         env.update(OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", PYTHONUNBUFFERED="1")
 
@@ -181,6 +184,8 @@ def main():
     ap.add_argument("--trm-workers", type=int, default=DEFAULT_WORKERS["trm"])
     ap.add_argument("--stall-min", type=float, default=8.0,
                     help="minutes without a finished component before backing off")
+    ap.add_argument("--only", default=None,
+                    help="substring filter on the dataset tag, e.g. boundary")
     ap.add_argument("--no-assemble", action="store_true")
     args = ap.parse_args()
 
@@ -195,14 +200,16 @@ def main():
     # the heavier head first: its components are the long ones, and finishing
     # them early keeps the tail of the run short
     run_pass("trm", args.trm_workers, args.seed, res, args.epochs,
-             args.stall_min, log)
+             args.stall_min, log, args.only)
     run_pass("tcn", args.tcn_workers, args.seed, res, args.epochs,
-             args.stall_min, log)
+             args.stall_min, log, args.only)
 
     if not args.no_assemble:
         print("\nassembling prediction files ...", flush=True)
-        subprocess.run([sys.executable, TRAINER, "--assemble",
-                        "--results", res], cwd=os.path.join(ROOT, "prayag"))
+        cmd = [sys.executable, TRAINER, "--assemble", "--results", res]
+        if args.only:
+            cmd += ["--only", args.only]
+        subprocess.run(cmd, cwd=os.path.join(ROOT, "prayag"))
 
     total = time.time() - t0
     log["total_minutes"] = round(total / 60, 2)

@@ -11,7 +11,9 @@ import os
 import numpy as np
 
 SERIES = ('SPX_High', 'SPX_Low', 'SSEC_High', 'SSEC_Low')
-PROTOCOLS = ('onetime', 'walkforward')
+# 'boundary' is the boundary-matched training variant: walk-forward test
+# inputs with training windows built the same way as the test windows.
+PROTOCOLS = ('onetime', 'walkforward', 'boundary')
 HEADS = ('tcn', 'trm')
 
 _n = {}

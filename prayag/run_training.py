@@ -307,6 +307,8 @@ if __name__ == '__main__':
             for h in parts.HEADS:
                 if (a.tag and t != a.tag) or (a.head and h != a.head):
                     continue
+                if a.only and a.only not in t:
+                    continue
                 if not a.tag and os.path.exists(parts.pred_path(RES, t, h)):
                     continue
                 if assemble(t, h, a.bias) is not None:

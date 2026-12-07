@@ -68,6 +68,28 @@ from decomp import decompose
 from walkforward import WINDOW, _one_step
 
 
+def reconcile(block, C):
+    """Force a day's decomposition to C columns without changing its sum.
+
+    A shorter history can yield a different number of intrinsic mode
+    functions. The walk-forward protocol handles that by folding surplus low
+    frequency columns into the residual and padding a shortfall with a zero
+    column immediately before it, which leaves the sum of the components
+    equal to the series. Dropping the day instead is the fault recorded in the
+    implementation audit, so the same rule is applied here.
+    """
+    n = block.shape[1]
+    if n == C:
+        return block, False
+    if n > C:
+        head = block[:, :C - 1]
+        residual = block[:, C - 1:].sum(axis=1, keepdims=True)
+        return np.concatenate([head, residual], axis=1), True
+    pad = np.zeros((block.shape[0], C - n), dtype=block.dtype)
+    return np.concatenate([block[:, :n - 1], pad, block[:, n - 1:]],
+                          axis=1), True
+
+
 def protocol_boundary_matched(series, train_frac=0.8, num_realizations=20,
                               seed=0, progress_every=50, verbose=True):
     """Training features whose inputs end at a decomposition boundary.
@@ -100,14 +122,17 @@ def protocol_boundary_matched(series, train_frac=0.8, num_realizations=20,
 
     blocks = {}
     skipped = []
+    reconciled = []
     t0 = time.time()
     for i, t in enumerate(days):
         b = _one_step(series, t, WINDOW, num_realizations, K, alpha, seed)
-        if b is None or b.shape[1] != C:
-            # a day whose decomposition returned a different component count
-            # cannot be stacked with the others; it is recorded and dropped
+        if b is None:
+            # too short to yield a window at all; nothing to reconcile
             skipped.append(int(t))
         else:
+            b, fixed = reconcile(b, C)
+            if fixed:
+                reconciled.append(int(t))
             blocks[t] = b
         if verbose and progress_every and (i + 1) % progress_every == 0:
             el = time.time() - t0
@@ -146,6 +171,7 @@ def protocol_boundary_matched(series, train_frac=0.8, num_realizations=20,
         "target_train": series[np.asarray(kept, dtype=int)].astype(np.float64),
         "train_index": np.asarray(kept, dtype=np.int64),
         "skipped_index": np.asarray(skipped, dtype=np.int64),
+        "reconciled_index": np.asarray(reconciled, dtype=np.int64),
         "n_components": np.asarray([C], dtype=np.int64),
         "K": K,
         "alpha": alpha,
@@ -170,6 +196,7 @@ def save_boundary(out_dir, tag, d):
         "target_train": d["target_train"],
         "train_index": d["train_index"],
         "skipped_index": d["skipped_index"],
+        "reconciled_index": d["reconciled_index"],
         "n_components": d["n_components"],
     }
     for c, (x, v) in enumerate(zip(d["X_train"], d["y_train"])):
@@ -177,7 +204,10 @@ def save_boundary(out_dir, tag, d):
         payload[f"y_train_{c}"] = v
 
     npz = os.path.join(out_dir, f"boundary_{tag}.npz")
-    tmp = npz + ".part"
+    # savez_compressed appends .npz unless the name already ends in it, so the
+    # temporary name has to end in .npz or the rename below looks for a file
+    # that was never written.
+    tmp = npz + ".part.npz"
     np.savez_compressed(tmp, **payload)
     os.replace(tmp, npz)
 
@@ -195,6 +225,7 @@ def save_boundary(out_dir, tag, d):
         "n_decompositions": int(d["n_decompositions"]),
         "n_train_dates": int(len(d["train_index"])),
         "n_skipped": int(len(d["skipped_index"])),
+        "n_reconciled": int(len(d["reconciled_index"])),
         "seconds": round(float(d["seconds"]), 1),
     }
     with open(os.path.join(out_dir, f"boundary_{tag}_meta.json"), "w",
