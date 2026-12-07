@@ -212,10 +212,12 @@ def concern(doc, reviewer, number, text, response, action):
     add(doc, text, italic=True, space_after=8)
     add(doc, "Author response: ", bold=True, space_after=2)
     for para in response:
-        add(doc, para, space_after=6)
+        if para:
+            add(doc, para, space_after=6)
     add(doc, "Author action: ", bold=True, space_after=2)
     for para in action:
-        add(doc, para, space_after=6)
+        if para:
+            add(doc, para, space_after=6)
     doc.add_paragraph()
 
 
@@ -230,6 +232,21 @@ OBJ_PUB = PS["series"][SERIES[0]]["objective_at_published_corner"]
 OBJ_WIDE = PS["series"][SERIES[0]]["objective_at_wide_corner"]
 PSO_MIN_TXT = (f"alpha = {PSO_CORNER['alpha']:g}, K = {PSO_CORNER['K']:g}")
 ORDERS = abs(math.log10(OBJ_PUB / OBJ_WIDE))
+
+_ps = (D.get("psosearch", {}).get("series", {})
+       .get(SERIES[0], {}).get("wide_search"))
+if _ps:
+    PSO_SEARCH_PARA = (
+        f"We also re-ran the search itself, unchanged except for its bounds, "
+        f"rather than relying on the shape of the objective alone. On the "
+        f"{PLAIN[SERIES[0]]} series it returned K = {_ps['K']:g} and alpha = "
+        f"{_ps['alpha']:g}, the corner of the widened range, after "
+        f"{_ps['seconds'] / 60:.0f} minutes of evaluation. The search therefore "
+        f"behaves exactly as the shape of its objective requires: given wider "
+        f"bounds it travels to the new edge, and it would do so for any bounds "
+        f"we chose.")
+else:
+    PSO_SEARCH_PARA = ""
 
 SEEDS_TXT = listed([str(s) for s in SD["seeds"]])
 CV_MED = SD["rmse_cv_median"] * 100
@@ -335,6 +352,7 @@ R1 = [
   f"{ORDERS:.0f} orders of "
   f"magnitude obtained purely by being allowed to move further into the "
   f"corner. The grid minimum lies on the edge for every series.",
+  PSO_SEARCH_PARA,
   f"This is consistent with what the saved runs already showed: "
   f"{w(len(PSO_SEL))} independent searches were performed across the two "
   f"protocols and four series, and every one of them returned the same pair, "
