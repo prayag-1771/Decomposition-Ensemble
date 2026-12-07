@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\caption{The same comparison at a 5 day horizon. Only the target moves: for a window ending on a given day the target is the price 5 days later instead of one day later, and the inputs are those of the one day experiment unchanged, so the walk forward protocol remains causal. The benchmark moves with the target, being a random walk forecast made at the same origin, 5 days before the day it predicts. The leakage inflation ratio is 2.83 to 4.22, against 4.88 to 10.40 at one day; the full series protocol is the more accurate in every case, significantly so in 8 of the 8. The walk forward forecast is 1.44 to 1.73 times the 5 day random walk error and beats it in none of the 8 cases, while the full series forecast beats it in 8. A positive MDM statistic means the walk forward forecast has the larger squared error.}
+\label{tab:horizon}
+\centering
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Series & Head & RMSE$_{\mathrm{A}}$ & RMSE$_{\mathrm{B}}$ & 5 day RW & $\rho_{5}$ & $\rho_{1}$ & B/RW & MDM & $p$ \\
+\midrule
+S\&P~500 high & TCN & 40.19 & 168.73 & 109.44 & 4.20 & 10.40 & 1.54 & ${+}5.33$ & $<0.001$ \\
+ & TRM & 43.38 & 157.46 & 109.44 & 3.63 & 8.34 & 1.44 & ${+}5.99$ & $<0.001$ \\
+S\&P~500 low & TCN & 74.01 & 209.57 & 138.58 & 2.83 & 9.10 & 1.51 & ${+}4.75$ & $<0.001$ \\
+ & TRM & 69.29 & 207.21 & 138.58 & 2.99 & 6.07 & 1.50 & ${+}5.21$ & $<0.001$ \\
+SSEC high & TCN & 43.41 & 139.24 & 89.93 & 3.21 & 6.40 & 1.55 & ${+}5.03$ & $<0.001$ \\
+ & TRM & 44.72 & 131.81 & 89.93 & 2.95 & 4.88 & 1.47 & ${+}4.16$ & $<0.001$ \\
+SSEC low & TCN & 34.80 & 146.92 & 84.94 & 4.22 & 8.52 & 1.73 & ${+}4.22$ & $<0.001$ \\
+ & TRM & 38.87 & 136.97 & 84.94 & 3.52 & 5.44 & 1.61 & ${+}3.93$ & $<0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -69,8 +69,9 @@ series by the modified Diebold and Mariano test; under walk forward
 decomposition their error is 4.8 to 10.5 times larger and they fall
 significantly behind persistence on every series. The reported advantage of
 the convolutional head over the recursive head holds only under full series
-decomposition. The evidence covers two indices and a one day horizon, with
-each of the three protocols trained under three independent random seeds. While building the
+decomposition. The evidence covers two indices at a one day and a five day
+horizon, with each of the three protocols trained under three independent
+random seeds at one day. While building the
 pipeline we identified fourteen implementation issues, twelve of which we
 corrected and two of which we retain as documented design choices, and we
 propose two inexpensive
@@ -1162,6 +1163,56 @@ SSEC low & TCN & 4.99 & 42.52 & 57.29 & 36.91 & 1.347 & ${+}5.77$ & $<0.001$ \\
 \end{tabular}
 \end{table*}
 
+\subsection{Does the gap survive a longer horizon?}
+A protocol effect measured one step ahead could be an artefact of how little
+there is to forecast in a single day, so the same comparison was repeated at
+a five day horizon. Only the target moves. For a window ending on a given day
+the target becomes the price five days later rather than one day later, which
+is the one step target of the window five days on, so the cached
+decompositions are reused unchanged and no new decomposition is required. The
+inputs are identical to those of the one day experiment, so the walk forward
+protocol remains causal. The benchmark moves with the target: the random walk
+forecast is formed at the same origin, five days before the day it predicts,
+so the model is not credited with the four days of information the benchmark
+would otherwise be denied. Scoring a five day forecast against a one day
+persistence benchmark would flatter every model in this study, including
+ours.
+
+Table~\ref{tab:horizon} reports the outcome over $492$ test windows. The
+leakage inflation ratio is $2.83$ to $4.22$ across the eight series and head
+combinations, against $4.88$ to $10.40$ at one day, so the advantage the full
+series protocol enjoys is smaller at the longer horizon but has not gone
+away; the full series protocol is the more accurate of the two on every
+series and head, significantly in all eight cases. Measured against a random
+walk at its own horizon the two protocols fall on opposite sides of it. The
+full series forecast beats the five day random walk in all eight cases, at
+$0.37$ to $0.53$ times its error, while the walk forward forecast beats it in
+none, at $1.44$ to $1.73$ times its error. The pattern is the one reported at
+one day, which places the result beyond a single forecast horizon: a
+decomposition fitted to the whole series carries the test prices into the
+test inputs at either horizon, and once that is removed the pipeline does not
+beat a random walk at either.
+
+\begin{table*}[!t]
+\caption{The same comparison at a 5 day horizon. Only the target moves: for a window ending on a given day the target is the price 5 days later instead of one day later, and the inputs are those of the one day experiment unchanged, so the walk forward protocol remains causal. The benchmark moves with the target, being a random walk forecast made at the same origin, 5 days before the day it predicts. The leakage inflation ratio is 2.83 to 4.22, against 4.88 to 10.40 at one day; the full series protocol is the more accurate in every case, significantly so in 8 of the 8. The walk forward forecast is 1.44 to 1.73 times the 5 day random walk error and beats it in none of the 8 cases, while the full series forecast beats it in 8. A positive MDM statistic means the walk forward forecast has the larger squared error.}
+\label{tab:horizon}
+\centering
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Series & Head & RMSE$_{\mathrm{A}}$ & RMSE$_{\mathrm{B}}$ & 5 day RW & $\rho_{5}$ & $\rho_{1}$ & B/RW & MDM & $p$ \\
+\midrule
+S\&P~500 high & TCN & 40.19 & 168.73 & 109.44 & 4.20 & 10.40 & 1.54 & ${+}5.33$ & $<0.001$ \\
+ & TRM & 43.38 & 157.46 & 109.44 & 3.63 & 8.34 & 1.44 & ${+}5.99$ & $<0.001$ \\
+S\&P~500 low & TCN & 74.01 & 209.57 & 138.58 & 2.83 & 9.10 & 1.51 & ${+}4.75$ & $<0.001$ \\
+ & TRM & 69.29 & 207.21 & 138.58 & 2.99 & 6.07 & 1.50 & ${+}5.21$ & $<0.001$ \\
+SSEC high & TCN & 43.41 & 139.24 & 89.93 & 3.21 & 6.40 & 1.55 & ${+}5.03$ & $<0.001$ \\
+ & TRM & 44.72 & 131.81 & 89.93 & 2.95 & 4.88 & 1.47 & ${+}4.16$ & $<0.001$ \\
+SSEC low & TCN & 34.80 & 146.92 & 84.94 & 4.22 & 8.52 & 1.73 & ${+}4.22$ & $<0.001$ \\
+ & TRM & 38.87 & 136.97 & 84.94 & 3.52 & 5.44 & 1.61 & ${+}3.93$ & $<0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{The head comparison}
 Under full series decomposition the TCN head was significantly more accurate
 than the TRM head on all four series. Under walk forward decomposition the
@@ -1174,8 +1225,13 @@ observation that simple models hold their own against elaborate architectures
 when forecasts are evaluated carefully~\cite{zeng2023,hewamalage2022}.
 
 \section{Limitations and scope of the claims}\label{sec:limitations}
-The evidence covers two indices over one ten year window and a one day
-horizon. Every network is trained under three independent
+The evidence covers two indices over one ten year window, at a one day and a
+five day horizon. The five day grid was trained under a single base seed
+where the one day grid was trained under three; the seed dispersion measured
+at one day, a median coefficient of variation of $1.3$ per cent in root mean
+squared error, is far smaller than the differences the five day experiment is
+used to report, but it has not been replicated across seeds and we do not
+claim that it has. At one day, every network is trained under three independent
 random seeds. For protocols A and B every error measure is reported with its
 standard deviation across those runs
 (Tables~\ref{tab:seeds} and~\ref{tab:rho_seeds}), and for protocol C the

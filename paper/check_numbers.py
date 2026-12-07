@@ -21,6 +21,8 @@ E = json.load(open(os.path.join(HERE, 'response_evidence.json')))
 C = json.load(open(os.path.join(HERE, 'boundary_result.json')))
 _pv = os.path.join(HERE, 'provider_agreement.json')
 P = json.load(open(_pv)) if os.path.exists(_pv) else None
+_hz = os.path.join(HERE, 'horizon_result.json')
+H5 = json.load(open(_hz)) if os.path.exists(_hz) else None
 SER = ['SPX_High', 'SPX_Low', 'SSEC_High', 'SSEC_Low']
 HEADS = ['tcn', 'trm']
 
@@ -100,6 +102,26 @@ if P is not None:
                   for v in snap.values())), nd=0)
     claim('the recovered date alignment is unique', 1,
           int(all(v['alignment_is_unique'] for v in snap.values())), nd=0)
+# the five-day horizon subsection
+if H5 is not None and H5.get('summary'):
+    hs = H5['summary']
+    claim('horizon rho 2.83 to 4.22', [2.83, 4.22], hs['rho_range'], nd=2)
+    claim('horizon rho at one day 4.88 to 10.40', [4.88, 10.40],
+          hs['rho_range_one_step'], nd=2)
+    claim('horizon walk forward 1.44 to 1.73 times the random walk',
+          [1.44, 1.73], hs['walkforward_over_persistence_range'], nd=2)
+    claim('horizon full series 0.37 to 0.53 times the random walk',
+          [0.37, 0.53], hs['onetime_over_persistence_range'], nd=2)
+    claim('horizon walk forward worse in all 8', 8,
+          hs['walkforward_worse_than_onetime_significantly'], nd=0)
+    claim('horizon walk forward beats the random walk in none', 0,
+          hs['walkforward_beats_persistence'], nd=0)
+    claim('horizon full series beats the random walk in all 8', 8,
+          hs['onetime_beats_persistence'], nd=0)
+    claim('horizon 492 test windows', 492,
+          H5['series']['SPX_High']['dates_h'], nd=0)
+    claim('horizon targets align exactly', 0.0,
+          H5['alignment_check_max'], nd=6)
 # the seed dispersion the abstract and limitations rely on
 claim('seed dispersion median 1.3 percent worst 11.8',
       [1.3, 11.8], [E['across_seeds']['rmse_cv_median'] * 100,
