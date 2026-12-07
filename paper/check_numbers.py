@@ -17,6 +17,8 @@ R = json.load(open(os.path.join(HERE, 'results_numbers.json')))
 S, X = R['summary'], R['series']
 D = json.load(open(os.path.join(HERE, 'leakage_diagnostic.json')))
 B = json.load(open(os.path.join(HERE, 'boundary_amplitude.json')))
+E = json.load(open(os.path.join(HERE, 'response_evidence.json')))
+C = json.load(open(os.path.join(HERE, 'boundary_result.json')))
 SER = ['SPX_High', 'SPX_Low', 'SSEC_High', 'SSEC_Low']
 HEADS = ['tcn', 'trm']
 
@@ -48,6 +50,34 @@ claim('abstract MAPE 0.07 to 0.13', [0.07, 0.13], rng([m['MAPE'] for m in ot]), 
 
 rho = [X[s]['leakage'][h]['rho'] for s in SER for h in HEADS]
 claim('rho 4.9 to 10.4', [4.9, 10.4], rng(rho))
+# the abstract and the conclusion quote the range of the across-seed means,
+# which is not the same as the seed 0 range the single-run table reports
+rho_mean = [E['across_seeds']['cases']['rho_%s_%s' % (s_, h)]['mean']
+            for s_ in SER for h in HEADS]
+claim('abstract rho 4.8 to 10.5 across seeds', [4.8, 10.5], rng(rho_mean))
+# the abstract quantifies the walk-forward diagnostic rather than saying none
+skill_wf = [-100 * D[s_]['walkforward']['oos_skill_vs_persistence'] for s_ in SER]
+claim('abstract walk forward 0.9 to 3.0 percent worse', [0.9, 3.0], rng(skill_wf))
+# protocol C
+cb = [C['series'][s_]['heads'][h]['boundary_vs_walkforward']
+      for s_ in C['series'] for h in HEADS]
+claim('protocol C costs 15 to 45 percent', [15, 45],
+      [(min(cb) - 1) * 100, (max(cb) - 1) * 100], nd=0)
+cp = [C['series'][s_]['heads'][h]['boundary_vs_persistence']
+      for s_ in C['series'] for h in HEADS]
+claim('protocol C 1.36 to 1.88 times persistence', [1.36, 1.88], rng(cp), nd=2)
+claim('protocol C beats persistence in none',
+      0, C['summary']['boundary_beats_persistence'], nd=0)
+# the seed dispersion the abstract and limitations rely on
+claim('seed dispersion median 1.3 percent worst 11.8',
+      [1.3, 11.8], [E['across_seeds']['rmse_cv_median'] * 100,
+                    E['across_seeds']['rmse_cv_max'] * 100])
+# the parameter counts quoted in the networks subsection
+claim('encoder 199936 parameters', 199936,
+      E['parameter_counts']['tcn']['encoder'], nd=0)
+claim('heads differ by 8768 parameters', 8768,
+      E['parameter_counts']['trm']['total']
+      - E['parameter_counts']['tcn']['total'], nd=0)
 claim('rho geometric mean 7.2', 7.2, S['rho_geomean'])
 claim('MDM walk forward vs full series +4.5 to +12.4', [4.5, 12.4],
       rng([X[s]['leakage'][h]['DM_wf_vs_ot'] for s in SER for h in HEADS]))

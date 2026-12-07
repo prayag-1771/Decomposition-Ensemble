@@ -59,7 +59,9 @@ redecomposes the available history at every forecast origin, on the daily
 highest and lowest prices of the S\&P~500 and the Shanghai Stock Exchange
 Composite Index over ten years. Before any network is trained, a linear
 regression on the full series inputs explains 51 to 60 percent of the next
-day's price change, and none of it under walk forward decomposition. Trained
+day's price change, and none of it under walk forward decomposition, where
+the same regression scores between $0.9$ and $3.0$ percent worse than
+persistence. Trained
 on identical code, seeds and budgets, the networks reach a mean absolute
 percentage error of 0.07 to 0.13 percent and a coefficient of determination
 above 0.999 under full series decomposition and beat persistence on every
@@ -155,6 +157,10 @@ several of which would on their own have changed the central comparison; the
 remaining two are design choices of the published model that we keep and
 report. Section~\ref{sec:audit} documents each one, so that our implementation
 can be checked rather than trusted.
+\item We measure how far a component value at the end of a decomposition is
+revised once one further day is observed, and show that boundary matched
+training, which removes the train and test mismatch this creates, widens the
+gap to persistence rather than narrowing it.
 \item We give both network heads identical training budgets, schedules and
 postprocessing, and report whether the ranking of the two heads depends on the
 protocol.
@@ -231,7 +237,14 @@ studies often adopt evaluation practices that make uncompetitive methods look
 competitive, and we follow published guidance on data partitioning, error
 measures and statistical testing~\cite{hewamalage2022}; a systematic survey of
 deep learning in the stock market likewise calls for more reproducible,
-explainable and accountable models~\cite{olorunnimbe2022}. Forecasts are
+explainable and accountable models~\cite{olorunnimbe2022}. Reporting
+practice matters here as much as architecture: guidance on forecast
+evaluation asks for the dispersion of a result over repeated runs rather
+than a single figure~\cite{hewamalage2022}, large comparisons find the gains
+of deep models modest once they are judged that way~\cite{makridakis2022},
+and leakage of the kind studied here has produced overoptimistic
+conclusions across many fields that adopted machine
+learning~\cite{kapoor2023}. Forecasts are
 compared with the MDM test, which has been used to compare daily index price
 forecasts~\cite{mdmindex2023}. The encoder combines a BiLSTM with attention, a
 combination covered in recent reviews of recurrent
@@ -251,7 +264,13 @@ protocol B, and how results under the two protocols are matched.
 The data are the daily highest and lowest prices of the S\&P~500 (ticker
 \texttt{\textasciicircum GSPC}) and of the SSEC (\texttt{000001.SS}) over a
 ten year window, downloaded once as unadjusted values and cached, so that
-every experiment uses the same array. Rows with a missing highest or lowest
+every experiment uses the same array. An index level is computed from its
+constituents by a divisor that is itself adjusted whenever a constituent
+splits or pays a dividend, so the published level is already continuous
+across those events, and no separately adjusted version of a daily high or
+low is published; the word unadjusted therefore records what the source
+provides rather than a choice between alternatives. Rows with a missing
+highest or lowest
 price were removed jointly, keeping the two series of an index aligned by
 trading day. The S\&P~500 series contain $2513$ observations and the SSEC
 series $2425$. Each series is forecast one step ahead from a window of the
@@ -396,7 +415,11 @@ group changes by under $4$ per cent, and its out of sample skill over
 persistence is $0.32$ to $0.38$ at twenty realisations against $0.34$ to
 $0.42$ at fifty, so the signature the leakage argument rests on is present
 at both counts and the realisation count does not account for the
-difference between the protocols.
+difference between the protocols. The asymmetry is one of cost: decomposing
+all four series once at fifty realisations took $24$ minutes $48$ seconds,
+whereas the $1956$ walk forward decompositions at twenty took $90$ minutes
+$34$ seconds, and at fifty would take approximately $3$ hours $46$ minutes
+for every variant of the study.
 
 
 \begin{table*}[!t]
@@ -431,7 +454,12 @@ dropout of $0.1$ and a residual linear path, and reads the forecast from the
 last position. The \emph{TRM head} projects the last encoder state and refines
 a latent state $z$ and an answer state $y$ recursively, applying a two layer
 latent network six times per cycle and an answer network once, for three
-cycles of which only the last is differentiated~\cite{jolicoeur2025}.
+cycles of which only the last is differentiated~\cite{jolicoeur2025}. The
+projection maps the $128$ dimensional encoder output to $64$ dimensions; the
+latent and answer networks are each perceptrons of shape $64$ to $128$ to
+$64$ with SiLU activation, dropout of $0.1$ and a terminating layer
+normalisation; and every update adds its network's output to the state it
+refines, so the recursion is residual.
 Table~\ref{tab:params} gives the size of each part. The encoder holds
 $199{,}936$ parameters and is shared, so the two forecasters differ by
 $8{,}768$ parameters, $3.8$ per cent of the smaller model, and neither arm

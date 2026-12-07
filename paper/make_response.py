@@ -421,7 +421,8 @@ R1 = [
   f"{sci(max(LK[s]['onetime']['p'] for s in SERIES))}, and between "
   f"{min(CORR_WF):.3f} and {max(CORR_WF):.3f} under walk-forward "
   f"decomposition, with p-values between {min(P_WF):.3f} and {max(P_WF):.3f}."],
- ["We replaced the word “none” in the abstract with the measured range, and "
+ ["We kept the word “none” in the abstract but attached the measured range to "
+  "it, so that the claim is quantified where it is made, and "
   "the diagnostic subsection now reports the out-of-sample skill and the "
   "correlation with its p-value for every series under both protocols.",
   f"We also state in the text that the single walk-forward correlation "
@@ -556,8 +557,9 @@ R1 += [
   f"at {RL_LO} realisations and "
   f"{rng([RL['series'][s][f'n{RL_HI}']['oos_skill_vs_persistence'] for s in RL['series']], '{:.3f}')} "
   f"at {RL_HI}."],
- ["We added the cost arithmetic and the measured timings to the experimental "
-  "setup, so that the constraint is quantified rather than asserted.",
+ ["We added the cost arithmetic and the measured timings to the subsection "
+  "that matches the two protocols, so that the constraint is quantified "
+  "rather than asserted.",
   f"We added the {RL_LO}-against-{RL_HI} realisation comparison described "
   f"above, reporting the agreement between the two decompositions and the "
   f"diagnostic computed from each, and placed it alongside the measured "
@@ -603,10 +605,11 @@ R1 += [
   "We note for completeness that both heads are trained under an identical "
   "budget and identical post-processing, because the source study gave the two "
   "arms different treatment, which would not be a controlled comparison."],
- ["We replaced the prose description with the specification above, together "
-  "with a layer table giving every tensor dimension, the activation, the "
-  "dropout rates, the number of inner updates per cycle, the number of cycles, "
-  "which cycles carry gradient, and the parameter count of each head.",
+ ["We expanded the description in the manuscript to give the projection and "
+  "the shape of each network, the activation, the dropout rate, the number of "
+  "inner updates per cycle, the number of cycles and which of them carry "
+  "gradient, and added a table of parameter counts per part. The full "
+  "specification above is reproduced in that subsection.",
   "We added the recursion in equation form so that the state updates are "
   "unambiguous, and stated the reference implementation the head follows."]),
 (8,
