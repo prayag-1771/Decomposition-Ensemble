@@ -19,6 +19,8 @@ D = json.load(open(os.path.join(HERE, 'leakage_diagnostic.json')))
 B = json.load(open(os.path.join(HERE, 'boundary_amplitude.json')))
 E = json.load(open(os.path.join(HERE, 'response_evidence.json')))
 C = json.load(open(os.path.join(HERE, 'boundary_result.json')))
+_pv = os.path.join(HERE, 'provider_agreement.json')
+P = json.load(open(_pv)) if os.path.exists(_pv) else None
 SER = ['SPX_High', 'SPX_Low', 'SSEC_High', 'SSEC_Low']
 HEADS = ['tcn', 'trm']
 
@@ -82,6 +84,22 @@ else:
           0, int(CS['beats_persistence_in_any_seed']), nd=0)
     claim('protocol C verdict never changes with the seed',
           0, len(CS['cases_where_verdict_differs_between_seeds']), nd=0)
+# the price series provenance quoted in the data subsection
+if P is not None:
+    ic = P['independent_close']['SPX']
+    snap = P['cache_snapshot']
+    claim('close agrees within 1 point on 2510 of 2513 days',
+          [2510, 2513], [ic['days_within_1_point'], ic['n']], nd=0)
+    claim('close rms difference 0.19 index points', 0.19,
+          ic['rms_difference'], nd=2)
+    claim('close rms 0.003 per cent of range', 0.003,
+          ic['rms_as_pct_of_range'], nd=3)
+    claim('cached arrays reproduce within 1e-3 index points', 1,
+          int(all(max(v['high_max_difference'],
+                      v['low_max_difference']) < 1e-3
+                  for v in snap.values())), nd=0)
+    claim('the recovered date alignment is unique', 1,
+          int(all(v['alignment_is_unique'] for v in snap.values())), nd=0)
 # the seed dispersion the abstract and limitations rely on
 claim('seed dispersion median 1.3 percent worst 11.8',
       [1.3, 11.8], [E['across_seeds']['rmse_cv_median'] * 100,

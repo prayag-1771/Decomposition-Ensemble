@@ -1,0 +1,45 @@
+{
+ "cache_snapshot": {
+  "SPX": {
+   "n": 2513,
+   "offset": 1197,
+   "first_date": "2016-09-12",
+   "last_date": "2026-09-10",
+   "high_max_difference": 4.687499313149601e-07,
+   "low_max_difference": 4.687499313149601e-07,
+   "next_best_alignment_max_difference": 213.86962874999972,
+   "alignment_is_unique": true,
+   "reproduces_exactly": true
+  },
+  "SSEC": {
+   "n": 2425,
+   "offset": 1158,
+   "first_date": "2016-09-12",
+   "last_date": "2026-09-10",
+   "high_max_difference": 5.000001692678779e-07,
+   "low_max_difference": 0.000243968750055501,
+   "next_best_alignment_max_difference": 315.8171382968749,
+   "alignment_is_unique": true,
+   "reproduces_exactly": false
+  }
+ },
+ "independent_close": {
+  "SPX": {
+   "n": 2513,
+   "rms_difference": 0.19067232711250323,
+   "max_difference": 7.890010000000075,
+   "mean_difference": -0.005682857938721787,
+   "rms_as_pct_of_range": 0.0033370433569655323,
+   "max_as_pct_of_range": 0.1380866634168506,
+   "correlation": 0.9999999916081862,
+   "identical_to_1e6": false,
+   "days_within_1_point": 2510,
+   "days_within_0p5_pct": 2513
+  }
+ },
+ "notes": {
+  "independent_source_covers": "closing level of the S&P 500 only",
+  "high_low_independently_checked": false,
+  "reason": "no free source of daily highs and lows independent of the study's provider was reachable for either index"
+ }
+}

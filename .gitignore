@@ -34,3 +34,6 @@ paper/overleaf/
 
 # stalled first run, superseded by run_final.log
 run_full.log
+
+# downloaded comparison data, refetchable by tools/fetch_provider_data.py
+provider_check/

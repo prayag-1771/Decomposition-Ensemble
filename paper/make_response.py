@@ -47,7 +47,8 @@ SOURCES = {
     "bres": "boundary_result.json",
 }
 OPTIONAL = {"psosearch": "pso_search_SPX_High.json",
-            "hz": "horizon_result.json"}
+            "hz": "horizon_result.json",
+            "prov": "provider_agreement.json"}
 
 SERIES = ("SPX_High", "SPX_Low", "SSEC_High", "SSEC_Low")
 PLAIN = {"SPX_High": "S&P 500 high", "SPX_Low": "S&P 500 low",
@@ -327,6 +328,58 @@ else:
         f"{min(RHO_SD):.3f} to {max(RHO_SD):.2f} in the inflation ratio, so "
         f"we do not expect a seed to reverse it. It has not been repeated and "
         f"we do not claim that it has.")
+
+# --------------------------------------------------- where the prices came from
+# The independent file carries the closing level only, so the paragraph says
+# what was corroborated and what was not, rather than implying the high and
+# low were checked directly.
+PV = D.get("prov")
+if PV and PV.get("independent_close", {}).get("SPX"):
+    _snap = PV["cache_snapshot"]
+    _ic = PV["independent_close"]["SPX"]
+    _worst = max(max(v["high_max_difference"], v["low_max_difference"])
+                 for v in _snap.values())
+    PROV_PARA = (
+        f"We have now corroborated the series as far as freely available "
+        f"sources allow, and we report both what that establishes and what it "
+        f"does not. The cached arrays were compared with a fresh download "
+        f"from the vendor and reproduce it to within "
+        f"{sci(_worst)} index points, which also recovered the trading dates "
+        f"the cache had not recorded: {_snap['SPX']['first_date']} to "
+        f"{_snap['SPX']['last_date']}, now stated in the manuscript. For the "
+        f"S&P 500 we then compared the closing level of those same trading "
+        f"days with the daily history the options exchange publishes for the "
+        f"index, which is independent of the price vendor. The two agree "
+        f"within one index point on {_ic['days_within_1_point']} of the "
+        f"{_ic['n']} days, with a root mean squared difference of "
+        f"{_ic['rms_difference']:.2f} index points, "
+        f"{_ic['rms_as_pct_of_range']:.3f} per cent of the range the series "
+        f"covers, and a correlation of "
+        f"{_ic['correlation']:.6f}. The largest single disagreement is "
+        f"{_ic['max_difference']:.2f} index points. We could not find a "
+        f"freely available source of daily highs and lows independent of the "
+        f"vendor for either index, so the two series actually modelled are "
+        f"corroborated through the closing level of the same index on the "
+        f"same days rather than directly, and we say so in the manuscript "
+        f"rather than leaving the stronger reading available.")
+    PROV_ACTION = (
+        f"We added the comparison to the data section: the sample period, "
+        f"now given as exact dates, the agreement of the cached arrays with a "
+        f"fresh download, and the agreement of the S&P 500 closing level with "
+        f"the history published by the options exchange over all "
+        f"{_ic['n']} days, together with the statement that no independent "
+        f"source of daily highs and lows was available, so that what is and "
+        f"is not corroborated is explicit. The script that performs the "
+        f"comparison is in the repository.")
+else:
+    PROV_PARA = (
+        "We have not obtained the series from a second provider and so we "
+        "cannot report an agreement statistic.")
+    PROV_ACTION = (
+        "We recorded in the limitations section that the series were not "
+        "cross-checked against a second provider, and listed the check as "
+        "further work.")
+
 
 # ------------------------------------------- the longer forecasting horizon
 # Written only when the horizon run exists, and worded from its outcome, so
@@ -1271,12 +1324,12 @@ R2 += [
   "quantities modelled are the daily high and low of the index, following the "
   "study being reproduced, and these are not published in an adjusted form by "
   "any provider we are aware of.",
-  "On provenance, the concern is well taken and we have not addressed it. A "
-  "protocol-level finding should not rest on one vendor's series, and vendor "
-  "differences in index highs and lows are known to occur, because the high "
-  "and low depend on the tick data the vendor captured and on how it treats "
-  "the opening and closing auctions. We have not obtained the series from a "
-  "second provider and so we cannot report an agreement statistic.",
+  "On provenance, the concern is well taken. A protocol-level finding should "
+  "not rest on one vendor's series, and vendor differences in index highs and "
+  "lows are known to occur, because the high and low depend on the tick data "
+  "the vendor captured and on how it treats the opening and closing "
+  "auctions.",
+  PROV_PARA,
   f"What we can say is which parts of the result could plausibly be sensitive "
   f"to that. The diagnostics do not depend on the level of the series at all; "
   f"they depend on whether a decomposition's components correlate with the "
@@ -1294,10 +1347,10 @@ R2 += [
   "require no split or dividend adjustment and why no adjusted version of an "
   "index high or low exists, so that the choice is justified rather than "
   "merely labelled.",
-  "We recorded in the limitations section that the series were not "
-  "cross-checked against a second provider, stated which results would and "
-  "would not be sensitive to a provider discrepancy, and listed the check as "
-  "further work.",
+  PROV_ACTION,
+  "We stated which results would and would not be sensitive to a provider "
+  "discrepancy, so that the remaining exposure is bounded rather than merely "
+  "acknowledged.",
   "We named the provider and the exact series identifiers, retrieval date and "
   "sample period in the data section so that the series we used can be "
   "obtained and compared by a reader."]),

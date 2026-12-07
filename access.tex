@@ -262,8 +262,9 @@ protocol B, and how results under the two protocols are matched.
 
 \subsection{Price series}
 The data are the daily highest and lowest prices of the S\&P~500 (ticker
-\texttt{\textasciicircum GSPC}) and of the SSEC (\texttt{000001.SS}) over a
-ten year window, downloaded once as unadjusted values and cached, so that
+\texttt{\textasciicircum GSPC}) and of the SSEC (\texttt{000001.SS}) over the
+ten years from 12 September 2016 to 10 September 2026, downloaded once as
+unadjusted values and cached, so that
 every experiment uses the same array. An index level is computed from its
 constituents by a divisor that is itself adjusted whenever a constituent
 splits or pays a dividend, so the published level is already continuous
@@ -273,7 +274,17 @@ provides rather than a choice between alternatives. Rows with a missing
 highest or lowest
 price were removed jointly, keeping the two series of an index aligned by
 trading day. The S\&P~500 series contain $2513$ observations and the SSEC
-series $2425$. Each series is forecast one step ahead from a window of the
+series $2425$. The cached arrays were checked against a fresh download and
+reproduce it to within $10^{-3}$ index points, so they are a faithful
+snapshot rather than a revised one. For the S\&P~500 the closing level of the
+same trading days was also compared with the daily history the options
+exchange publishes for the index, a source independent of the price vendor:
+the two agree within one index point on $2510$ of the $2513$ days, with a
+root mean squared difference of $0.19$ index points, which is $0.003$ per
+cent of the range the series covers. No freely available source of daily
+highs and lows independent of the vendor was found for either index, so the
+two series used here are corroborated through the closing level of the same
+index on the same days rather than directly. Each series is forecast one step ahead from a window of the
 previous $30$ values. Of the windowed samples, the first $80\%$ form the
 training set and the rest the test set, giving $497$ test days for the
 S\&P~500 and $479$ for the SSEC.
