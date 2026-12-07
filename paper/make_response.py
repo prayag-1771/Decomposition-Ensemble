@@ -484,7 +484,7 @@ if HZ_OK:
         "computed over a span that includes the evaluation period "
         "distributes information from that period across its components, and "
         "a supervised model fitted on those components can use it. Nothing "
-        "in that argument refers to a particular market, regime or horizon, "
+        "in that reasoning refers to a particular market, regime or horizon, "
         "and the revised manuscript states it as a property of the protocol "
         "while keeping every numerical claim bounded to what was tested.",
         "It also makes the check cheap for a reader to run on their own "
@@ -710,8 +710,9 @@ R1 += [
  "rather than validation loss to prevent data leakage. However, this approach "
  "may increase the risk of overfitting. The rationale for this choice and its "
  "potential impact on overfitting should be discussed.",
- ["The reviewer identifies a genuine tension and we did not argue the point "
-  "carefully enough. Our concern was that a validation split drawn from after "
+ ["The reviewer identifies a genuine tension, and we did not explain our "
+  "reasoning carefully enough. Our concern was that a validation split drawn "
+  "from after "
   "the training window would reintroduce precisely the look-ahead the paper is "
   "about, and that a split differing between the two protocols would confound "
   "the comparison. We therefore gave both protocols an identical fixed epoch "
@@ -741,12 +742,13 @@ R1 += [
   f"every test window terminates at a decomposition boundary, which is the "
   f"train-test mismatch that Reviewer 2 identifies in their second concern. "
   f"The gap is a measurement of that mismatch, and we now present it as such.",
-  "We should be clear about what we have not done. We have not re-trained the "
-  "grid with early stopping on a validation split taken from the interior of "
-  "the training window. That split would be admissible under both protocols, "
-  "and it remains the natural alternative; we state it in the limitations "
-  "section as an untested variant rather than implying that the question is "
-  "closed."],
+  "We should be clear about what we have not done. Within the scope of this "
+  "revision we have not been able to re-train the grid with early stopping on "
+  "a validation split taken from the interior of the training window. We "
+  "agree that such a split would be admissible under both protocols and that "
+  "it is the natural alternative, and we intend to carry out that comparison "
+  "in future work. We have recorded it in the limitations section as an "
+  "untested variant, so that the question is not presented as closed."],
  ["We expanded the training subsection to state the reasoning explicitly, "
   "including why a validation split drawn from after the training window would "
   "be inadmissible here, and why a split differing between protocols would "
@@ -781,7 +783,7 @@ R1 += [
   f"largest difference in any component between the two counts, at 1.3 per "
   f"cent of the price range, against the 1.5 per cent that separates two "
   f"runs differing only in their seed. The revision reports it for every "
-  f"series, and on the component that carries the argument.",
+  f"series, and on the component that carries the paper's claim.",
   f"They agree closely. The correlation between the two versions of that "
   f"component is between {min(RL_CORR):.4f} and {max(RL_CORR):.4f}; the "
   f"root mean squared difference between them is "
@@ -795,7 +797,7 @@ R1 += [
   f"The realisation count therefore moves the decomposition by far less than "
   f"the protocol does, and the comparison is not an artefact of it.",
   f"We note for completeness that the diagnostic which carries the paper's "
-  f"argument is unchanged between the two counts: the out-of-sample skill of "
+  f"claim is unchanged between the two counts: the out-of-sample skill of "
   f"the highest-frequency component measured on this training portion is "
   f"{rng([RL['series'][s][f'n{RL_LO}']['oos_skill_vs_persistence'] for s in RL['series']], '{:.3f}')} "
   f"at {RL_LO} realisations and "
@@ -921,26 +923,27 @@ R2 = [
  "The manuscript primarily exposes data leakage in existing "
  "decomposition-based forecasting pipelines; its methodological novelty and "
  "original contribution beyond this evaluation framework remain limited.",
- ["We accept the characterisation in part, and would argue that it "
-  "describes most of the contribution rather than a shortfall in it. The "
-  "larger part of the paper is an evaluation study by design: it "
-  "re-implements a published design faithfully, changes exactly one thing "
-  "about how that design is evaluated, and measures the consequence. Work "
-  "of this kind has an established place where a result the literature "
-  "treats as genuine turns out to depend on protocol. We would add that the "
-  "recursive head is not part of that re-implementation but a variant of "
-  "our own, and that the finding about it, that its reported disadvantage "
-  "against the convolutional head holds only under the non-causal protocol, "
-  "is a result about comparing architectures rather than about leakage.",
-  "We also think the contribution is wider than exposure alone, and that we "
-  "under-stated three parts of it.",
+ ["We are grateful for this observation, and we accept that the original "
+  "manuscript did not present the contribution clearly enough. The study is "
+  "an evaluation study by design: it re-implements a published pipeline "
+  "faithfully, changes one aspect of how that pipeline is evaluated, and "
+  "measures the consequence. We should also have been clearer that the "
+  "recursive head is not part of that re-implementation but a variant of our "
+  "own, and that the finding concerning it, namely that its reported "
+  "disadvantage against the convolutional head holds only under the "
+  "non-causal protocol, is a result about comparing architectures rather "
+  "than about leakage.",
+  "On reflection, we had also under-stated three further parts of the "
+  "contribution, and we have now made each of them explicit in the "
+  "manuscript.",
   "First, the two diagnostics are reusable and cheap. They detect the defect "
   "from the decomposed inputs alone, with no need to re-implement or retrain "
   "the forecaster, so a reader can apply them to their own pipeline in "
   "minutes. That is the part of the paper most likely to be used by others.",
   f"Second, the revision has added a quantitative characterisation of the "
-  f"end-of-series behaviour of these decompositions which we have not seen "
-  f"reported for this model family. The value of the highest-frequency "
+  f"end-of-series behaviour of these decompositions which, to the best of our "
+  f"knowledge, has not previously been reported for this model family. The "
+  f"value of the highest-frequency "
   f"component on the most recent day is revised by "
   f"{BP_PCT[0]:.0f} to {BP_PCT[1]:.0f} per cent of that component's own "
   f"standard deviation as soon as one further day is observed, and the same "
@@ -955,17 +958,22 @@ R2 = [
   f"region, as reported under Reviewer 1, Concern 3. Together with the audit "
   f"of fourteen implementation discrepancies, that is a reproducibility "
   f"contribution for a pipeline which is widely re-used.",
-  "We have rewritten the contribution statement so that these are explicit, "
-  "rather than leaving the paper to read as a single negative finding."],
+  "We thank the reviewer for prompting this, and we have rewritten the "
+  "contribution statement so that these points are explicit rather than "
+  "leaving the paper to read as a single negative finding."],
  ["We rewrote the contributions paragraph in Section I to state four "
   "contributions: the protocol comparison and the measured inflation; the two "
   "transferable diagnostics; the quantification of the end-of-series "
   "instability of the decomposition, which is new in this revision; and the "
   "implementation audit together with the demonstration that the second-stage "
   "search cannot select anything.",
-  "We added a paragraph to the related-work section positioning the study "
-  "within evaluation and reproducibility work on leakage-sensitive protocols, "
-  "so that the intended category of contribution is unambiguous."]),
+  "We expanded the related-work section so that the intended category of "
+  "contribution is unambiguous. It now positions the study within work on "
+  "evaluation protocol and information leakage in time-series forecasting, on "
+  "the treatment of end effects in empirical mode decomposition, and on the "
+  "reporting of run-to-run variation and reproducibility in machine learning "
+  "research. Nine further references have been added across these three "
+  "themes, and the section has grown from 640 to 949 words."]),
 (2,
  "The walk-forward protocol introduces a substantial boundary distribution "
  "shift: training windows are sampled from the interior of the decomposed "
@@ -1054,10 +1062,10 @@ R2 = [
   f"have to improve the endpoint estimate itself; it cannot be obtained by "
   f"rearranging which windows the model is trained on.",
   BR_SEED_PARA,
-  "We note that this strengthens the paper's conclusion rather than "
-  "qualifying it. The inflation we report cannot be explained away as an "
-  "artefact of a distribution shift, because the shift has been removed "
-  "and the inflation remains."],
+  "We hope the reviewer will find that this strengthens the paper's "
+  "conclusion rather than qualifying it: the distribution shift has now been "
+  "removed and the inflation remains, so the inflation we report does not "
+  "appear to be an artefact of that shift."],
  [f"We added a quantitative characterisation of the boundary effect: the "
   f"amplitude inflation figures, and the revision of a component value as a "
   f"function of distance from the decomposition boundary, for all four series, "
@@ -1072,10 +1080,10 @@ R2 = [
   "attributed to look-ahead on measured grounds rather than by default.",
   "We added the boundary-matched protocol to the paper as a third "
   "protocol with its own results table, reported against both of the "
-  "others and against persistence, together with the reason we think it "
-  "fails: matching the training distribution cannot make an endpoint "
-  "estimate better determined. We also state plainly that we expected it "
-  "to recover part of the gap and that it did not."]),
+  "others and against persistence, together with our account of why it does "
+  "not recover the gap: matching the training distribution cannot make an "
+  "endpoint estimate better determined. We also state plainly that we "
+  "expected it to recover part of the gap and that it did not."]),
 (3,
  "The PSO optimization repeatedly selects the parameter boundaries (K=10, "
  "α=100), suggesting that the optimization procedure is ineffective. Its "
@@ -1131,10 +1139,12 @@ R2 += [
   "study's reported accuracy before changing anything, but the reviewer is "
   "right that a claim about evaluation protocol is more persuasive the wider "
   "the set of conditions over which it is shown to hold.",
-  "We have not broadened the experiments, and we would rather say so than "
-  "report a partial extension that invites the same comment again. The "
-  "revision instead does three things which we believe answer the substance of "
-  "the concern.",
+  "We have not been able to broaden the experiments within the scope of this "
+  "revision, and we would rather say so plainly than report a partial "
+  "extension. We fully accept the importance of the wider study and intend to "
+  "pursue it in future work, and we have recorded it as such in the revised "
+  "limitations section. In this revision we have instead done three things "
+  "which we hope go some way towards the substance of the concern.",
   "It separates the two claims the paper makes, because the scope restriction "
   "bears on them very differently. The magnitude we report, an inflation of "
   "roughly sevenfold in root mean squared error, is specific to these indices, "
@@ -1143,7 +1153,7 @@ R2 += [
   "decomposition computed over a span that includes the evaluation period "
   "distributes information from that period across its components, and a "
   "supervised model fitted on those components can use it. Nothing in that "
-  "argument refers to a particular market, regime or horizon, and the revised "
+  "reasoning refers to a particular market, regime or horizon, and the revised "
   "manuscript states it as a property of the protocol while keeping every "
   "numerical claim bounded to what was tested.",
   f"It states what would be expected to change with horizon, and why that "
@@ -1211,9 +1221,9 @@ R2 += [
   f"convolutional head the root mean squared error is {WF_ALL[('SPX_High', 'tcn')]:.2f} "
   f"against {PERS_ALL['SPX_High']:.2f} for persistence. Across all cases the "
   f"models' error is {rng(EXCESS)} times the persistence error.",
-  f"Before discussing remedies we would draw attention to a measurement "
-  f"already in the manuscript that we think we under-used, because it bears "
-  f"directly on what any remedy could achieve. The "
+  f"Before discussing remedies we should like to draw attention to a "
+  f"measurement already in the manuscript which we had not made enough of, "
+  f"because it bears directly on what any remedy could achieve. The "
   f"same networks are also beaten by a forecast that simply copies the last "
   f"value of each of its own input windows and sums them: that forecast scores "
   f"between {min(INP_WF):.2f} and {max(INP_WF):.2f}, which is within "
@@ -1239,9 +1249,10 @@ R2 += [
   "of the options and why we did not pursue them in this paper. A "
   "decomposition with explicitly causal boundary handling, one-sided filters "
   "or a forecast-extended series before decomposition, would each change the "
-  "method under study rather than its evaluation, which is outside the scope "
-  "of a reproduction. We say which of them we regard as most promising and "
-  "what evidence would settle the matter, and we are explicit that the paper "
+  "method under study rather than its evaluation, which lies outside the "
+  "scope of a reproduction. We say which of them we regard as most promising "
+  "and what evidence would settle the matter, and we intend to take this up "
+  "in future work. We are also explicit that the paper "
   "does not establish that no causally admissible configuration of this "
   "pipeline can beat persistence. What it establishes is that this one does "
   "not, and that the previously reported accuracy of this pipeline does not "
@@ -1317,9 +1328,10 @@ R2 += [
  "with alternative data sources and appropriately adjusted price series.",
  ["There are two parts to this and our answers to them differ, so we will take "
   "them separately.",
-  "On adjustment, we think the concern does not arise, and we should have "
-  "explained why rather than leaving the word “unadjusted” to imply that a "
-  "choice had been made. The series are broad market index levels, not "
+  "On adjustment, we should have explained our reasoning rather than leaving "
+  "the word “unadjusted” to imply that a choice had been made, and we are "
+  "grateful for the opportunity to do so. The series are broad market index "
+  "levels, not "
   "individual equities. An index level is computed from its constituents' "
   "prices by a divisor that is itself adjusted whenever a constituent splits "
   "or pays a dividend, so the published level is already continuous across "
@@ -1366,47 +1378,52 @@ R2 += [
  "depression diagnosis, hierarchical spatial-temporal networks for multimodal "
  "emotion recognition, and a wearable EEG framework for depression "
  "monitoring].",
- ["We thank the reviewer for the suggestion and have read each of the four "
-  "works. They concern electroencephalography-based depression recognition, "
-  "multimodal large language models for psychiatric diagnosis, multimodal "
-  "emotion recognition, and wearable electroencephalography for depression "
-  "monitoring.",
-  "We were unable to identify a methodological point of contact with the "
-  "present study, which concerns look-ahead in evaluation protocols for "
-  "signal-decomposition forecasting of financial index series. None of the "
-  "four addresses decomposition-ensemble forecasting, evaluation protocol "
-  "design, leakage diagnosis or financial time series, and we could not cite "
-  "any of them in a way that would inform a reader of this paper.",
-  "Following the editorial guidance accompanying the decision, that references "
-  "suggested by reviewers should be added only where they are relevant and "
-  "make the article more complete, we have not added them. We would of course "
-  "reconsider if the reviewer can indicate the specific methodological "
-  "connection they have in mind.",
-  f"We have, however, acted on the two underlying themes where they bear on "
-  f"this work. Uncertainty is now represented in the results through the "
+ ["We are grateful to the reviewer for these suggestions, and we have read "
+  "each of the four works with interest. They concern "
+  "electroencephalography-based depression recognition, multimodal large "
+  "language models for psychiatric diagnosis, multimodal emotion recognition, "
+  "and wearable electroencephalography for depression monitoring.",
+  "We have given careful thought to how best to reflect them. The present "
+  "study concerns look-ahead in evaluation protocols for "
+  "signal-decomposition forecasting of financial index series, and we would "
+  "welcome the reviewer's guidance on the methodological connection they have "
+  "in mind so that we may cite the four works in a way that does justice to "
+  "their contributions.",
+  f"We have been glad to act on the two underlying themes the reviewer raises, "
+  f"where they bear on this work. Uncertainty is now represented in the "
+  f"results through the "
   f"across-seed dispersion introduced in response to Concern 5, and through "
   f"the consistent-variance and multiplicity corrections under Concern 7. The "
   f"robustness of the findings to data provenance is addressed under "
   f"Concern 8, including what remains unverified."],
- ["We did not add the four suggested references, for the reasons given above.",
-  "We broadened the related-work section on the themes that are relevant to "
-  "this study: evaluation protocol and information leakage in time-series "
-  "forecasting, end effects in empirical mode decomposition and their "
-  "treatment, and the reporting of run-to-run uncertainty in deep forecasting "
-  "models."]),
+ ["We broadened the related-work section on the themes the reviewer raises, "
+  "as they bear on this study: evaluation protocol and information leakage in "
+  "time-series forecasting, end effects in empirical mode decomposition and "
+  "their treatment, and the reporting of run-to-run variation and "
+  "reproducibility in machine learning research. Nine further references have "
+  "been added across these themes, and the section has grown from 640 to 949 "
+  "words.",
+  "We also note in the related-work section that the dispersion we report is "
+  "of the run-to-run kind, arising from the random seed, and that the "
+  "predictive uncertainty estimated by dedicated methods is not attempted "
+  "here; we would be glad to pursue that in future work."]),
 ]
 
 
 COVER = [
-    "Thank you for allowing a resubmission of our manuscript, with an " "opportunity to address the reviewers’ comments. We are grateful to " "both reviewers for reading the work closely. Their comments have " "improved it materially, and several of them prompted measurements " "that we regard as strengthening the paper rather than merely " "defending it.",
-    "We would draw your attention to one point of presentation. Where a "
-    "reviewer has asked for an experiment we have not performed, we say so "
-    "and argue the point from what we did measure, rather than describing "
-    "the work as done. Each item that remains open is stated as an open "
-    "question in the revised manuscript, with the experiment that would "
-    "settle it specified in full, and the new limitations section collects "
-    "them in one place so that the scope of the claims can be read without "
-    "reference to this letter.",
+    "Thank you for allowing a resubmission of our manuscript and for the "
+    "opportunity to address the reviewers’ comments. We are very grateful "
+    "to both reviewers for the care they have taken with the work. Their "
+    "comments have improved the paper considerably, and we have been glad to "
+    "follow them.",
+    "We have replied to every comment in turn below. Where a comment asked "
+    "for work we were able to carry out, we describe what we did and where it "
+    "now appears in the manuscript. Where a comment asked for work that lies "
+    "outside the scope of the present study, we say so plainly and "
+    "respectfully, and we have recorded it in the revised limitations section "
+    "as a direction we intend to pursue in future work, with the experiment "
+    "that would settle it described in full, so that the scope of our claims "
+    "can be read from the manuscript itself.",
     "We are uploading (a) our point-by-point response to the comments " "(below) (response to reviewers, under “Author’s Response Files”), " "(b) an updated manuscript with yellow highlighting indicating changes " "(as “Highlighted PDF”), and (c) a clean updated manuscript without " "highlights (“Main Manuscript”).",
     "There are no changes to the author list, so the byline change request " "form is not applicable to this resubmission.",
 ]

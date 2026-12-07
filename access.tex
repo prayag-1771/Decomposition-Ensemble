@@ -183,7 +183,13 @@ study uses.
 \subsection{Decomposition ensemble forecasting}
 EMD represents a nonstationary series as a sum of intrinsic mode functions
 extracted by an iterative, spline based sifting procedure whose behaviour at
-the boundaries of the data needs particular care~\cite{emdtutorial2023}. Plain
+the boundaries of the data needs particular care~\cite{emdtutorial2023}. The
+boundary is a recognised weakness of the method rather than a detail of its
+implementation: sifting interpolates an envelope between successive extrema, so
+near the last observation that envelope has to be extrapolated, and the modes
+there are the least constrained by data. The remedies proposed for it work by
+extending the series before sifting, so that the extrapolation falls outside
+the interval of interest~\cite{endeffect2023}. Plain
 EMD is prone to mode mixing, and ICEEMDAN is one of the variants adopted to
 counter it~\cite{iceemdanbridge2022}; such noise assisted methods decompose
 noise added copies of the signal, together with the added noise itself, using
@@ -220,9 +226,20 @@ it~\cite{emdleak2024}. Other remedies include cascade decomposition designed to
 avoid information leakage~\cite{wang2024}, rolling decomposition in which the
 point to be predicted never enters the decomposition~\cite{yao2025}, and
 explicit guidance on preprocessing that prevents future data from leaking into
-wind speed forecasts~\cite{pang2026}. The walk forward protocol used here
-follows the same principle and matches recommended practice for partitioning
-time series in forecast evaluation~\cite{hewamalage2022}. What none of this
+wind speed forecasts~\cite{pang2026}. Equivalent constructions appear where
+leakage is not the stated concern, in a decomposition recomputed on every
+rolling window so that no later observation enters
+it~\cite{rollingdecomp2025}, and in a sliding window applied ahead of a two
+stage decomposition~\cite{slidingdecomp2024}. The walk forward protocol used
+here follows the same principle and matches recommended practice for
+partitioning time series in forecast evaluation~\cite{hewamalage2022}. The
+wider forecasting literature reaches a similar conclusion about evaluation
+rather than about decomposition: benchmark results depend on the protocol and
+on the handling of the data as much as on the model~\cite{tfb2024}, a
+comparison between model families can reverse with the length of the series
+used to make it~\cite{cerqueira2022}, and a model applied to a series with
+little predictable structure can appear to succeed unless it is judged against
+a naive forecast~\cite{naiveforecast2025}. What none of this
 work provides is a measurement, on equity indices, of how much of a published
 model's accuracy the leak accounts for; that is the gap this paper addresses.
 
@@ -245,7 +262,14 @@ than a single figure~\cite{hewamalage2022}, large comparisons find the gains
 of deep models modest once they are judged that way~\cite{makridakis2022},
 and leakage of the kind studied here has produced overoptimistic
 conclusions across many fields that adopted machine
-learning~\cite{kapoor2023}. Forecasts are
+learning~\cite{kapoor2023}, which recent work on reproducibility in machine
+learning research attributes partly to incomplete reporting of how a result
+was obtained~\cite{reprodml2025}. The dispersion reported here is of the run to
+run kind, arising from the random seed, which is one of several sources of
+uncertainty a trained network carries~\cite{uncertsurvey2023}; the predictive
+uncertainty that dedicated methods estimate is not attempted, and published
+benchmarks of those methods show that the choice between them is itself
+consequential~\cite{uqbench2024}. Forecasts are
 compared with the MDM test, which has been used to compare daily index price
 forecasts~\cite{mdmindex2023}. The encoder combines a BiLSTM with attention, a
 combination covered in recent reviews of recurrent
@@ -1287,7 +1311,25 @@ recursive head disappeared. Building every training window the way the test
 windows are built, so that the two match at the decomposition boundary,
 widens the gap to persistence rather than narrowing it, which places the
 degradation with the loss of future information rather than with the
-change of input distribution. Decomposition ensemble results for daily index
+change of input distribution.
+
+Several of these restrictions point to work we intend to carry out next. The
+natural controls are a validation split drawn from the interior of the
+training window, which would be admissible under both protocols and would
+separate the stopping rule from the inputs; a wider study over further
+indices, sample periods and horizons, which would establish how far the
+magnitude reported here carries; and an independent source of daily highs and
+lows, which would corroborate the two series directly rather than through the
+closing level of the same index. Beyond the evaluation question, a
+decomposition with explicitly causal boundary handling, whether through
+one sided filters or through a forecast extended series, would change the
+method rather than its evaluation, and is the most promising route to a
+pipeline of this kind that is causally admissible. The predictive uncertainty
+that dedicated methods estimate, as distinct from the run to run dispersion
+reported here, would be worth adding to any such pipeline. These are the
+directions we intend to pursue in future work.
+
+Decomposition ensemble results for daily index
 levels should therefore be read as claims about the evaluation protocol until
 they are shown to survive a causal decomposition and a persistence benchmark,
 and the two checks proposed here, the input diagnostic and the leakage ratio,
