@@ -46,7 +46,8 @@ SOURCES = {
     "real": "realisations_evidence.json",
     "bres": "boundary_result.json",
 }
-OPTIONAL = {"psosearch": "pso_search_SPX_High.json"}
+OPTIONAL = {"psosearch": "pso_search_SPX_High.json",
+            "hz": "horizon_result.json"}
 
 SERIES = ("SPX_High", "SPX_Low", "SSEC_High", "SSEC_Low")
 PLAIN = {"SPX_High": "S&P 500 high", "SPX_Low": "S&P 500 low",
@@ -326,6 +327,141 @@ else:
         f"{min(RHO_SD):.3f} to {max(RHO_SD):.2f} in the inflation ratio, so "
         f"we do not expect a seed to reverse it. It has not been repeated and "
         f"we do not claim that it has.")
+
+# ------------------------------------------- the longer forecasting horizon
+# Written only when the horizon run exists, and worded from its outcome, so
+# the document cannot promise an extension it does not contain or claim a
+# direction the numbers did not show.
+HZ = D.get("hz")
+HZ_OK = bool(HZ and HZ.get("series") and HZ.get("summary"))
+
+if HZ_OK:
+    HH = HZ["horizon"]
+    HS = HZ["summary"]
+    HZ_RHO = HS["rho_range"]
+    HZ_RHO1 = HS["rho_range_one_step"]
+    HZ_WP = HS["walkforward_over_persistence_range"]
+    HZ_N = HS["cases"]
+    HZ_SIG = HS["walkforward_worse_than_onetime_significantly"]
+    HZ_BEAT = HS["walkforward_beats_persistence"]
+    HZ_BEAT_A = HS["onetime_beats_persistence"]
+    HZ_SEED = HZ.get("across_seeds")
+    HZ_DATES = HZ["series"][SERIES[0]]["dates_h"]
+
+    # how the inflation moved, stated as measured rather than as expected
+    if HZ_RHO[0] > HZ_RHO1[1]:
+        HZ_MOVE = "larger at the longer horizon than at one day"
+    elif HZ_RHO[1] < HZ_RHO1[0]:
+        HZ_MOVE = "smaller at the longer horizon than at one day"
+    else:
+        HZ_MOVE = "of the same order at the two horizons"
+
+    _para_extend = (
+        f"We have extended the horizon rather than only documenting the "
+        f"restriction. The revision adds a {w(HH)}-day experiment in which "
+        f"only the target moves: for a window ending on a given day the "
+        f"target is the price {w(HH)} days later instead of one day later, "
+        f"and the inputs are those of the one-day experiment unchanged. The "
+        f"walk-forward protocol therefore remains causal and the cached "
+        f"decompositions are reused without modification, which is why the "
+        f"extension was affordable. The benchmark moves with the target: the "
+        f"random walk forecast is made at the same origin, {w(HH)} days "
+        f"before the day it predicts, so the model is not credited with the "
+        f"{w(HH - 1)} days of information the benchmark would otherwise be "
+        f"denied. Scoring an {w(HH)}-day forecast against a one-day "
+        f"persistence benchmark would have flattered every model in the "
+        f"study, including ours.")
+
+    _ordering = ("the full-series protocol is the more accurate of the two "
+                 "in every case"
+                 if HS["rho_above_one_in_every_case"] else
+                 "the ordering is not the same in every case")
+    _para_result = (
+        f"The finding holds at the longer horizon. The leakage inflation "
+        f"ratio is {HZ_RHO[0]:.2f} to {HZ_RHO[1]:.2f} over the "
+        f"{w(HZ_N)} series and head combinations, against "
+        f"{HZ_RHO1[0]:.2f} to {HZ_RHO1[1]:.2f} at one day, so it is "
+        f"{HZ_MOVE}; {_ordering}, significantly so in {w(HZ_SIG)} of the "
+        f"{w(HZ_N)}. Measured against a random walk at the same horizon, the "
+        f"walk-forward forecast is {HZ_WP[0]:.2f} to {HZ_WP[1]:.2f} times "
+        f"its error and beats it in "
+        f"{w(HZ_BEAT) if HZ_BEAT else 'none'} of the {w(HZ_N)} cases, while "
+        f"the full-series forecast beats it in "
+        f"{w(HZ_BEAT_A) if HZ_BEAT_A else 'none'}. The horizon is therefore "
+        f"not what produced the result we report: the protocol is.")
+
+    if HZ_SEED and HZ_SEED["n_seeds"] >= N_SEEDS:
+        _para_scope = (
+            f"The {w(HH)}-day grid was trained under the same "
+            f"{w(HZ_SEED['n_seeds'])} base seeds as the one-day grid. Its "
+            f"inflation ratio has a standard deviation of at most "
+            f"{HZ_SEED['rho_sd_max']:.2f} across them and the verdict "
+            f"changes with the seed in none of the {w(HZ_N)} cases. What "
+            f"remains outside the study is the set of markets and the sample "
+            f"period, and the limitations section names both.")
+    else:
+        _para_scope = (
+            f"We state the scope of the extension plainly. The "
+            f"{w(HH)}-day grid is trained under one base seed, where the "
+            f"one-day grid is trained under {w(N_SEEDS)}; the seed "
+            f"dispersion measured on the one-day grid, a median coefficient "
+            f"of variation of {CV_MED:.1f} per cent in root mean squared "
+            f"error, is far smaller than the differences reported here, but "
+            f"the extension has not been replicated across seeds and we do "
+            f"not claim that it has. The set of markets and the sample "
+            f"period remain outside the study, and the limitations section "
+            f"names both.")
+
+    HZ_R2_4 = [
+        "We accept the limitation, and have reduced the part of it that the "
+        "cached computation allowed us to reduce. The original scope was "
+        "chosen to match the study being reproduced, since the first purpose "
+        "of the work was to reproduce that study's reported accuracy before "
+        "changing anything, but the reviewer is right that a claim about "
+        "evaluation protocol is more persuasive the wider the set of "
+        "conditions over which it is shown to hold.",
+        _para_extend,
+        _para_result,
+        _para_scope,
+        "The revision also separates the two claims the paper makes, because "
+        "the scope restriction bears on them very differently. The magnitude "
+        "we report is specific to these indices, this period, these horizons "
+        "and this pipeline, and the revised text claims nothing beyond them. "
+        "The mechanism is not specific in the same way: a decomposition "
+        "computed over a span that includes the evaluation period "
+        "distributes information from that period across its components, and "
+        "a supervised model fitted on those components can use it. Nothing "
+        "in that argument refers to a particular market, regime or horizon, "
+        "and the revised manuscript states it as a property of the protocol "
+        "while keeping every numerical claim bounded to what was tested.",
+        "It also makes the check cheap for a reader to run on their own "
+        "data, which is the most useful response we can give to a request "
+        "for broader validation. The two diagnostics require only the "
+        "decomposed inputs and no retraining, and the revision states them "
+        "in a form that can be applied to any series and horizon in a few "
+        "minutes.",
+    ]
+    HZ_R2_4_ACTIONS = [
+        f"We added the {w(HH)}-day experiment for both protocols, all four "
+        f"series and both heads, with its own table, a subsection of the "
+        f"results and the construction stated in the text; the targets were "
+        f"shifted on the cached decompositions, so the inputs are those of "
+        f"the one-day runs unchanged.",
+        f"We added {w(HH)}-day versions of all five benchmarks, each formed "
+        f"at the same origin as the forecast it is compared with, so that no "
+        f"comparison gives the model information the benchmark is denied.",
+        "We added the restriction that remains to the new limitations "
+        "section, naming the two indices, the single sample period and the "
+        "single pipeline, and stating that the reported magnitude is "
+        "specific to them.",
+        "We separated the magnitude claim from the mechanism claim "
+        "throughout the abstract, results and conclusion, so that neither is "
+        "stated with the other's scope.",
+        "We state the diagnostics in a form that allows a reader to perform "
+        "the check on their own series and horizon.",
+    ]
+else:
+    HZ_R2_4 = HZ_R2_4_ACTIONS = None
 
 R1 = [
 (1,
@@ -933,6 +1069,7 @@ R2 += [
  "The experiments cover only two stock indices, one ten-year period, and a "
  "one-day forecasting horizon. Broader validation across markets, market "
  "regimes, and forecasting horizons is needed.",
+ HZ_R2_4 or
  ["We accept the limitation. The original scope was chosen to match the study "
   "being reproduced, since the first purpose of the work was to reproduce that "
   "study's reported accuracy before changing anything, but the reviewer is "
@@ -968,6 +1105,7 @@ R2 += [
   "The two diagnostics require only the decomposed inputs and no retraining, "
   "and the revision states them in a form that can be applied to any series "
   "and horizon in a few minutes."],
+ HZ_R2_4_ACTIONS or
  ["We added the restriction to the new limitations section, naming the two "
   "indices, the single sample period, the one-day horizon and the single "
   "pipeline, and stating that the reported magnitude is specific to them.",

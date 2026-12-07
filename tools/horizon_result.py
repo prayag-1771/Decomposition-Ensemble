@@ -106,24 +106,12 @@ def selfcheck(verbose=True):
     return True
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--results", default=os.path.join(ROOT, "results"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "paper",
-                                                  "horizon_result.json"))
-    ap.add_argument("--horizon", type=int, default=H)
-    ap.add_argument("--selfcheck-only", action="store_true")
-    args = ap.parse_args()
-
-    selfcheck()
-    if args.selfcheck_only:
-        return 0
-    h = args.horizon
+def compute(res, h):
+    """Every horizon comparison obtainable from one result folder."""
     LONG = (f"h{h}onetime", f"h{h}walkforward")
     SHORT = ("onetime", "walkforward")
 
-    rec = {"horizon": h, "results_dir": os.path.basename(args.results),
-           "series": {}}
+    rec = {"horizon": h, "results_dir": os.path.basename(res), "series": {}}
     missing = []
     align = 0.0
 
@@ -131,7 +119,7 @@ def main():
         got = {}
         for p in LONG + SHORT:
             for head in HEADS:
-                v = load(args.results, f"{p}_{s}", head)
+                v = load(res, f"{p}_{s}", head)
                 if v is None:
                     missing.append(f"{p}_{s}_{head}")
                 else:
@@ -208,13 +196,7 @@ def main():
 
     if not rec["series"]:
         rec["missing"] = sorted(set(missing))
-        with open(args.out, "w", encoding="utf-8") as fh:
-            json.dump(rec, fh, indent=1)
-        print(f"\nno series has both horizon {h} protocols yet; missing, "
-              f"for example:")
-        for m in sorted(set(missing))[:6]:
-            print("   " + m)
-        return 1
+        return rec
 
     rec["alignment_check_max"] = align
     cases = [(s, head) for s in rec["series"] for head in HEADS]
@@ -241,9 +223,125 @@ def main():
             sum(g(s, hd, "onetime_beats_persistence") for s, hd in cases),
         "rho_above_one_in_every_case": all(v > 1 for v in rho),
     }
+    return rec
+
+
+# ---------------------------------------------------------------- seed folders
+def seed_dirs(h):
+    out = {}
+    for name in sorted(os.listdir(ROOT)):
+        if name != "results" and not name.startswith("results_seed"):
+            continue
+        d = os.path.join(ROOT, name)
+        if not os.path.isdir(d):
+            continue
+        want = [f"pred_{p}_{s}_{head}.npz"
+                for p in (f"h{h}onetime", f"h{h}walkforward",
+                          "onetime", "walkforward")
+                for s in SERIES for head in HEADS]
+        if not all(os.path.exists(os.path.join(d, f)) for f in want):
+            continue
+        meta = os.path.join(d, f"pred_h{h}onetime_SPX_High_tcn_meta.json")
+        if not os.path.exists(meta):
+            continue
+        with open(meta, encoding="utf-8") as fh:
+            out[int(json.load(fh)["seed"])] = d
+    return out
+
+
+def across_seeds(dirs, h):
+    """Spread and verdict stability of the long-horizon comparison."""
+    spread = ("rho", "walkforward_over_persistence",
+              "onetime_over_persistence")
+    per, used = {}, {}
+    for seed, d in sorted(dirs.items()):
+        r = compute(d, h)
+        if not r.get("series"):
+            continue
+        used[seed] = r["results_dir"]
+        for s in r["series"]:
+            for head in HEADS:
+                per.setdefault(f"{s}_{head}", {})[seed] = \
+                    r["series"][s]["heads"][head]
+    if len(used) < 2:
+        return None
+
+    summary = {}
+    for case, by_seed in per.items():
+        seeds = sorted(by_seed)
+        row = {"seeds": seeds}
+        for k in spread:
+            v = np.array([by_seed[x][k] for x in seeds], dtype=float)
+            row[k] = {"values": v.round(5).tolist(), "mean": float(v.mean()),
+                      "sd": float(v.std(ddof=1)) if len(v) > 1 else 0.0,
+                      "min": float(v.min()), "max": float(v.max())}
+        worse = [bool(by_seed[x]["walkforward_worse_and_significant"])
+                 for x in seeds]
+        beats = [bool(by_seed[x]["walkforward_beats_persistence"])
+                 for x in seeds]
+        row["walkforward_worse_and_significant"] = worse
+        row["walkforward_beats_persistence"] = beats
+        row["verdict_stable"] = len(set(zip(worse, beats))) == 1
+        summary[case] = row
+
+    rho = [summary[c]["rho"] for c in summary]
+    return {
+        "n_seeds": len(used), "seeds": sorted(used),
+        "folders": [used[s] for s in sorted(used)],
+        "cases": summary,
+        "rho_mean_range": [min(c["mean"] for c in rho),
+                           max(c["mean"] for c in rho)],
+        "rho_sd_max": max(c["sd"] for c in rho),
+        "rho_min": min(c["min"] for c in rho),
+        "rho_max": max(c["max"] for c in rho),
+        "walkforward_worse_in_every_seed":
+            all(all(summary[c]["walkforward_worse_and_significant"])
+                for c in summary),
+        "walkforward_beats_persistence_in_any_seed":
+            any(any(summary[c]["walkforward_beats_persistence"])
+                for c in summary),
+        "cases_where_verdict_differs_between_seeds":
+            [c for c in summary if not summary[c]["verdict_stable"]],
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", default=os.path.join(ROOT, "results"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "paper",
+                                                  "horizon_result.json"))
+    ap.add_argument("--horizon", type=int, default=H)
+    ap.add_argument("--selfcheck-only", action="store_true")
+    ap.add_argument("--all-seeds", action="store_true",
+                    help="also aggregate every complete result folder")
+    args = ap.parse_args()
+
+    selfcheck()
+    if args.selfcheck_only:
+        return 0
+    h = args.horizon
+
+    rec = compute(args.results, h)
+    if not rec.get("series"):
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, indent=1)
+        print(f"\nno series has both horizon {h} protocols yet; missing, "
+              f"for example:")
+        for m in rec.get("missing", [])[:6]:
+            print("   " + m)
+        return 1
+
+    if args.all_seeds:
+        a = across_seeds(seed_dirs(h), h)
+        if a is None:
+            print("only one complete result folder; no seed spread to report")
+        else:
+            rec["across_seeds"] = a
+
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(rec, fh, indent=1)
 
+    align = rec["alignment_check_max"]
     print(f"every stored target matches the series at index+{h - 1} "
           f"(largest difference {align:.2e})")
     print(f"\nhorizon {h} days, {rec['series'][SERIES[0]]['dates_h']} test "
