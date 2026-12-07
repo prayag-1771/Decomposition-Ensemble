@@ -1160,6 +1160,14 @@ R2 += [
 ]
 
 
+COVER = [
+    "Thank you for allowing a resubmission of our manuscript, with an " "opportunity to address the reviewers’ comments. We are grateful to " "both reviewers for reading the work closely. Their comments have " "improved it materially, and several of them prompted measurements " "that we regard as strengthening the paper rather than merely " "defending it.",
+    "We would draw your attention to one point of presentation. Where a " "reviewer has asked for an experiment we have not performed, we say so " "and argue the point from what we did measure, rather than describing " "the work as done. Two such items remain, both identified by Reviewer " "2, and both are stated as open questions in the revised manuscript " "with the experiment that would settle them specified in full.",
+    "We are uploading (a) our point-by-point response to the comments " "(below) (response to reviewers, under “Author’s Response Files”), " "(b) an updated manuscript with yellow highlighting indicating changes " "(as “Highlighted PDF”), and (c) a clean updated manuscript without " "highlights (“Main Manuscript”).",
+    "There are no changes to the author list, so the byline change request " "form is not applicable to this resubmission.",
+]
+
+
 def build():
     doc = Document()
     base = doc.styles["Normal"]
@@ -1173,31 +1181,8 @@ def build():
     add(doc, "Re: Response to reviewers", space_after=12)
 
     add(doc, "Dear Editor,", space_after=8)
-    add(doc,
-        "Thank you for allowing a resubmission of our manuscript, with an "
-        "opportunity to address the reviewers’ comments. We are grateful to "
-        "both reviewers for reading the work closely. Their comments have "
-        "improved it materially, and several of them prompted measurements "
-        "that we regard as strengthening the paper rather than merely "
-        "defending it.",
-        space_after=8)
-    add(doc,
-        "We would draw your attention to one point of presentation. Where a "
-        "reviewer has asked for an experiment we have not performed, we say so "
-        "and argue the point from what we did measure, rather than describing "
-        "the work as done. Two such items remain, both identified by Reviewer "
-        "2, and both are stated as open questions in the revised manuscript "
-        "with the experiment that would settle them specified in full.",
-        space_after=8)
-    add(doc,
-        "We are uploading (a) our point-by-point response to the comments "
-        "(below) (response to reviewers, under “Author’s Response Files”), "
-        "(b) an updated manuscript with yellow highlighting indicating changes "
-        "(as “Highlighted PDF”), and (c) a clean updated manuscript without "
-        "highlights (“Main Manuscript”).", space_after=8)
-    add(doc,
-        "There are no changes to the author list, so the byline change request "
-        "form is not applicable to this resubmission.", space_after=8)
+    for para in COVER:
+        add(doc, para, space_after=8)
     add(doc, "Best regards,", space_after=2)
     add(doc, SIGNATURE, space_after=14)
 
