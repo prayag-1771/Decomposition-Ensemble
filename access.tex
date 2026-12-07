@@ -1253,6 +1253,21 @@ deviation of at most $0.042$ across the three runs and never falls below
 $1.148$, and protocol C is the less accurate of the two, significantly, in
 all eight cases under each seed.
 
+Three further restrictions bound what the study can be read to show. The
+prices come from a single vendor; the cached arrays reproduce a fresh
+download and the S\&P~500 closing level agrees with the history the options
+exchange publishes, but no independent source of daily highs and lows was
+available for either index, so the two series modelled are corroborated
+through the closing level of the same index rather than directly. One
+decomposition family is examined, ICEEMDAN with a variational second stage,
+together with two forecasting heads, so nothing here establishes how a
+different decomposition or a different head would behave under the same two
+protocols. Finally, the conclusions concern the evaluation protocol rather
+than the intrinsic predictability of these series: that this pipeline does
+not beat a random walk once its decomposition is restricted to the available
+history is a statement about the pipeline, not a claim that the series carry
+no forecastable structure.
+
 \section{Conclusion}\label{sec:conclusion}
 We built a decomposition ensemble stock forecaster of the kind this literature
 reports, identified fourteen implementation issues and corrected twelve of

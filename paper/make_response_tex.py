@@ -132,12 +132,8 @@ def main():
                     A("")
                     leftover |= unhandled(para)
 
-    A(BS + "bigskip")
-    A(BS + "noindent" + BS + "footnotesize" + BS + "emph{Note: References "
-      "suggested by reviewers should only be added if it is relevant to the "
-      "article and makes it more complete. Excessive cases of recommending "
-      "non-relevant articles should be reported to ieeeaccesseic@ieee.org}")
-    A("")
+    # The template's closing note is guidance addressed to the author, not
+    # content for the editor, so it is not reproduced in what we submit.
     A(BS + "end{document}")
 
     body = NL.join(L) + NL

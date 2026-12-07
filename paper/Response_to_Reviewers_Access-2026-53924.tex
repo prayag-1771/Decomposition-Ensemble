@@ -306,7 +306,7 @@ It also makes the check cheap for a reader to run on their own data, which is th
 
 We added the five-day experiment for both protocols, all four series and both heads, with its own table, a subsection of the results and the construction stated in the text; the targets were shifted on the cached decompositions, so the inputs are those of the one-day runs unchanged.
 
-We added five-day versions of all five benchmarks, each formed at the same origin as the forecast it is compared with, so that no comparison gives the model information the benchmark is denied.
+We re-formed every benchmark at the forecast origin, five days before the day it predicts, so that no comparison gives the model information the benchmark is denied, and report the random walk among them in the new table as the benchmark the paper's claim rests on. The implementation is asserted to reduce to the one-day benchmarks exactly when the horizon is one day.
 
 We added the restriction that remains to the new limitations section, naming the two indices, the single sample period and the single pipeline, and stating that the reported magnitude is specific to them.
 
@@ -424,8 +424,5 @@ We have, however, acted on the two underlying themes where they bear on this wor
 We did not add the four suggested references, for the reasons given above.
 
 We broadened the related-work section on the themes that are relevant to this study: evaluation protocol and information leakage in time-series forecasting, end effects in empirical mode decomposition and their treatment, and the reporting of run-to-run uncertainty in deep forecasting models.
-
-\bigskip
-\noindent\footnotesize\emph{Note: References suggested by reviewers should only be added if it is relevant to the article and makes it more complete. Excessive cases of recommending non-relevant articles should be reported to ieeeaccesseic@ieee.org}
 
 \end{document}

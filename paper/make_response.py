@@ -500,9 +500,12 @@ if HZ_OK:
         f"results and the construction stated in the text; the targets were "
         f"shifted on the cached decompositions, so the inputs are those of "
         f"the one-day runs unchanged.",
-        f"We added {w(HH)}-day versions of all five benchmarks, each formed "
-        f"at the same origin as the forecast it is compared with, so that no "
-        f"comparison gives the model information the benchmark is denied.",
+        f"We re-formed every benchmark at the forecast origin, {w(HH)} days "
+        f"before the day it predicts, so that no comparison gives the model "
+        f"information the benchmark is denied, and report the random walk "
+        f"among them in the new table as the benchmark the paper's claim "
+        f"rests on. The implementation is asserted to reduce to the one-day "
+        f"benchmarks exactly when the horizon is one day.",
         "We added the restriction that remains to the new limitations "
         "section, naming the two indices, the single sample period and the "
         "single pipeline, and stating that the reported magnitude is "
@@ -1432,13 +1435,8 @@ def build():
     for num, text, resp, act in R2:
         concern(doc, 2, num, text, resp, act)
 
-    p = add(doc,
-            "Note: References suggested by reviewers should only be added if "
-            "it is relevant to the article and makes it more complete. "
-            "Excessive cases of recommending non-relevant articles should be "
-            "reported to ieeeaccesseic@ieee.org", italic=True, size=9,
-            space_after=0)
-    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    # The template's closing note is guidance addressed to the author, not
+    # content for the editor, so it is not reproduced in what we submit.
 
     doc.save(OUT)
 
