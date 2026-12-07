@@ -1,0 +1,15 @@
+\begin{table*}[!t]
+\caption{The highest-frequency mode decomposed from the same training portion at 20 and at 50 noise realisations, with the second-stage parameters held fixed. The difference column is a root mean squared difference as a percentage of the mode's own magnitude, and the amplitude column is the change in its standard deviation. The diagnostic is the out-of-sample skill of that mode over persistence, which is what the leakage argument rests on.}
+\label{tab:realisations}
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Series & $r$ & Difference (\%) & Amplitude (\%) & Skill, 20 & Skill, 50 \\
+\midrule
+S\&P~500 high & 0.9560 & 29.4 & -3.2 & 0.315 & 0.354 \\
+S\&P~500 low & 0.9613 & 27.6 & -3.6 & 0.340 & 0.342 \\
+SSEC high & 0.9848 & 17.4 & -1.9 & 0.377 & 0.417 \\
+SSEC low & 0.9861 & 16.6 & -1.7 & 0.320 & 0.366 \\
+\bottomrule
+\end{tabular}
+\end{table*}

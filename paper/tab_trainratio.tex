@@ -1,0 +1,27 @@
+\begin{table*}[!t]
+\caption{Error on the training rows against error on the test rows. The component files retain each component's fitted values on its own training rows, so the assembled training forecast needs no retraining to recover. The ratio is 1.39 to 2.37 under the full-series protocol and 8.25 to 17.91 under the walk-forward protocol, with identical architecture, epoch budget and stopping rule in both.}
+\label{tab:trainratio}
+\centering
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Series & Forecast & Train RMSE & Test RMSE & Ratio \\
+\midrule
+S\&P~500 high & TCN, full series & 3.71 & 5.83 & 1.57 \\
+ & TRM, full series & 4.77 & 7.25 & 1.52 \\
+ & TCN, walk forward & 3.69 & 60.62 & 16.41 \\
+ & TRM, walk forward & 5.02 & 60.43 & 12.04 \\
+S\&P~500 low & TCN, full series & 4.00 & 7.53 & 1.88 \\
+ & TRM, full series & 5.18 & 10.74 & 2.07 \\
+ & TCN, walk forward & 3.82 & 68.46 & 17.91 \\
+ & TRM, walk forward & 5.27 & 65.20 & 12.37 \\
+SSEC high & TCN, full series & 3.10 & 7.13 & 2.30 \\
+ & TRM, full series & 3.92 & 9.28 & 2.37 \\
+ & TCN, walk forward & 3.04 & 45.57 & 15.01 \\
+ & TRM, walk forward & 3.92 & 45.27 & 11.55 \\
+SSEC low & TCN, full series & 3.45 & 4.99 & 1.45 \\
+ & TRM, full series & 5.61 & 7.81 & 1.39 \\
+ & TCN, walk forward & 3.43 & 42.50 & 12.41 \\
+ & TRM, walk forward & 5.16 & 42.51 & 8.25 \\
+\bottomrule
+\end{tabular}
+\end{table*}

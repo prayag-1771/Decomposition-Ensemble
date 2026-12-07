@@ -1,0 +1,30 @@
+\begin{table*}[!t]
+\caption{Accuracy across 3 independent random seeds (seeds 0, 1, 2), mean and standard deviation. Every network was retrained from scratch under each seed with all other settings identical.}
+\label{tab:seeds}
+\centering
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Series & Forecast & RMSE & MAE & MAPE (\%) \\
+\midrule
+S\&P~500 high & TCN, full series & $5.76 \pm 0.07$ & $4.21 \pm 0.03$ & $0.066 \pm 0.000$ \\
+ & TRM, full series & $7.75 \pm 0.56$ & $5.71 \pm 0.34$ & $0.090 \pm 0.006$ \\
+ & TCN, walk forward & $60.35 \pm 0.30$ & $46.36 \pm 0.25$ & $0.720 \pm 0.004$ \\
+ & TRM, walk forward & $60.20 \pm 1.07$ & $45.89 \pm 1.14$ & $0.712 \pm 0.018$ \\
+\midrule
+S\&P~500 low & TCN, full series & $7.63 \pm 0.09$ & $5.43 \pm 0.05$ & $0.086 \pm 0.001$ \\
+ & TRM, full series & $11.18 \pm 0.40$ & $7.51 \pm 0.26$ & $0.120 \pm 0.004$ \\
+ & TCN, walk forward & $67.53 \pm 0.88$ & $50.77 \pm 0.66$ & $0.797 \pm 0.010$ \\
+ & TRM, walk forward & $66.03 \pm 0.67$ & $49.95 \pm 0.51$ & $0.785 \pm 0.008$ \\
+\midrule
+SSEC high & TCN, full series & $7.22 \pm 0.17$ & $3.72 \pm 0.08$ & $0.103 \pm 0.003$ \\
+ & TRM, full series & $9.29 \pm 0.19$ & $4.85 \pm 0.19$ & $0.135 \pm 0.005$ \\
+ & TCN, walk forward & $45.47 \pm 0.17$ & $30.39 \pm 0.11$ & $0.829 \pm 0.003$ \\
+ & TRM, walk forward & $44.84 \pm 0.79$ & $29.72 \pm 0.46$ & $0.811 \pm 0.013$ \\
+\midrule
+SSEC low & TCN, full series & $4.95 \pm 0.04$ & $3.21 \pm 0.01$ & $0.091 \pm 0.000$ \\
+ & TRM, full series & $6.93 \pm 0.82$ & $4.41 \pm 0.32$ & $0.125 \pm 0.009$ \\
+ & TCN, walk forward & $42.61 \pm 0.09$ & $29.33 \pm 0.05$ & $0.808 \pm 0.002$ \\
+ & TRM, walk forward & $42.66 \pm 0.10$ & $29.28 \pm 0.03$ & $0.807 \pm 0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,27 @@
+\begin{table*}[!t]
+\caption{Each forecast against persistence under both variance estimators. The published statistic truncates the long-run variance at $h-1$ autocovariances, which is none at a one-day horizon; the consistent statistic uses a Bartlett kernel truncated at 5 lags. Adjusted $p$ values apply the Holm step-down procedure within a series. No conclusion changes between the two estimators.}
+\label{tab:dm_adjusted}
+\centering
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Series & Forecast & MDM & $p$ & $p_{\mathrm{adj}}$ & MDM$_{\mathrm{HAC}}$ & $p$ & $p_{\mathrm{adj}}$ \\
+\midrule
+S\&P~500 high & TCN, full series & ${-}9.94$ & $<0.001$ & $<0.001$ & ${-}7.74$ & $<0.001$ & $<0.001$ \\
+ & TRM, full series & ${-}9.88$ & $<0.001$ & $<0.001$ & ${-}7.74$ & $<0.001$ & $<0.001$ \\
+ & TCN, walk forward & ${+}7.21$ & $<0.001$ & $<0.001$ & ${+}5.04$ & $<0.001$ & $<0.001$ \\
+ & TRM, walk forward & ${+}7.44$ & $<0.001$ & $<0.001$ & ${+}5.21$ & $<0.001$ & $<0.001$ \\
+S\&P~500 low & TCN, full series & ${-}10.00$ & $<0.001$ & $<0.001$ & ${-}7.03$ & $<0.001$ & $<0.001$ \\
+ & TRM, full series & ${-}10.05$ & $<0.001$ & $<0.001$ & ${-}7.18$ & $<0.001$ & $<0.001$ \\
+ & TCN, walk forward & ${+}5.03$ & $<0.001$ & $<0.001$ & ${+}4.32$ & $<0.001$ & $<0.001$ \\
+ & TRM, walk forward & ${+}4.45$ & $<0.001$ & $<0.001$ & ${+}3.95$ & $<0.001$ & $<0.001$ \\
+SSEC high & TCN, full series & ${-}4.48$ & $<0.001$ & $<0.001$ & ${-}2.77$ & 0.006 & 0.010 \\
+ & TRM, full series & ${-}4.53$ & $<0.001$ & $<0.001$ & ${-}2.82$ & 0.005 & 0.010 \\
+ & TCN, walk forward & ${+}4.26$ & $<0.001$ & $<0.001$ & ${+}3.84$ & $<0.001$ & $<0.001$ \\
+ & TRM, walk forward & ${+}3.54$ & $<0.001$ & $<0.001$ & ${+}3.39$ & $<0.001$ & 0.002 \\
+SSEC low & TCN, full series & ${-}6.08$ & $<0.001$ & $<0.001$ & ${-}4.84$ & $<0.001$ & $<0.001$ \\
+ & TRM, full series & ${-}6.06$ & $<0.001$ & $<0.001$ & ${-}4.91$ & $<0.001$ & $<0.001$ \\
+ & TCN, walk forward & ${+}4.10$ & $<0.001$ & $<0.001$ & ${+}3.98$ & $<0.001$ & $<0.001$ \\
+ & TRM, walk forward & ${+}3.60$ & $<0.001$ & $<0.001$ & ${+}3.57$ & $<0.001$ & $<0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

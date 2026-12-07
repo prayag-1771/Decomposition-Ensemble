@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\caption{Leakage inflation ratio $\rho$ across the random seeds. The last column records whether the walk-forward forecast was worse than the full-series forecast, and significantly so, under every seed. It was in every case.}
+\label{tab:rho_seeds}
+\centering
+\begin{tabular}{@{}llrrrc@{}}
+\toprule
+Series & Head & $\rho$ & min & max & Stable \\
+\midrule
+S\&P~500 high & TCN & $10.47 \pm 0.07$ & 10.40 & 10.54 & yes \\
+ & TRM & $7.80 \pm 0.66$ & 7.07 & 8.34 & yes \\
+S\&P~500 low & TCN & $8.85 \pm 0.22$ & 8.68 & 9.10 & yes \\
+ & TRM & $5.91 \pm 0.15$ & 5.78 & 6.07 & yes \\
+SSEC high & TCN & $6.30 \pm 0.17$ & 6.11 & 6.40 & yes \\
+ & TRM & $4.83 \pm 0.05$ & 4.78 & 4.88 & yes \\
+SSEC low & TCN & $8.61 \pm 0.09$ & 8.52 & 8.70 & yes \\
+ & TRM & $6.21 \pm 0.73$ & 5.44 & 6.88 & yes \\
+\bottomrule
+\end{tabular}
+\end{table*}
