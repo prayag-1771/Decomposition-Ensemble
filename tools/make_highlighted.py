@@ -50,7 +50,8 @@ STRUCTURE = re.compile(
     r"toprule|midrule|bottomrule|centering|caption|multicolumn|"
     r"IEEEpeerreviewmaketitle|EOD|History|doi|corresp|tfootnote|"
     r"received|item|footnotesize|small|normalsize|clearpage|newpage|"
-    r"setcounter|renewcommand|newcommand|def|sethlcolor|soulregister)")
+    r"setcounter|renewcommand|newcommand|def|sethlcolor|soulregister|"
+    r"titlepgskip|newcolumntype|headeretal|vspace|hspace|noindent)")
 
 ABBREV = ("Fig", "Eq", "Tab", "Sec", "No", "vs", "cf", "e.g", "i.e", "et al",
           "Dr", "Prof", "Mr", "Ms", "approx", "Ref", "App")
@@ -116,15 +117,21 @@ def protect_math(s):
                   lambda m: B + "mbox{" + m.group(1) + "}", s)
 
 
-def mark(span):
-    """One sentence inside a yellow marker, or unchanged if it is not safe."""
+def mark(span, protect=False):
+    """One sentence inside a yellow marker, or unchanged if it is not safe.
+
+    A caption is written to an auxiliary file as well as typeset, and the
+    marker is not robust under that write, so in a caption it is prefixed
+    with \\protect.
+    """
     body = span.rstrip()
     tail = span[len(body):]
     if not body or not balanced(body):
         return span
     if re.search(B + B + r"(\\|par|newline|footnotemark)", body):
         return span
-    return B + "hl{" + protect_math(body) + "}" + tail
+    lead = (B + "protect") if protect else ""
+    return lead + B + "hl{" + protect_math(body) + "}" + tail
 
 
 class Doc:
@@ -263,13 +270,13 @@ def main():
             while j < len(sents) and normalise(sents[j]) not in old.sentences:
                 j += 1
             run = "".join(sents[i:j])
-            marked = mark(run)
+            marked = mark(run, protect=wrapper)
             if marked != run:
                 marked_sentences += j - i
                 pieces.append(marked)
             else:
                 for s in sents[i:j]:
-                    one = mark(s)
+                    one = mark(s, protect=wrapper)
                     if one != s:
                         marked_sentences += 1
                     pieces.append(one)
@@ -303,14 +310,15 @@ def main():
     for line in lines:
         stripped = line.strip()
 
-        # The preamble, and the title block that follows it, are copied
-        # through untouched: the marker is not defined in the preamble at all,
-        # and the title block holds the running header and the author
-        # apparatus, whose arguments sit on their own lines and are not prose.
-        # Marking begins at the abstract.
+        # Everything down to the end of the abstract is copied through
+        # untouched. The marker is not defined in the preamble; the title
+        # block holds the running header and author apparatus, whose
+        # arguments sit on their own lines and are not prose; and the
+        # IEEE Access class expands the abstract in a \csname context, where
+        # a marker cannot survive. Marking begins after the abstract.
         if not started:
             out.append(line)
-            if stripped.startswith(B + "begin{abstract}"):
+            if stripped.startswith(B + "end{abstract}"):
                 started = True
             continue
 
@@ -345,7 +353,7 @@ def main():
                         if normalise(s) in old.sentences:
                             new_inner.append(s)
                         else:
-                            m = mark(s)
+                            m = mark(s, protect=True)
                             hit = hit or m != s
                             new_inner.append(m)
                     if hit:

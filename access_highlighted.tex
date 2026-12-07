@@ -58,39 +58,41 @@ prashanthkumar.b@vit.ac.in; ravi.tiwari@vit.ac.in)}
 \corresp{Corresponding author: Ravi Tiwari (e-mail: ravi.tiwari@vit.ac.in).}
 
 \begin{abstract}
-Decomposition ensemble models, which split a price series into components
-with empirical or variational mode decomposition and forecast each component
-with a neural network, report daily index forecasts with percentage errors
-well below one tenth of one percent. A decomposition is not causal, however:
-the value of a component on a given day depends on the days that follow it, so
-a series decomposed in full before the training and test split carries the
-test prices into the test inputs. We measure how much of the reported accuracy
-depends on this. We build a forecaster that combines improved complete
-ensemble empirical mode decomposition with adaptive noise, a second
-variational mode decomposition stage tuned by particle swarm optimisation, and
-a bidirectional long short term memory network with self attention feeding
-either a temporal convolutional head or a tiny recursive head, and compare
-full series decomposition with a walk forward protocol that redecomposes the
-available history at every forecast origin, on the daily highest and lowest
-prices of the S\&P~500 and the Shanghai Stock Exchange Composite Index over
-ten years. \hl{Before any network is trained, a linear regression on the full
-series inputs explains 51 to 60 percent of the next day's price change, and
-none of it under walk forward decomposition, where the same regression scores
-between \mbox{$0.9$} and \mbox{$3.0$} percent worse than persistence. Trained
+Decomposition ensemble models, which split a price series into
+components with empirical or variational mode decomposition and forecast each
+component with a neural network, report daily index forecasts with percentage
+errors well below one tenth of one percent. A decomposition is not causal,
+however: the value of a component on a given day depends on the days that
+follow it, so a series decomposed in full before the training and test split
+carries the test prices into the test inputs. We measure how much of the
+reported accuracy depends on this. We build a forecaster that combines
+improved complete ensemble empirical mode decomposition with adaptive noise, a
+second variational mode decomposition stage tuned by particle swarm
+optimisation, and a bidirectional long short term memory network with self
+attention feeding either a temporal convolutional head or a tiny recursive
+head, and compare full series decomposition with a walk forward protocol that
+redecomposes the available history at every forecast origin, on the daily
+highest and lowest prices of the S\&P~500 and the Shanghai Stock Exchange
+Composite Index over ten years. Before any network is trained, a linear
+regression on the full series inputs explains 51 to 60 percent of the next
+day's price change, and none of it under walk forward decomposition, where
+the same regression scores between $0.9$ and $3.0$ percent worse than
+persistence. Trained
 on identical code, seeds and budgets, the networks reach a mean absolute
 percentage error of 0.07 to 0.13 percent and a coefficient of determination
 above 0.999 under full series decomposition and beat persistence on every
 series by the modified Diebold and Mariano test; under walk forward
 decomposition their error is 4.8 to 10.5 times larger and they fall
-significantly behind persistence on every series.} The reported advantage of
+significantly behind persistence on every series. The reported advantage of
 the convolutional head over the recursive head holds only under full series
-decomposition. \hl{The evidence covers two indices at a one day and a five day
+decomposition. The evidence covers two indices at a one day and a five day
 horizon, with each of the three protocols trained under three independent
-random seeds at one day. While building the pipeline we identified fourteen
-implementation issues, twelve of which we corrected and two of which we retain
-as documented design choices, and we propose two inexpensive checks, an input
-diagnostic and a leakage ratio, that make the dependence of a headline result
-on its protocol visible.}
+random seeds at one day. While building the
+pipeline we identified fourteen implementation issues, twelve of which we
+corrected and two of which we retain as documented design choices, and we
+propose two inexpensive
+checks, an input diagnostic and a leakage ratio, that make the dependence of a
+headline result on its protocol visible.
 \end{abstract}
 
 \begin{keywords}
@@ -369,7 +371,7 @@ reconstruct better. We keep the stage as published, and report it as fixed.}
 
 
 \begin{table*}[!t]
-\caption{\hl{The second-stage search objective, reconstruction error of the redecomposed mode, over a grid far wider than the published bounds (\mbox{$K\in[3,10]$}, \mbox{$\alpha\in[100,5000]$}), for the S\&P~500 high series.} \hl{The objective decreases at every step in \mbox{$K$} and increases at every step in \mbox{$\alpha$} on all four series, so it has no interior optimum and the search must return a corner.} \hl{Its minimum here is at \mbox{$\alpha=10$}, \mbox{$K=30$}, on the edge of the grid.}}
+\caption{\protect\hl{The second-stage search objective, reconstruction error of the redecomposed mode, over a grid far wider than the published bounds (\mbox{$K\in[3,10]$}, \mbox{$\alpha\in[100,5000]$}), for the S\&P~500 high series.} \protect\hl{The objective decreases at every step in \mbox{$K$} and increases at every step in \mbox{$\alpha$} on all four series, so it has no interior optimum and the search must return a corner.} \protect\hl{Its minimum here is at \mbox{$\alpha=10$}, \mbox{$K=30$}, on the edge of the grid.}}
 \label{tab:pso_grid}
 \centering
 \begin{tabular}{@{}rrrrrrrrrr@{}}
@@ -475,7 +477,7 @@ every variant of the study.}
 
 
 \begin{table*}[!t]
-\caption{\hl{The highest-frequency mode decomposed from the same training portion at 20 and at 50 noise realisations, with the second-stage parameters held fixed.} \hl{The difference column is a root mean squared difference as a percentage of the mode's own magnitude, and the amplitude column is the change in its standard deviation.} \hl{The diagnostic is the out-of-sample skill of that mode over persistence, which is what the leakage argument rests on.}}
+\caption{\protect\hl{The highest-frequency mode decomposed from the same training portion at 20 and at 50 noise realisations, with the second-stage parameters held fixed.} \protect\hl{The difference column is a root mean squared difference as a percentage of the mode's own magnitude, and the amplitude column is the change in its standard deviation.} \protect\hl{The diagnostic is the out-of-sample skill of that mode over persistence, which is what the leakage argument rests on.}}
 \label{tab:realisations}
 \centering
 \begin{tabular}{@{}lrrrrr@{}}
@@ -519,7 +521,7 @@ neither arm of the head comparison is favoured by capacity.}
 
 
 \begin{table}[!t]
-\caption{\hl{Parameter counts.} \hl{The encoder is shared\, so the two forecasters differ by 8\,768 parameters\, 3.8 per cent of the smaller model\, and neither arm of the head comparison is favoured by capacity.}}
+\caption{\protect\hl{Parameter counts.} \protect\hl{The encoder is shared\, so the two forecasters differ by 8\,768 parameters\, 3.8 per cent of the smaller model\, and neither arm of the head comparison is favoured by capacity.}}
 \label{tab:params}
 \centering
 \begin{tabular}{@{}lrrr@{}}
@@ -606,7 +608,7 @@ behaviour in question is a design choice rather than a fault, we kept it and
 report it.
 
 \begin{table*}[!t]
-\caption{\hl{Issues identified in the decomposition and data handling stages of our implementation, and their resolution.}}
+\caption{\protect\hl{Issues identified in the decomposition and data handling stages of our implementation, and their resolution.}}
 \label{tab:audit_decomp}
 \small
 \begin{tabular}{@{}L{0.30\textwidth}L{0.39\textwidth}L{0.23\textwidth}@{}}
@@ -648,7 +650,7 @@ Kept as published; reported \\
 \end{table*}
 
 \begin{table*}[!t]
-\caption{\hl{Issues identified in the training stage of our implementation, and their resolution.}}
+\caption{\protect\hl{Issues identified in the training stage of our implementation, and their resolution.}}
 \label{tab:audit_train}
 \small
 \begin{tabular}{@{}L{0.30\textwidth}L{0.39\textwidth}L{0.23\textwidth}@{}}
@@ -742,7 +744,7 @@ than signal, and a forecaster that works from history alone has to live with
 them.
 
 \begin{table*}[!t]
-\caption{\hl{Information about the next day's price change in the model inputs, measured without any network.} \hl{\mbox{$r$} is the correlation between the high frequency group at day \mbox{$t-1$} and the change from \mbox{$t-1$} to \mbox{$t$}; skill is the out of sample reduction in squared error that a linear regression on three input features achieves over persistence.}}
+\caption{\protect\hl{Information about the next day's price change in the model inputs, measured without any network.} \protect\hl{\mbox{$r$} is the correlation between the high frequency group at day \mbox{$t-1$} and the change from \mbox{$t-1$} to \mbox{$t$}; skill is the out of sample reduction in squared error that a linear regression on three input features achieves over persistence.}}
 \label{tab:diagnostic}
 \centering
 \begin{tabular}{@{}llrrr@{}}
@@ -765,7 +767,7 @@ SSEC low & full series & ${-}0.579$ & $<0.001$ & $0.556$ \\
 {Next day change of the S\&P~500 highest price plotted against the high
 frequency group on the last day of the input window, for the $496$ test dates
 both protocols share. Left, full series decomposition; right, walk forward
-decomposition. \hl{The figure shows the shape of the relation that
+decomposition. \protect\hl{The figure shows the shape of the relation that
 Table~\ref{tab:diagnostic} summarises with one coefficient per
 series.}\label{fig:mechanism}}
 
@@ -794,7 +796,7 @@ the effect: the standard deviation of the RMSE across seeds is a median of
 head and protocol, and at most \mbox{$11.8$} per cent.}
 
 \begin{table*}[!t]
-\caption{\hl{Out of sample accuracy on the dates tested by both protocols.} \hl{Persistence forecasts each price with the previous day's value.}}
+\caption{\protect\hl{Out of sample accuracy on the dates tested by both protocols.} \protect\hl{Persistence forecasts each price with the previous day's value.}}
 \label{tab:accuracy}
 \centering
 \begin{tabular}{@{}llrrrr@{}}
@@ -829,7 +831,7 @@ SSEC low & Persistence & 36.91 & 24.12 & 0.666 & 0.9879 \\
 \end{table*}
 
 \begin{table*}[!t]
-\caption{\hl{Accuracy across 3 independent random seeds (seeds 0, 1, 2), mean and standard deviation.} \hl{Every network was retrained from scratch under each seed with all other settings identical.}}
+\caption{\protect\hl{Accuracy across 3 independent random seeds (seeds 0, 1, 2), mean and standard deviation.} \protect\hl{Every network was retrained from scratch under each seed with all other settings identical.}}
 \label{tab:seeds}
 \centering
 \begin{tabular}{@{}llrrr@{}}
@@ -862,8 +864,8 @@ SSEC low & TCN, full series & $4.95 \pm 0.04$ & $3.21 \pm 0.01$ & $0.091 \pm 0.0
 \Figure[!t](topskip=0pt, botskip=0pt, midskip=0pt){figs/fig_trace.png}
 {Price, persistence and the two TCN forecasts over the first $100$ shared
 test days of the S\&P~500 highest price (top) and the SSEC highest price
-(bottom). \hl{The figure adds the timing of the forecasts, which the error
-measures in Table~\ref{tab:accuracy} do not show.}\label{fig:trace}}
+(bottom). \protect\hl{The figure adds the timing of the forecasts, which the
+error measures in Table~\ref{tab:accuracy} do not show.}\label{fig:trace}}
 
 \subsection{How much of the accuracy depends on the protocol}
 Table~\ref{tab:leakage} and Fig.~\ref{fig:rho} give the leakage inflation
@@ -884,7 +886,7 @@ forecast is worse than the full series forecast on every series and head,
 significantly in each case.}
 
 \begin{table*}[!t]
-\caption{\hl{Effect of the decomposition protocol.} \hl{\mbox{$\rho$} is the walk forward RMSE (protocol B) divided by the full series RMSE (protocol A); a positive MDM statistic means the walk forward forecast has the larger squared error.}}
+\caption{\protect\hl{Effect of the decomposition protocol.} \protect\hl{\mbox{$\rho$} is the walk forward RMSE (protocol B) divided by the full series RMSE (protocol A); a positive MDM statistic means the walk forward forecast has the larger squared error.}}
 \label{tab:leakage}
 \centering
 \begin{tabular}{@{}llrrrrr@{}}
@@ -904,7 +906,7 @@ SSEC low & TCN & 4.99 & 42.52 & 8.52 & ${+}6.24$ & $<0.001$ \\
 \end{table*}
 
 \begin{table*}[!t]
-\caption{\hl{Leakage inflation ratio \mbox{$\rho$} across the random seeds.} \hl{The last column records whether the walk-forward forecast was worse than the full-series forecast, and significantly so, under every seed.} \hl{It was in every case.}}
+\caption{\protect\hl{Leakage inflation ratio \mbox{$\rho$} across the random seeds.} \protect\hl{The last column records whether the walk-forward forecast was worse than the full-series forecast, and significantly so, under every seed.} \protect\hl{It was in every case.}}
 \label{tab:rho_seeds}
 \centering
 \begin{tabular}{@{}llrrrc@{}}
@@ -927,8 +929,8 @@ SSEC low & TCN & $8.61 \pm 0.09$ & 8.52 & 8.70 & yes \\
 {Leakage inflation ratio $\rho$ by series and head. A star marks a
 significant MDM test of the walk forward forecast against the full series
 forecast ($p<0.05$); the line at $\rho=1$ is where decomposing the full series
-would give no advantage. \hl{The figure makes the consistency of the effect
-across series and heads visible at a glance, which the rows of
+would give no advantage. \protect\hl{The figure makes the consistency of the
+effect across series and heads visible at a glance, which the rows of
 Table~\ref{tab:leakage} do not.}\label{fig:rho}}
 
 \subsection{Comparison with benchmarks}
@@ -956,7 +958,7 @@ kernel truncated at five lags, and applies the Holm step-down correction
 within each series. No conclusion changes under either.}
 
 \begin{table*}[!t]
-\caption{\hl{RMSE of the benchmark forecasts on the common test dates.}}
+\caption{\protect\hl{RMSE of the benchmark forecasts on the common test dates.}}
 \label{tab:baselines}
 \centering
 \begin{tabular}{@{}lrrrr@{}}
@@ -973,7 +975,7 @@ EWMA-10 & 87.38 & 104.75 & 68.46 & 65.23 \\
 \end{table*}
 
 \begin{table*}[!t]
-\caption{\hl{Each model against persistence.} \hl{A negative MDM statistic means the model has the smaller squared error.}}
+\caption{\protect\hl{Each model against persistence.} \protect\hl{A negative MDM statistic means the model has the smaller squared error.}}
 \label{tab:dm}
 \centering
 \begin{tabular}{@{}llrr@{}}
@@ -1001,7 +1003,7 @@ SSEC low & TCN, full series & ${-}6.08$ & $<0.001$ \\
 \end{table*}
 
 \begin{table*}[!t]
-\caption{\hl{Each forecast against persistence under both variance estimators.} \hl{The published statistic truncates the long-run variance at \mbox{$h-1$} autocovariances, which is none at a one-day horizon; the consistent statistic uses a Bartlett kernel truncated at 5 lags.} \hl{Adjusted \mbox{$p$} values apply the Holm step-down procedure within a series.} \hl{No conclusion changes between the two estimators.}}
+\caption{\protect\hl{Each forecast against persistence under both variance estimators.} \protect\hl{The published statistic truncates the long-run variance at \mbox{$h-1$} autocovariances, which is none at a one-day horizon; the consistent statistic uses a Bartlett kernel truncated at 5 lags.} \protect\hl{Adjusted \mbox{$p$} values apply the Holm step-down procedure within a series.} \protect\hl{No conclusion changes between the two estimators.}}
 \label{tab:dm_adjusted}
 \centering
 \begin{tabular}{@{}llrrrrrr@{}}
@@ -1040,7 +1042,7 @@ forward RMSE values that differ by less than $0.7\%$ on three of the four
 series.
 
 \begin{table*}[!t]
-\caption{\hl{TCN head against TRM head.} \hl{A positive MDM statistic means the TCN head has the larger squared error.}}
+\caption{\protect\hl{TCN head against TRM head.} \protect\hl{A positive MDM statistic means the TCN head has the larger squared error.}}
 \label{tab:heads}
 \centering
 \begin{tabular}{@{}lrrrr@{}}
@@ -1113,7 +1115,7 @@ property of the inputs and not of the training.}
 
 
 \begin{table*}[!t]
-\caption{\hl{Error on the training rows against error on the test rows.} \hl{The component files retain each component's fitted values on its own training rows, so the assembled training forecast needs no retraining to recover.} \hl{The ratio is 1.39 to 2.37 under the full-series protocol and 8.25 to 17.91 under the walk-forward protocol, with identical architecture, epoch budget and stopping rule in both.}}
+\caption{\protect\hl{Error on the training rows against error on the test rows.} \protect\hl{The component files retain each component's fitted values on its own training rows, so the assembled training forecast needs no retraining to recover.} \protect\hl{The ratio is 1.39 to 2.37 under the full-series protocol and 8.25 to 17.91 under the walk-forward protocol, with identical architecture, epoch budget and stopping rule in both.}}
 \label{tab:trainratio}
 \centering
 \begin{tabular}{@{}llrrr@{}}
@@ -1141,7 +1143,7 @@ SSEC low & TCN, full series & 3.45 & 4.99 & 1.45 \\
 \end{table*}
 
 \begin{table*}[!t]
-\caption{\hl{How far a component value moves when one further day is observed, by distance from the decomposition cut.} \hl{Consecutive test origins give two causal decompositions of the same history differing only in where it was cut, so the comparison needs no new decomposition.} \hl{The last column compares a day's value at the boundary with its value 29 steps later.} \hl{Applied to the sum of all components, which reconstructs the series whatever the cut, the same comparison gives at most 1.61 index points, which checks the alignment.}}
+\caption{\protect\hl{How far a component value moves when one further day is observed, by distance from the decomposition cut.} \protect\hl{Consecutive test origins give two causal decompositions of the same history differing only in where it was cut, so the comparison needs no new decomposition.} \protect\hl{The last column compares a day's value at the boundary with its value 29 steps later.} \protect\hl{Applied to the sum of all components, which reconstructs the series whatever the cut, the same comparison gives at most 1.61 index points, which checks the alignment.}}
 \label{tab:boundary}
 \centering
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -1157,12 +1159,12 @@ SSEC low & 26.03 & 40.22 & 154 & 2.6 & 60 & 186 \\
 \end{table*}
 
 \Figure[!t](topskip=0pt, botskip=0pt, midskip=0pt){figs/fig_boundary.png}
-{\hl{How far the high frequency group moves when one further day is observed,
-by distance from the decomposition cut, for all four series. The dashed line
-marks a revision equal to the group's own standard deviation. The newest day,
-which is the one a causal forecast must use, is revised by more than its own
-spread; twenty eight days inside the cut the same revision is one to four per
-cent of it.}\label{fig:boundary}}
+{\protect\hl{How far the high frequency group moves when one further day is
+observed, by distance from the decomposition cut, for all four series. The
+dashed line marks a revision equal to the group's own standard deviation. The
+newest day, which is the one a causal forecast must use, is revised by more
+than its own spread; twenty eight days inside the cut the same revision is one
+to four per cent of it.}\label{fig:boundary}}
 
 \subsection{Does boundary matched training help?}
 \hl{Protocol C answers that directly, and the answer is no.
@@ -1190,7 +1192,7 @@ it cannot be had by rearranging which windows the model is trained on. We
 expected protocol C to recover part of the gap and report that it did not.}
 
 \begin{table*}[!t]
-\caption{\hl{Boundary-matched training against the other two protocols, on the dates all three test.} \hl{Protocol C builds every training window from a decomposition terminating at that window's own final day, so its training inputs are boundary values like its test inputs; the test inputs are those of protocol B unchanged.} \hl{A positive MDM statistic means the boundary-matched forecast has the larger squared error.} \hl{Matching the training distribution does not recover accuracy: it costs a further 15 to 45 per cent of error, on every series and head, significantly in each case.} \hl{The boundary-matched forecast is 1.36 to 1.88 times the persistence error, and beats persistence in none of the 8 cases.} \hl{Protocol C was retrained from scratch under 3 independent random seeds; the ratio in the C/B column has a standard deviation of at most 0.042 across them, and protocol C is the less accurate of the two, significantly, in every case under every seed.}}
+\caption{\protect\hl{Boundary-matched training against the other two protocols, on the dates all three test.} \protect\hl{Protocol C builds every training window from a decomposition terminating at that window's own final day, so its training inputs are boundary values like its test inputs; the test inputs are those of protocol B unchanged.} \protect\hl{A positive MDM statistic means the boundary-matched forecast has the larger squared error.} \protect\hl{Matching the training distribution does not recover accuracy: it costs a further 15 to 45 per cent of error, on every series and head, significantly in each case.} \protect\hl{The boundary-matched forecast is 1.36 to 1.88 times the persistence error, and beats persistence in none of the 8 cases.} \protect\hl{Protocol C was retrained from scratch under 3 independent random seeds; the ratio in the C/B column has a standard deviation of at most 0.042 across them, and protocol C is the less accurate of the two, significantly, in every case under every seed.}}
 \label{tab:boundary_result}
 \centering
 \begin{tabular}{@{}llrrrrrrr@{}}
@@ -1241,7 +1243,7 @@ test inputs at either horizon, and once that is removed the pipeline does not
 beat a random walk at either.}
 
 \begin{table*}[!t]
-\caption{\hl{The same comparison at a 5 day horizon.} \hl{Only the target moves: for a window ending on a given day the target is the price 5 days later instead of one day later, and the inputs are those of the one day experiment unchanged, so the walk forward protocol remains causal.} \hl{The benchmark moves with the target, being a random walk forecast made at the same origin, 5 days before the day it predicts.} \hl{The leakage inflation ratio is 2.83 to 4.22, against 4.88 to 10.40 at one day; the full series protocol is the more accurate in every case, significantly so in 8 of the 8. The walk forward forecast is 1.44 to 1.73 times the 5 day random walk error and beats it in none of the 8 cases, while the full series forecast beats it in 8. A positive MDM statistic means the walk forward forecast has the larger squared error.}}
+\caption{\protect\hl{The same comparison at a 5 day horizon.} \protect\hl{Only the target moves: for a window ending on a given day the target is the price 5 days later instead of one day later, and the inputs are those of the one day experiment unchanged, so the walk forward protocol remains causal.} \protect\hl{The benchmark moves with the target, being a random walk forecast made at the same origin, 5 days before the day it predicts.} \protect\hl{The leakage inflation ratio is 2.83 to 4.22, against 4.88 to 10.40 at one day; the full series protocol is the more accurate in every case, significantly so in 8 of the 8. The walk forward forecast is 1.44 to 1.73 times the 5 day random walk error and beats it in none of the 8 cases, while the full series forecast beats it in 8. A positive MDM statistic means the walk forward forecast has the larger squared error.}}
 \label{tab:horizon}
 \centering
 \begin{tabular}{@{}llrrrrrrrr@{}}

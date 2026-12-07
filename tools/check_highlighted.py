@@ -16,7 +16,7 @@ ADDED = ("usepackage{soul}", "usepackage{xcolor}", "sethlcolor{yellow}",
 
 def strip_markers(text):
     """Remove \\hl{...} wrappers and the \\mbox{} put around formulas."""
-    out = text
+    out = text.replace(B + "protect" + B + "hl{", B + "hl{")
     # unwrap \hl{...} by scanning for the matching brace
     while True:
         i = out.find(B + "hl{")
