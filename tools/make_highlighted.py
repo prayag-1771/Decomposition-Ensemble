@@ -23,14 +23,20 @@ B = chr(92)
 # Commands that must survive inside a marker. soul treats a registered
 # command as one unbreakable box, which is what we want for a citation or a
 # cross-reference.
-REGISTER = ["cite", "ref", "eqref", "citep", "citet", "textit", "textbf",
-            "emph", "texttt", "textsc", "footnote", "url"]
+# soul needs each command registered together with the number of arguments
+# it takes: \soulregister{\cmd}{1} for a command with an argument, {0} for
+# one without. An empty second argument makes soul build a malformed
+# \csname, which fails with "Missing \endcsname inserted".
+REGISTER = [("cite", 1), ("ref", 1), ("eqref", 1), ("citep", 1),
+            ("citet", 1), ("textit", 1), ("textbf", 1), ("emph", 1),
+            ("texttt", 1), ("textsc", 1), ("footnote", 1), ("url", 1),
+            ("mbox", 1)]
 
 PREAMBLE_ADD = [
     B + "usepackage{soul}",
     B + "usepackage{xcolor}",
     B + "sethlcolor{yellow}",
-] + [B + "soulregister{" + B + c + "}{}" for c in REGISTER]
+] + [B + "soulregister{" + B + c + "}{" + str(n) + "}" for c, n in REGISTER]
 
 # A line that opens or closes material we must not touch.
 OPEN_SKIP = re.compile(
@@ -310,15 +316,13 @@ def main():
     for line in lines:
         stripped = line.strip()
 
-        # Everything down to the end of the abstract is copied through
-        # untouched. The marker is not defined in the preamble; the title
-        # block holds the running header and author apparatus, whose
-        # arguments sit on their own lines and are not prose; and the
-        # IEEE Access class expands the abstract in a \csname context, where
-        # a marker cannot survive. Marking begins after the abstract.
+        # The preamble and the title block are copied through untouched: the
+        # marker is not defined in the preamble, and the title block holds the
+        # running header and author apparatus, whose arguments sit on their
+        # own lines and are not prose. Marking begins at the abstract.
         if not started:
             out.append(line)
-            if stripped.startswith(B + "end{abstract}"):
+            if stripped.startswith(B + "begin{abstract}"):
                 started = True
             continue
 

@@ -13,18 +13,19 @@
 \usepackage{soul}
 \usepackage{xcolor}
 \sethlcolor{yellow}
-\soulregister{\cite}{}
-\soulregister{\ref}{}
-\soulregister{\eqref}{}
-\soulregister{\citep}{}
-\soulregister{\citet}{}
-\soulregister{\textit}{}
-\soulregister{\textbf}{}
-\soulregister{\emph}{}
-\soulregister{\texttt}{}
-\soulregister{\textsc}{}
-\soulregister{\footnote}{}
-\soulregister{\url}{}
+\soulregister{\cite}{1}
+\soulregister{\ref}{1}
+\soulregister{\eqref}{1}
+\soulregister{\citep}{1}
+\soulregister{\citet}{1}
+\soulregister{\textit}{1}
+\soulregister{\textbf}{1}
+\soulregister{\emph}{1}
+\soulregister{\texttt}{1}
+\soulregister{\textsc}{1}
+\soulregister{\footnote}{1}
+\soulregister{\url}{1}
+\soulregister{\mbox}{1}
 
 \begin{document}
 
@@ -58,41 +59,39 @@ prashanthkumar.b@vit.ac.in; ravi.tiwari@vit.ac.in)}
 \corresp{Corresponding author: Ravi Tiwari (e-mail: ravi.tiwari@vit.ac.in).}
 
 \begin{abstract}
-Decomposition ensemble models, which split a price series into
-components with empirical or variational mode decomposition and forecast each
-component with a neural network, report daily index forecasts with percentage
-errors well below one tenth of one percent. A decomposition is not causal,
-however: the value of a component on a given day depends on the days that
-follow it, so a series decomposed in full before the training and test split
-carries the test prices into the test inputs. We measure how much of the
-reported accuracy depends on this. We build a forecaster that combines
-improved complete ensemble empirical mode decomposition with adaptive noise, a
-second variational mode decomposition stage tuned by particle swarm
-optimisation, and a bidirectional long short term memory network with self
-attention feeding either a temporal convolutional head or a tiny recursive
-head, and compare full series decomposition with a walk forward protocol that
-redecomposes the available history at every forecast origin, on the daily
-highest and lowest prices of the S\&P~500 and the Shanghai Stock Exchange
-Composite Index over ten years. Before any network is trained, a linear
-regression on the full series inputs explains 51 to 60 percent of the next
-day's price change, and none of it under walk forward decomposition, where
-the same regression scores between $0.9$ and $3.0$ percent worse than
-persistence. Trained
+Decomposition ensemble models, which split a price series into components
+with empirical or variational mode decomposition and forecast each component
+with a neural network, report daily index forecasts with percentage errors
+well below one tenth of one percent. A decomposition is not causal, however:
+the value of a component on a given day depends on the days that follow it, so
+a series decomposed in full before the training and test split carries the
+test prices into the test inputs. We measure how much of the reported accuracy
+depends on this. We build a forecaster that combines improved complete
+ensemble empirical mode decomposition with adaptive noise, a second
+variational mode decomposition stage tuned by particle swarm optimisation, and
+a bidirectional long short term memory network with self attention feeding
+either a temporal convolutional head or a tiny recursive head, and compare
+full series decomposition with a walk forward protocol that redecomposes the
+available history at every forecast origin, on the daily highest and lowest
+prices of the S\&P~500 and the Shanghai Stock Exchange Composite Index over
+ten years. \hl{Before any network is trained, a linear regression on the full
+series inputs explains 51 to 60 percent of the next day's price change, and
+none of it under walk forward decomposition, where the same regression scores
+between \mbox{$0.9$} and \mbox{$3.0$} percent worse than persistence. Trained
 on identical code, seeds and budgets, the networks reach a mean absolute
 percentage error of 0.07 to 0.13 percent and a coefficient of determination
 above 0.999 under full series decomposition and beat persistence on every
 series by the modified Diebold and Mariano test; under walk forward
 decomposition their error is 4.8 to 10.5 times larger and they fall
-significantly behind persistence on every series. The reported advantage of
+significantly behind persistence on every series.} The reported advantage of
 the convolutional head over the recursive head holds only under full series
-decomposition. The evidence covers two indices at a one day and a five day
+decomposition. \hl{The evidence covers two indices at a one day and a five day
 horizon, with each of the three protocols trained under three independent
-random seeds at one day. While building the
-pipeline we identified fourteen implementation issues, twelve of which we
-corrected and two of which we retain as documented design choices, and we
-propose two inexpensive
-checks, an input diagnostic and a leakage ratio, that make the dependence of a
-headline result on its protocol visible.
+random seeds at one day. While building the pipeline we identified fourteen
+implementation issues, twelve of which we corrected and two of which we retain
+as documented design choices, and we propose two inexpensive checks, an input
+diagnostic and a leakage ratio, that make the dependence of a headline result
+on its protocol visible.}
 \end{abstract}
 
 \begin{keywords}
