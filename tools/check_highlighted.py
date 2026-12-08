@@ -10,8 +10,9 @@ import sys
 B = chr(92)
 RB = B + B
 
-ADDED = ("usepackage{soul}", "usepackage{xcolor}", "sethlcolor{yellow}",
-         "soulregister{")
+# every line the generator injects carries this marker
+ADDED = ("% highlighting setup", "usepackage{soul}",
+         "usepackage{xcolor}", "sethlcolor{yellow}", "soulregister{")
 
 
 def strip_markers(text):

@@ -29,11 +29,25 @@ B = chr(92)
 # registration, and registering it would instead class it with the font
 # commands. Nothing is registered: \ref and \cite are robust and reach soul
 # as \protect\ref, which registration cannot rescue, so they are boxed too.
-PREAMBLE_ADD = [
-    B + "usepackage{soul}",
+# Marking 26,000 characters with soul is slow, because soul reads them one
+# token at a time in TeX macros, and a free compile service can time out on
+# it. Under LuaLaTeX the same marking is done by lua-ul at the node level,
+# which costs almost nothing. The file therefore sets itself up for whichever
+# engine compiles it: nothing else in the document changes, and the marked
+# text is identical either way.
+TAG = "  % highlighting setup"
+PREAMBLE_ADD = [l + TAG for l in [
     B + "usepackage{xcolor}",
-    B + "sethlcolor{yellow}",
-]
+    B + "usepackage{iftex}",
+    B + "ifLuaTeX",
+    "  " + B + "usepackage{luacolor}",
+    "  " + B + "usepackage{lua-ul}",
+    "  " + B + "newcommand{" + B + "hl}[1]{" + B + "highLight[yellow]{#1}}",
+    B + "else",
+    "  " + B + "usepackage{soul}",
+    "  " + B + "sethlcolor{yellow}",
+    B + "fi",
+]]
 
 # What has to go in a box: inline formulas, commands with or without
 # arguments, brace groups and escaped characters. A tie immediately before

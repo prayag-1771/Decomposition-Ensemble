@@ -10,9 +10,16 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
-\usepackage{soul}
-\usepackage{xcolor}
-\sethlcolor{yellow}
+\usepackage{xcolor}  % highlighting setup
+\usepackage{iftex}  % highlighting setup
+\ifLuaTeX  % highlighting setup
+  \usepackage{luacolor}  % highlighting setup
+  \usepackage{lua-ul}  % highlighting setup
+  \newcommand{\hl}[1]{\highLight[yellow]{#1}}  % highlighting setup
+\else  % highlighting setup
+  \usepackage{soul}  % highlighting setup
+  \sethlcolor{yellow}  % highlighting setup
+\fi  % highlighting setup
 
 \begin{document}
 
