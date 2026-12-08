@@ -396,6 +396,12 @@ def main():
 
     out = add_preamble(out)
     body = "\n".join(out)
+
+    # The reference list is built by BibTeX, so the entries added during the
+    # revision are marked in a separate bib file whose title, journal and year
+    # fields carry the marker. Only the highlighted manuscript reads it; the
+    # manuscript itself keeps the plain refs.bib, which has no \hl in it.
+    body = body.replace(B + "bibliography{refs}", B + "bibliography{refs_hl}")
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write(body)
 

@@ -62,7 +62,11 @@ def strip_markers(text):
 def words(text):
     lines = [l for l in text.split("\n")
              if not any(a in l for a in ADDED)]
-    return re.sub(r"\s+", " ", "\n".join(lines)).strip().split(" ")
+    out = re.sub(r"\s+", " ", "\n".join(lines)).strip()
+    # The highlighted file reads the bib whose new entries carry the marker.
+    # It holds the same references; check_hl_bib.py proves that separately.
+    out = out.replace(B + "bibliography{refs_hl}", B + "bibliography{refs}")
+    return out.split(" ")
 
 
 def main():
