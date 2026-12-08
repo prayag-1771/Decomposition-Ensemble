@@ -161,11 +161,36 @@ class Doc:
 
     def __init__(self, text):
         self.sentences = set()
+        self.captions = set()
+        self.headings = set()
         for para in self.paragraphs(text):
+            para, _ = split_labels(para)
             for s in split_sentences(para):
                 n = normalise(s)
                 if n:
                     self.sentences.add(n)
+
+        # A caption and a heading are held apart from the body prose, because
+        # each is compared against its own kind. Collecting them matters as
+        # much as collecting the prose: anything missing from these sets
+        # would look new and be marked although it never changed.
+        body = text.split(B + "begin{document}", 1)[-1]
+        for line in body.split("\n"):
+            span = caption_text(line)
+            if span:
+                a, b = span
+                inner, _ = split_labels(line[a:b])
+                for s in split_sentences(inner):
+                    n = normalise(s)
+                    if n:
+                        self.captions.add(n)
+            title = heading_text(line)
+            if title is not None:
+                a, b = title
+                inner, _ = split_labels(line[a:b])
+                n = normalise(inner)
+                if n:
+                    self.headings.add(n)
 
     @staticmethod
     def paragraphs(text):
@@ -175,6 +200,10 @@ class Doc:
         for line in body.split("\n"):
             if OPEN_SKIP.search(line):
                 skip += 1
+            # The text of a list item is prose; only the \item token itself is
+            # structure. Taking it off here keeps the item's own words in the
+            # comparison, so an unchanged item is not later mistaken for new.
+            line = re.sub(r"^\s*" + B + B + r"item\b", "", line)
             if skip == 0 and not STRUCTURE.match(line.strip()) and line.strip():
                 buf.append(line)
             else:
@@ -222,6 +251,31 @@ def split_labels(text):
     return body, "".join(labels)
 
 
+def brace_span(line, mo):
+    """Where the braced argument that starts at mo ends, if it ends here."""
+    depth, i = 1, mo.end()
+    while i < len(line) and depth:
+        if line[i] == B:
+            i += 2
+            continue
+        if line[i] == "{":
+            depth += 1
+        elif line[i] == "}":
+            depth -= 1
+        i += 1
+    if depth:
+        return None
+    return mo.end(), i - 1
+
+
+def heading_text(line):
+    """The title inside a section heading on one line, if complete there."""
+    mo = re.match(r"\s*" + B + B + r"(?:sub)*section\*?\{", line)
+    if not mo:
+        return None
+    return brace_span(line, mo)
+
+
 def caption_text(line):
     """The prose inside a caption on one line, if it is complete there."""
     mo = re.search(B + B + r"caption\{", line)
@@ -250,6 +304,7 @@ def main():
 
     marked_sentences = 0
     marked_captions = 0
+    marked_headings = 0
     out = []
     skip = 0
     carry = 0
@@ -366,11 +421,11 @@ def main():
             if span:
                 a, b = span
                 inner, labels = split_labels(line[a:b])
-                if normalise(inner) not in old.sentences:
+                if normalise(inner) not in old.captions:
                     new_inner = []
                     hit = False
                     for s in split_sentences(inner):
-                        if normalise(s) in old.sentences:
+                        if normalise(s) in old.captions:
                             new_inner.append(s)
                         else:
                             m = mark(s, protect=True)
@@ -382,6 +437,29 @@ def main():
                         line = (line[:a] + "".join(new_inner) + labels
                                 + line[b:])
             out.append(line)
+        elif heading_text(line) is not None:
+            # A heading of a section added in revision is marked too, inside
+            # its braces. The marker is protected because a heading is a
+            # moving argument, written out and read back before it is set.
+            flush()
+            a, b = heading_text(line)
+            inner, labels = split_labels(line[a:b])
+            if normalise(inner) not in old.headings:
+                m = mark(inner, protect=True)
+                if m != inner:
+                    marked_headings += 1
+                    line = line[:a] + m + labels + line[b:]
+            out.append(line)
+            carry = max(0, brace_delta(line))
+        elif re.match(r"\s*" + B + B + r"item\b", line):
+            # The \item token stays where it is and the item's text is held
+            # for the prose pass, so a marker never swallows the token and
+            # never begins in the middle of the item's first sentence.
+            flush()
+            mo = re.match(r"(\s*" + B + B + r"item\b)(.*)$", line)
+            out.append(mo.group(1))
+            if mo.group(2).strip():
+                buf.append(mo.group(2))
         elif not stripped or STRUCTURE.match(stripped):
             flush()
             out.append(line)
@@ -406,8 +484,8 @@ def main():
         fh.write(body)
 
     print("wrote %s" % out_path)
-    print("highlighted %d sentences of prose and %d captions"
-          % (marked_sentences, marked_captions))
+    print("highlighted %d sentences of prose, %d captions and %d headings"
+          % (marked_sentences, marked_captions, marked_headings))
     opened = body.count(B + "hl{")
     print("markers opened: %d" % opened)
 
