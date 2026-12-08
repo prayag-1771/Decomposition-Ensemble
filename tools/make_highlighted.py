@@ -23,20 +23,26 @@ B = chr(92)
 # Commands that must survive inside a marker. soul treats a registered
 # command as one unbreakable box, which is what we want for a citation or a
 # cross-reference.
-# soul needs each command registered together with the number of arguments
-# it takes: \soulregister{\cmd}{1} for a command with an argument, {0} for
-# one without. An empty second argument makes soul build a malformed
-# \csname, which fails with "Missing \endcsname inserted".
-REGISTER = [("cite", 1), ("ref", 1), ("eqref", 1), ("citep", 1),
-            ("citet", 1), ("textit", 1), ("textbf", 1), ("emph", 1),
-            ("texttt", 1), ("textsc", 1), ("footnote", 1), ("url", 1),
-            ("mbox", 1)]
-
+# No command is ever placed inside a marker, so soul has nothing to look up
+# and nothing needs registering. Registration cannot help in any case:
+# \ref and \cite are robust, so they reach soul as \protect\ref, which soul
+# cannot resolve and which sends it into unbounded recursion.
 PREAMBLE_ADD = [
     B + "usepackage{soul}",
     B + "usepackage{xcolor}",
     B + "sethlcolor{yellow}",
-] + [B + "soulregister{" + B + c + "}{" + str(n) + "}" for c, n in REGISTER]
+]
+
+# Anything matching this is left outside the marker: inline formulas,
+# commands with or without arguments, brace groups, escaped characters and
+# the tie. What remains inside a marker is ordinary text and nothing else,
+# which is the one thing soul is certain to handle.
+TOKEN = re.compile(
+    r"(\$[^$]*\$"
+    r"|" + B + B + r"[A-Za-z@]+(?:\s*\{(?:[^{}]|\{[^{}]*\})*\})*"
+    r"|" + B + B + r"[^A-Za-z]"
+    r"|\{(?:[^{}]|\{[^{}]*\})*\}"
+    r"|~)")
 
 # A line that opens or closes material we must not touch.
 OPEN_SKIP = re.compile(
@@ -116,19 +122,18 @@ def balanced(s):
     return dollars % 2 == 0
 
 
-def protect_math(s):
-    """soul cannot break a formula, so each one becomes an unbreakable box."""
-    return re.sub(r"(?<!" + B + B + r")(" + re.escape("$") + r"[^$]*"
-                  + re.escape("$") + r")",
-                  lambda m: B + "mbox{" + m.group(1) + "}", s)
-
-
 def mark(span, protect=False):
-    """One sentence inside a yellow marker, or unchanged if it is not safe.
+    """Mark the plain text of a span, leaving every command outside.
+
+    soul reads what is inside a marker token by token, and a robust command
+    such as \\ref or \\cite arrives as \\protect\\ref, which it cannot
+    resolve. So the span is cut at every command, formula, brace group and
+    escaped character, and only the runs of ordinary text are marked. A
+    citation or a cross-reference then sits in a one-character gap in the
+    marking, which is what a pen does when it skips a word.
 
     A caption is written to an auxiliary file as well as typeset, and the
-    marker is not robust under that write, so in a caption it is prefixed
-    with \\protect.
+    marker is not robust under that write, so there it carries \\protect.
     """
     body = span.rstrip()
     tail = span[len(body):]
@@ -136,8 +141,28 @@ def mark(span, protect=False):
         return span
     if re.search(B + B + r"(\\|par|newline|footnotemark)", body):
         return span
+
     lead = (B + "protect") if protect else ""
-    return lead + B + "hl{" + protect_math(body) + "}" + tail
+    out = []
+    marked_any = False
+    for piece in TOKEN.split(body):
+        if not piece:
+            continue
+        if TOKEN.fullmatch(piece):
+            out.append(piece)
+            continue
+        # ordinary text: the marker hugs the words, not the spaces
+        mo = re.match(r"(\s*)(.*?)(\s*)$", piece, re.S)
+        pre, core, post = mo.group(1), mo.group(2), mo.group(3)
+        if not core:
+            out.append(piece)
+            continue
+        out.append(pre + lead + B + "hl{" + core + "}" + post)
+        marked_any = True
+
+    if not marked_any:
+        return span
+    return "".join(out) + tail
 
 
 class Doc:
@@ -421,6 +446,46 @@ def main():
 
     print("paragraphs carrying a marker: %d"
           % sum(1 for _, b in blocks if B + "hl{" in b))
+
+    # The marking is only safe while a marker holds ordinary text. Anything
+    # else in there is a command soul will try to resolve, so it is an error.
+    plain = set(
+        "abcdefghijklmnopqrstuvwxyz"
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        "0123456789 ,.;:()[]'\"-/%?!\n")
+    stray = {}
+    i = 0
+    tag = B + "hl{"
+    while True:
+        i = body.find(tag, i)
+        if i < 0:
+            break
+        j = i + len(tag)
+        depth = 1
+        while j < len(body) and depth:
+            if body[j] == B:
+                j += 2
+                continue
+            if body[j] == "{":
+                depth += 1
+            elif body[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        for c in body[i + len(tag):j]:
+            if c not in plain:
+                stray[c] = stray.get(c, 0) + 1
+        i = j
+
+    if stray:
+        print("  markers contain characters that are not plain text:")
+        for c, n in sorted(stray.items(), key=lambda kv: -kv[1]):
+            print("    %r U+%04X x%d" % (c, ord(c), n))
+        problems += 1
+    else:
+        print("markers hold ordinary text only")
+
     print("unbalanced: %d" % problems)
     return 1 if problems else 0
 
