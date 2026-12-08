@@ -1417,10 +1417,11 @@ R2 += [
   "of the run-to-run kind, arising from the random seed, and that the "
   "predictive uncertainty estimated by dedicated methods is not attempted "
   "here; we would be glad to pursue that in future work.",
-  "In keeping with the editor's guidance on suggested references, we have "
-  "added the studies that strengthen the article on the themes the reviewer "
-  "raises, and we are grateful to the reviewer for prompting us to set these "
-  "themes out more fully than the original manuscript did."]),
+  "The nine references we have added are studies of the themes above as they "
+  "arise in time-series forecasting; the four studies listed in the comment "
+  "are not among them, for the reason of scope given in our response. We are "
+  "grateful to the reviewer for prompting us to set these themes out more "
+  "fully than the original manuscript did."]),
 ]
 
 
