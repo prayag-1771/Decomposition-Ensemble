@@ -23,25 +23,26 @@ B = chr(92)
 # Commands that must survive inside a marker. soul treats a registered
 # command as one unbreakable box, which is what we want for a citation or a
 # cross-reference.
-# No command is ever placed inside a marker, so soul has nothing to look up
-# and nothing needs registering. Registration cannot help in any case:
-# \ref and \cite are robust, so they reach soul as \protect\ref, which soul
-# cannot resolve and which sends it into unbounded recursion.
+# Everything soul cannot read is put in an \mbox, which is the protection
+# soul documents for exactly this: "an \mbox also lets soul see the contents
+# as one" unit, and "\mbox and \hbox protect material". It needs no
+# registration, and registering it would instead class it with the font
+# commands. Nothing is registered: \ref and \cite are robust and reach soul
+# as \protect\ref, which registration cannot rescue, so they are boxed too.
 PREAMBLE_ADD = [
     B + "usepackage{soul}",
     B + "usepackage{xcolor}",
     B + "sethlcolor{yellow}",
 ]
 
-# Anything matching this is left outside the marker: inline formulas,
-# commands with or without arguments, brace groups, escaped characters and
-# the tie. What remains inside a marker is ordinary text and nothing else,
-# which is the one thing soul is certain to handle.
+# What has to go in a box: inline formulas, commands with or without
+# arguments, brace groups and escaped characters. A tie immediately before
+# one joins it in the box, since a tie binds to what follows it anyway.
 TOKEN = re.compile(
-    r"(\$[^$]*\$"
+    r"(~?(?:\$[^$]*\$"
     r"|" + B + B + r"[A-Za-z@]+(?:\s*\{(?:[^{}]|\{[^{}]*\})*\})*"
     r"|" + B + B + r"[^A-Za-z]"
-    r"|\{(?:[^{}]|\{[^{}]*\})*\}"
+    r"|\{(?:[^{}]|\{[^{}]*\})*\})"
     r"|~)")
 
 # A line that opens or closes material we must not touch.
@@ -143,26 +144,16 @@ def mark(span, protect=False):
         return span
 
     lead = (B + "protect") if protect else ""
-    out = []
-    marked_any = False
+    inner = []
     for piece in TOKEN.split(body):
         if not piece:
             continue
         if TOKEN.fullmatch(piece):
-            out.append(piece)
-            continue
-        # ordinary text: the marker hugs the words, not the spaces
-        mo = re.match(r"(\s*)(.*?)(\s*)$", piece, re.S)
-        pre, core, post = mo.group(1), mo.group(2), mo.group(3)
-        if not core:
-            out.append(piece)
-            continue
-        out.append(pre + lead + B + "hl{" + core + "}" + post)
-        marked_any = True
+            inner.append(B + "mbox{" + piece + "}")
+        else:
+            inner.append(piece)
 
-    if not marked_any:
-        return span
-    return "".join(out) + tail
+    return lead + B + "hl{" + "".join(inner) + "}" + tail
 
 
 class Doc:
@@ -473,7 +464,28 @@ def main():
                 if depth == 0:
                     break
             j += 1
-        for c in body[i + len(tag):j]:
+        # whatever sits in an \mbox is never read by soul, so remove those
+        # first and inspect only what soul will actually see
+        seen = body[i + len(tag):j]
+        while True:
+            k = seen.find(B + "mbox{")
+            if k < 0:
+                break
+            m = k + len(B + "mbox{")
+            d = 1
+            while m < len(seen) and d:
+                if seen[m] == B:
+                    m += 2
+                    continue
+                if seen[m] == "{":
+                    d += 1
+                elif seen[m] == "}":
+                    d -= 1
+                    if d == 0:
+                        break
+                m += 1
+            seen = seen[:k] + seen[m + 1:]
+        for c in seen:
             if c not in plain:
                 stray[c] = stray.get(c, 0) + 1
         i = j

@@ -64,8 +64,8 @@ prices of the S\&P~500 and the Shanghai Stock Exchange Composite Index over
 ten years. \hl{Before any network is trained, a linear regression on the full
 series inputs explains 51 to 60 percent of the next day's price change, and
 none of it under walk forward decomposition, where the same regression scores
-between} $0.9$ \hl{and} $3.0$ \hl{percent worse than persistence. Trained on
-identical code, seeds and budgets, the networks reach a mean absolute
+between \mbox{$0.9$} and \mbox{$3.0$} percent worse than persistence. Trained
+on identical code, seeds and budgets, the networks reach a mean absolute
 percentage error of 0.07 to 0.13 percent and a coefficient of determination
 above 0.999 under full series decomposition and beat persistence on every
 series by the modified Diebold and Mariano test; under walk forward
@@ -169,12 +169,12 @@ gap to persistence rather than narrowing it.}
 postprocessing, and report whether the ranking of the two heads depends on
 the protocol.
 \end{enumerate}
-\hl{Section}~\ref{sec:related} \hl{reviews the related work,
-Section}~\ref{sec:data} \hl{describes the data and the two protocols,
-Section}~\ref{sec:setup} \hl{the networks, training, measures and the audit of
-our implementation, Section}~\ref{sec:results} \hl{reports and interprets the
-results, Section}~\ref{sec:limitations} \hl{states what the evidence does and
-does not cover, and Section}~\ref{sec:conclusion} \hl{concludes.}
+\hl{Section\mbox{~\ref{sec:related}} reviews the related work,
+Section\mbox{~\ref{sec:data}} describes the data and the two protocols,
+Section\mbox{~\ref{sec:setup}} the networks, training, measures and the audit
+of our implementation, Section\mbox{~\ref{sec:results}} reports and interprets
+the results, Section\mbox{~\ref{sec:limitations}} states what the evidence
+does and does not cover, and Section\mbox{~\ref{sec:conclusion}} concludes.}
 
 \section{Related work and its limitations}\label{sec:related}
 
@@ -192,7 +192,7 @@ of its implementation: sifting interpolates an envelope between successive
 extrema, so near the last observation that envelope has to be extrapolated,
 and the modes there are the least constrained by data. The remedies proposed
 for it work by extending the series before sifting, so that the extrapolation
-falls outside the interval of interest}~\cite{endeffect2023}\hl{.} Plain EMD
+falls outside the interval of interest\mbox{~\cite{endeffect2023}}.} Plain EMD
 is prone to mode mixing, and ICEEMDAN is one of the variants adopted to
 counter it~\cite{iceemdanbridge2022}; such noise assisted methods decompose
 noise added copies of the signal, together with the added noise itself, using
@@ -232,19 +232,19 @@ explicit guidance on preprocessing that prevents future data from leaking into
 wind speed forecasts~\cite{pang2026}. \hl{Equivalent constructions appear
 where leakage is not the stated concern, in a decomposition recomputed on
 every rolling window so that no later observation enters
-it}~\cite{rollingdecomp2025}\hl{, and in a sliding window applied ahead of a
-two stage decomposition}~\cite{slidingdecomp2024}\hl{.} The walk forward
+it\mbox{~\cite{rollingdecomp2025}}, and in a sliding window applied ahead of a
+two stage decomposition\mbox{~\cite{slidingdecomp2024}}.} The walk forward
 protocol used here follows the same principle and matches recommended practice
 for partitioning time series in forecast evaluation~\cite{hewamalage2022}.
 \hl{The wider forecasting literature reaches a similar conclusion about
 evaluation rather than about decomposition: benchmark results depend on the
 protocol and on the handling of the data as much as on the
-model}~\cite{tfb2024}\hl{, a comparison between model families can reverse
-with the length of the series used to make it}~\cite{cerqueira2022}\hl{, and a
-model applied to a series with little predictable structure can appear to
+model\mbox{~\cite{tfb2024}}, a comparison between model families can reverse
+with the length of the series used to make it\mbox{~\cite{cerqueira2022}}, and
+a model applied to a series with little predictable structure can appear to
 succeed unless it is judged against a naive
-forecast}~\cite{naiveforecast2025}\hl{.} What none of this work provides is a
-measurement, on equity indices, of how much of a published model's accuracy
+forecast\mbox{~\cite{naiveforecast2025}}.} What none of this work provides is
+a measurement, on equity indices, of how much of a published model's accuracy
 the leak accounts for; that is the gap this paper addresses.
 
 \subsection{Benchmarks and network heads}
@@ -263,19 +263,19 @@ stock market likewise calls for more reproducible, explainable and accountable
 models~\cite{olorunnimbe2022}. \hl{Reporting practice matters here as much as
 architecture: guidance on forecast evaluation asks for the dispersion of a
 result over repeated runs rather than a single
-figure}~\cite{hewamalage2022}\hl{, large comparisons find the gains of deep
-models modest once they are judged that way}~\cite{makridakis2022}\hl{, and
+figure\mbox{~\cite{hewamalage2022}}, large comparisons find the gains of deep
+models modest once they are judged that way\mbox{~\cite{makridakis2022}}, and
 leakage of the kind studied here has produced overoptimistic conclusions
-across many fields that adopted machine learning}~\cite{kapoor2023}\hl{, which
-recent work on reproducibility in machine learning research attributes partly
-to incomplete reporting of how a result was obtained}~\cite{reprodml2025}\hl{.
-The dispersion reported here is of the run to run kind, arising from the
-random seed, which is one of several sources of uncertainty a trained network
-carries}~\cite{uncertsurvey2023}\hl{; the predictive uncertainty that
-dedicated methods estimate is not attempted, and published benchmarks of those
-methods show that the choice between them is itself
-consequential}~\cite{uqbench2024}\hl{.} Forecasts are compared with the MDM
-test, which has been used to compare daily index price
+across many fields that adopted machine learning\mbox{~\cite{kapoor2023}},
+which recent work on reproducibility in machine learning research attributes
+partly to incomplete reporting of how a result was
+obtained\mbox{~\cite{reprodml2025}}. The dispersion reported here is of the
+run to run kind, arising from the random seed, which is one of several sources
+of uncertainty a trained network carries\mbox{~\cite{uncertsurvey2023}}; the
+predictive uncertainty that dedicated methods estimate is not attempted, and
+published benchmarks of those methods show that the choice between them is
+itself consequential\mbox{~\cite{uqbench2024}}.} Forecasts are compared with
+the MDM test, which has been used to compare daily index price
 forecasts~\cite{mdmindex2023}. The encoder combines a BiLSTM with attention, a
 combination covered in recent reviews of recurrent
 architectures~\cite{rnnreview2024} and the one used in the design we
@@ -292,10 +292,10 @@ protocol B, and how results under the two protocols are matched.
 
 \subsection{Price series}
 \hl{The data are the daily highest and lowest prices of the
-S}\&\hl{P}~\hl{500 (ticker} \texttt{\textasciicircum GSPC}\hl{) and of the
-SSEC (}\texttt{000001.SS}\hl{) over the ten years from 12 September 2016 to 10
-September 2026, downloaded once as unadjusted values and cached, so that every
-experiment uses the same array. An index level is computed from its
+S\mbox{\&}P\mbox{~}500 (ticker \mbox{\texttt{\textasciicircum GSPC}}) and of
+the SSEC (\mbox{\texttt{000001.SS}}) over the ten years from 12 September 2016
+to 10 September 2026, downloaded once as unadjusted values and cached, so that
+every experiment uses the same array. An index level is computed from its
 constituents by a divisor that is itself adjusted whenever a constituent
 splits or pays a dividend, so the published level is already continuous across
 those events, and no separately adjusted version of a daily high or low is
@@ -304,19 +304,20 @@ rather than a choice between alternatives.} Rows with a missing highest or
 lowest price were removed jointly, keeping the two series of an index aligned
 by trading day. The S\&P~500 series contain $2513$ observations and the SSEC
 series $2425$. \hl{The cached arrays were checked against a fresh download and
-reproduce it to within} $10^{-3}$ \hl{index points, so they are a faithful
-snapshot rather than a revised one. For the S}\&\hl{P}~\hl{500 the closing
+reproduce it to within \mbox{$10^{-3}$} index points, so they are a faithful
+snapshot rather than a revised one. For the S\mbox{\&}P\mbox{~}500 the closing
 level of the same trading days was also compared with the daily history the
 options exchange publishes for the index, a source independent of the price
-vendor: the two agree within one index point on} $2510$ \hl{of the} $2513$
-\hl{days, with a root mean squared difference of} $0.19$ \hl{index points,
-which is} $0.003$ \hl{per cent of the range the series covers. No freely
-available source of daily highs and lows independent of the vendor was found
-for either index, so the two series used here are corroborated through the
-closing level of the same index on the same days rather than directly.} Each
-series is forecast one step ahead from a window of the previous $30$ values.
-Of the windowed samples, the first $80\%$ form the training set and the rest
-the test set, giving $497$ test days for the S\&P~500 and $479$ for the SSEC.
+vendor: the two agree within one index point on \mbox{$2510$} of the
+\mbox{$2513$} days, with a root mean squared difference of \mbox{$0.19$} index
+points, which is \mbox{$0.003$} per cent of the range the series covers. No
+freely available source of daily highs and lows independent of the vendor was
+found for either index, so the two series used here are corroborated through
+the closing level of the same index on the same days rather than directly.}
+Each series is forecast one step ahead from a window of the previous $30$
+values. Of the windowed samples, the first $80\%$ form the training set and
+the rest the test set, giving $497$ test days for the S\&P~500 and $479$ for
+the SSEC.
 
 \subsection{Two stage decomposition}
 The first stage applies ICEEMDAN~\cite{colominas2014} to the price series,
@@ -345,21 +346,21 @@ only in their random seed disagree by up to $1.5\%$ of the price range in
 individual components. Our results should therefore be read as describing
 ICEEMDAN at this noise level.
 
-\hl{Table}~\ref{tab:pso_grid} \hl{shows the first of those two properties
-directly. Over a grid reaching} $K=30$ \hl{and} $\alpha$ \hl{from} $10$
-\hl{to} $50{,}000$\hl{, far wider than the bounds the design allows, the
-objective falls at every step in} $K$ \hl{and rises at every step in} $\alpha$
-\hl{on all four series, so it has no interior optimum and the search must
-return a corner. Re-running the search itself over those wider bounds returns}
-$K=30$ \hl{and} $\alpha=10$\hl{, the corner of the new range. The stage is
-therefore a fixed choice of parameters determined by its bounds rather than
-one adapted to the data, and an objective that rewards reconstruction alone
-cannot be otherwise, because more modes always reconstruct better. We keep the
-stage as published, and report it as fixed.}
+\hl{Table\mbox{~\ref{tab:pso_grid}} shows the first of those two properties
+directly. Over a grid reaching \mbox{$K=30$} and \mbox{$\alpha$} from
+\mbox{$10$} to \mbox{$50{,}000$}, far wider than the bounds the design allows,
+the objective falls at every step in \mbox{$K$} and rises at every step in
+\mbox{$\alpha$} on all four series, so it has no interior optimum and the
+search must return a corner. Re-running the search itself over those wider
+bounds returns \mbox{$K=30$} and \mbox{$\alpha=10$}, the corner of the new
+range. The stage is therefore a fixed choice of parameters determined by its
+bounds rather than one adapted to the data, and an objective that rewards
+reconstruction alone cannot be otherwise, because more modes always
+reconstruct better. We keep the stage as published, and report it as fixed.}
 
 
 \begin{table*}[!t]
-\caption{\protect\hl{The second-stage search objective, reconstruction error of the redecomposed mode, over a grid far wider than the published bounds (}$K\in[3,10]$\protect\hl{,} $\alpha\in[100,5000]$\protect\hl{), for the S}\&\protect\hl{P}~\protect\hl{500 high series.} \protect\hl{The objective decreases at every step in} $K$ \protect\hl{and increases at every step in} $\alpha$ \protect\hl{on all four series, so it has no interior optimum and the search must return a corner.} \protect\hl{Its minimum here is at} $\alpha=10$\protect\hl{,} $K=30$\protect\hl{, on the edge of the grid.}}
+\caption{\protect\hl{The second-stage search objective, reconstruction error of the redecomposed mode, over a grid far wider than the published bounds (\mbox{$K\in[3,10]$}, \mbox{$\alpha\in[100,5000]$}), for the S\mbox{\&}P\mbox{~}500 high series.} \protect\hl{The objective decreases at every step in \mbox{$K$} and increases at every step in \mbox{$\alpha$} on all four series, so it has no interior optimum and the search must return a corner.} \protect\hl{Its minimum here is at \mbox{$\alpha=10$}, \mbox{$K=30$}, on the edge of the grid.}}
 \label{tab:pso_grid}
 \centering
 \begin{tabular}{@{}rrrrrrrrrr@{}}
@@ -422,16 +423,16 @@ decomposition. Under protocol B the training windows come from the interior of
 a single decomposition of the training portion while every test window ends at
 a cut, so a degradation measured between A and B could be attributed to either
 cause. Protocol C removes the second difference. Every training window is
-built the way Eq.}~\eqref{eq:walkforward} \hl{builds a test window, from a
+built the way Eq.\mbox{~\eqref{eq:walkforward}} builds a test window, from a
 decomposition of the history ending on that window's own final day, and the
-component target for day} $t$ \hl{is taken from the decomposition that
-includes day} $t$\hl{, as under protocol B. The test inputs are those of
-protocol B unchanged. This costs one decomposition per training day,} $1956$
-\hl{per S}\&\hl{P}~\hl{500 series and} $1886$ \hl{per SSEC series. Where a
-day's decomposition returns a different number of intrinsic mode functions the
-count is reconciled as under protocol B rather than the day discarded, which
-retains} $98$ \hl{per cent of the training windows protocol B has, so the two
-are not comparisons of different sample sizes.}
+component target for day \mbox{$t$} is taken from the decomposition that
+includes day \mbox{$t$}, as under protocol B. The test inputs are those of
+protocol B unchanged. This costs one decomposition per training day,
+\mbox{$1956$} per S\mbox{\&}P\mbox{~}500 series and \mbox{$1886$} per SSEC
+series. Where a day's decomposition returns a different number of intrinsic
+mode functions the count is reconciled as under protocol B rather than the day
+discarded, which retains \mbox{$98$} per cent of the training windows protocol
+B has, so the two are not comparisons of different sample sizes.}
 
 \subsection{Matching the two protocols}
 Two practical differences between the protocols were measured rather than
@@ -446,22 +447,22 @@ decomposition trims the series to an even length at its end, so the two
 protocols place their split one day apart. \hl{All comparisons between
 protocols}
 
-\hl{are therefore computed on the dates both protocols test,} $496$ \hl{for
-the S}\&\hl{P}~\hl{500 and} $478$ \hl{for the SSEC.}
+\hl{are therefore computed on the dates both protocols test, \mbox{$496$} for
+the S\mbox{\&}P\mbox{~}500 and \mbox{$478$} for the SSEC.}
 
-\hl{Table}~\ref{tab:realisations} \hl{reports the realisation comparison for
-every series and for the high frequency group that carries the argument. The
-two counts agree to a correlation of} $0.956$ \hl{to} $0.986$\hl{, the
-amplitude of the group changes by under} $4$ \hl{per cent, and its out of
-sample skill over persistence is} $0.32$ \hl{to} $0.38$ \hl{at twenty
-realisations against} $0.34$ \hl{to} $0.42$ \hl{at fifty, so the signature the
-leakage argument rests on is present at both counts and the realisation count
-does not account for the difference between the protocols. The asymmetry is
-one of cost: decomposing all four series once at fifty realisations took} $24$
-\hl{minutes} $48$ \hl{seconds, whereas the} $1956$ \hl{walk forward
-decompositions at twenty took} $90$ \hl{minutes} $34$ \hl{seconds, and at
-fifty would take approximately} $3$ \hl{hours} $46$ \hl{minutes for every
-variant of the study.}
+\hl{Table\mbox{~\ref{tab:realisations}} reports the realisation comparison
+for every series and for the high frequency group that carries the argument.
+The two counts agree to a correlation of \mbox{$0.956$} to \mbox{$0.986$}, the
+amplitude of the group changes by under \mbox{$4$} per cent, and its out of
+sample skill over persistence is \mbox{$0.32$} to \mbox{$0.38$} at twenty
+realisations against \mbox{$0.34$} to \mbox{$0.42$} at fifty, so the signature
+the leakage argument rests on is present at both counts and the realisation
+count does not account for the difference between the protocols. The asymmetry
+is one of cost: decomposing all four series once at fifty realisations took
+\mbox{$24$} minutes \mbox{$48$} seconds, whereas the \mbox{$1956$} walk
+forward decompositions at twenty took \mbox{$90$} minutes \mbox{$34$} seconds,
+and at fifty would take approximately \mbox{$3$} hours \mbox{$46$} minutes for
+every variant of the study.}
 
 
 \begin{table*}[!t]
@@ -497,19 +498,19 @@ last position. The \emph{TRM head} projects the last encoder state and refines
 a latent state $z$ and an answer state $y$ recursively, applying a two layer
 latent network six times per cycle and an answer network once, for three
 cycles of which only the last is differentiated~\cite{jolicoeur2025}. \hl{The
-projection maps the} $128$ \hl{dimensional encoder output to} $64$
-\hl{dimensions; the latent and answer networks are each perceptrons of shape}
-$64$ \hl{to} $128$ \hl{to} $64$ \hl{with SiLU activation, dropout of} $0.1$
-\hl{and a terminating layer normalisation; and every update adds its network's
-output to the state it refines, so the recursion is residual.
-Table}~\ref{tab:params} \hl{gives the size of each part. The encoder holds}
-$199{,}936$ \hl{parameters and is shared, so the two forecasters differ by}
-$8{,}768$ \hl{parameters,} $3.8$ \hl{per cent of the smaller model, and
+projection maps the \mbox{$128$} dimensional encoder output to \mbox{$64$}
+dimensions; the latent and answer networks are each perceptrons of shape
+\mbox{$64$} to \mbox{$128$} to \mbox{$64$} with SiLU activation, dropout of
+\mbox{$0.1$} and a terminating layer normalisation; and every update adds its
+network's output to the state it refines, so the recursion is residual.
+Table\mbox{~\ref{tab:params}} gives the size of each part. The encoder holds
+\mbox{$199{,}936$} parameters and is shared, so the two forecasters differ by
+\mbox{$8{,}768$} parameters, \mbox{$3.8$} per cent of the smaller model, and
 neither arm of the head comparison is favoured by capacity.}
 
 
 \begin{table}[!t]
-\caption{\protect\hl{Parameter counts.} \protect\hl{The encoder is shared}\, \protect\hl{so the two forecasters differ by 8}\,\protect\hl{768 parameters}\, \protect\hl{3.8 per cent of the smaller model}\, \protect\hl{and neither arm of the head comparison is favoured by capacity.}}
+\caption{\protect\hl{Parameter counts.} \protect\hl{The encoder is shared\mbox{\,} so the two forecasters differ by 8\mbox{\,}768 parameters\mbox{\,} 3.8 per cent of the smaller model\mbox{\,} and neither arm of the head comparison is favoured by capacity.}}
 \label{tab:params}
 \centering
 \begin{tabular}{@{}lrrr@{}}
@@ -677,10 +678,10 @@ fix $K$, $\alpha$ and $C$, and decompose every history from the split onward:
 $498$ decompositions per S\&P~500 series and $480$ per SSEC series, $1956$ in
 all.
 \item Train one network per component, protocol, series and head, each with a
-\hl{fixed seed:} $16$ \hl{or} $17$ \hl{components, two protocols, four series
-and two heads,} $262$ \hl{networks per seed and} $786$ \hl{over the three
-seeds, producing} $16$ \hl{forecast files per seed, and a further} $130$
-\hl{networks for protocol C.}
+\hl{fixed seed: \mbox{$16$} or \mbox{$17$} components, two protocols, four
+series and two heads, \mbox{$262$} networks per seed and \mbox{$786$} over the
+three seeds, producing \mbox{$16$} forecast files per seed, and a further
+\mbox{$130$} networks for protocol C.}
 \item Score every forecast file against the price on the dates shared by both
 protocols ($496$ per S\&P~500 series and $478$ per SSEC series), together
 with the five benchmarks and the MDM test.
@@ -732,7 +733,7 @@ than signal, and a forecaster that works from history alone has to live with
 them.
 
 \begin{table*}[!t]
-\caption{\protect\hl{Information about the next day's price change in the model inputs, measured without any network.} $r$ \protect\hl{is the correlation between the high frequency group at day} $t-1$ \protect\hl{and the change from} $t-1$ \protect\hl{to} $t$\protect\hl{; skill is the out of sample reduction in squared error that a linear regression on three input features achieves over persistence.}}
+\caption{\protect\hl{Information about the next day's price change in the model inputs, measured without any network.} \protect\hl{\mbox{$r$} is the correlation between the high frequency group at day \mbox{$t-1$} and the change from \mbox{$t-1$} to \mbox{$t$}; skill is the out of sample reduction in squared error that a linear regression on three input features achieves over persistence.}}
 \label{tab:diagnostic}
 \centering
 \begin{tabular}{@{}llrrr@{}}
@@ -756,7 +757,7 @@ SSEC low & full series & ${-}0.579$ & $<0.001$ & $0.556$ \\
 frequency group on the last day of the input window, for the $496$ test dates
 both protocols share. Left, full series decomposition; right, walk forward
 decomposition. \protect\hl{The figure shows the shape of the relation that
-Table}~\ref{tab:diagnostic} \protect\hl{summarises with one coefficient per
+Table\mbox{~\ref{tab:diagnostic}} summarises with one coefficient per
 series.}\label{fig:mechanism}}
 
 \subsection{Forecast accuracy under the two protocols}
@@ -777,11 +778,11 @@ when the price turns, which is only possible because its inputs were computed
 from the price it is forecasting, while the walk forward forecast follows the
 price with a delay, as persistence does, and with additional error of its own.
 
-\hl{Table}~\ref{tab:seeds} \hl{repeats these measurements as a mean and a
+\hl{Table\mbox{~\ref{tab:seeds}} repeats these measurements as a mean and a
 standard deviation over three independent random seeds. The dispersion is
 small beside the effect: the standard deviation of the RMSE across seeds is a
-median of} $1.3$ \hl{per cent of its mean over the sixteen combinations of
-series, head and protocol, and at most} $11.8$ \hl{per cent.}
+median of \mbox{$1.3$} per cent of its mean over the sixteen combinations of
+series, head and protocol, and at most \mbox{$11.8$} per cent.}
 
 \begin{table*}[!t]
 \caption{\protect\hl{Out of sample accuracy on the dates tested by both protocols.} \protect\hl{Persistence forecasts each price with the previous day's value.}}
@@ -853,7 +854,7 @@ SSEC low & TCN, full series & $4.95 \pm 0.04$ & $3.21 \pm 0.01$ & $0.091 \pm 0.0
 {Price, persistence and the two TCN forecasts over the first $100$ shared
 test days of the S\&P~500 highest price (top) and the SSEC highest price
 (bottom). \protect\hl{The figure adds the timing of the forecasts, which the
-error measures in Table}~\ref{tab:accuracy} \protect\hl{do not
+error measures in Table\mbox{~\ref{tab:accuracy}} do not
 show.}\label{fig:trace}}
 
 \subsection{How much of the accuracy depends on the protocol}
@@ -868,14 +869,14 @@ the TCN head than for the TRM head on every series ($6.4$ to $10.4$ against
 $4.9$ to $8.3$), because the TCN head achieved the lower full series error
 while the two heads reach almost the same walk forward error.
 
-\hl{Table}~\ref{tab:rho_seeds} \hl{gives the same ratio across the three
-seeds. Its standard deviation is between} $0.05$ \hl{and} $0.73$ \hl{against
-means of} $4.8$ \hl{to} $10.5$\hl{, and under every seed the walk forward
-forecast is worse than the full series forecast on every series and head,
-significantly in each case.}
+\hl{Table\mbox{~\ref{tab:rho_seeds}} gives the same ratio across the three
+seeds. Its standard deviation is between \mbox{$0.05$} and \mbox{$0.73$}
+against means of \mbox{$4.8$} to \mbox{$10.5$}, and under every seed the walk
+forward forecast is worse than the full series forecast on every series and
+head, significantly in each case.}
 
 \begin{table*}[!t]
-\caption{\protect\hl{Effect of the decomposition protocol.} $\rho$ \protect\hl{is the walk forward RMSE (protocol B) divided by the full series RMSE (protocol A); a positive MDM statistic means the walk forward forecast has the larger squared error.}}
+\caption{\protect\hl{Effect of the decomposition protocol.} \protect\hl{\mbox{$\rho$} is the walk forward RMSE (protocol B) divided by the full series RMSE (protocol A); a positive MDM statistic means the walk forward forecast has the larger squared error.}}
 \label{tab:leakage}
 \centering
 \begin{tabular}{@{}llrrrrr@{}}
@@ -895,7 +896,7 @@ SSEC low & TCN & 4.99 & 42.52 & 8.52 & ${+}6.24$ & $<0.001$ \\
 \end{table*}
 
 \begin{table*}[!t]
-\caption{\protect\hl{Leakage inflation ratio} $\rho$ \protect\hl{across the random seeds.} \protect\hl{The last column records whether the walk-forward forecast was worse than the full-series forecast, and significantly so, under every seed.} \protect\hl{It was in every case.}}
+\caption{\protect\hl{Leakage inflation ratio \mbox{$\rho$} across the random seeds.} \protect\hl{The last column records whether the walk-forward forecast was worse than the full-series forecast, and significantly so, under every seed.} \protect\hl{It was in every case.}}
 \label{tab:rho_seeds}
 \centering
 \begin{tabular}{@{}llrrrc@{}}
@@ -920,7 +921,7 @@ significant MDM test of the walk forward forecast against the full series
 forecast ($p<0.05$); the line at $\rho=1$ is where decomposing the full series
 would give no advantage. \protect\hl{The figure makes the consistency of the
 effect across series and heads visible at a glance, which the rows of
-Table}~\ref{tab:leakage} \protect\hl{do not.}\label{fig:rho}}
+Table\mbox{~\ref{tab:leakage}} do not.}\label{fig:rho}}
 
 \subsection{Comparison with benchmarks}
 Table~\ref{tab:baselines} gives the RMSE of the five benchmarks. Persistence
@@ -939,9 +940,9 @@ persistence. Of the eight model and series combinations, all eight beat
 persistence when the decomposition sees the future and none does when it does
 not.
 
-\hl{Because the truncation in Eq.}~\eqref{eq:mdm} \hl{assumes the loss
+\hl{Because the truncation in Eq.\mbox{~\eqref{eq:mdm}} assumes the loss
 differential is serially uncorrelated, which holds under the null only if the
-forecasts are optimal, Table}~\ref{tab:dm_adjusted} \hl{repeats every test
+forecasts are optimal, Table\mbox{~\ref{tab:dm_adjusted}} repeats every test
 over a heteroskedasticity and autocorrelation consistent variance, using a
 Bartlett kernel truncated at five lags, and applies the Holm step-down
 correction within each series. No conclusion changes under either.}
@@ -992,7 +993,7 @@ SSEC low & TCN, full series & ${-}6.08$ & $<0.001$ \\
 \end{table*}
 
 \begin{table*}[!t]
-\caption{\protect\hl{Each forecast against persistence under both variance estimators.} \protect\hl{The published statistic truncates the long-run variance at} $h-1$ \protect\hl{autocovariances, which is none at a one-day horizon; the consistent statistic uses a Bartlett kernel truncated at 5 lags.} \protect\hl{Adjusted} $p$ \protect\hl{values apply the Holm step-down procedure within a series.} \protect\hl{No conclusion changes between the two estimators.}}
+\caption{\protect\hl{Each forecast against persistence under both variance estimators.} \protect\hl{The published statistic truncates the long-run variance at \mbox{$h-1$} autocovariances, which is none at a one-day horizon; the consistent statistic uses a Bartlett kernel truncated at 5 lags.} \protect\hl{Adjusted \mbox{$p$} values apply the Holm step-down procedure within a series.} \protect\hl{No conclusion changes between the two estimators.}}
 \label{tab:dm_adjusted}
 \centering
 \begin{tabular}{@{}llrrrrrr@{}}
@@ -1080,27 +1081,27 @@ windows, at the cost of one extra decomposition per training day, roughly two
 thousand per series, or an explicit boundary treatment inside the
 decomposition.
 
-\hl{Table}~\ref{tab:boundary} \hl{and Fig.}~\ref{fig:boundary} \hl{put a
+\hl{Table\mbox{~\ref{tab:boundary}} and Fig.\mbox{~\ref{fig:boundary}} put a
 number on how unstable those end values are, without any new decomposition.
 Consecutive forecast origins give two causal decompositions of the same
 history that differ only in where it was cut, so the revision of a given day's
 value when one further day arrives can be read off the runs already performed.
-At the newest day that revision is} $128$ \hl{to} $154$ \hl{per cent of the
-group's own standard deviation; twenty eight days inside the cut it is} $1.8$
-\hl{to} $4.1$ \hl{per cent, a decay by a factor of} $31$ \hl{to} $84$\hl{.
-Applied to the sum of all components, which reconstructs the series whatever
-the cut, the same comparison gives at most} $1.6$ \hl{index points, which
-checks that the measurement is aligned. The quantity a causal pipeline is
-obliged to forecast from is thus the least determined part of the
+At the newest day that revision is \mbox{$128$} to \mbox{$154$} per cent of
+the group's own standard deviation; twenty eight days inside the cut it is
+\mbox{$1.8$} to \mbox{$4.1$} per cent, a decay by a factor of \mbox{$31$} to
+\mbox{$84$}. Applied to the sum of all components, which reconstructs the
+series whatever the cut, the same comparison gives at most \mbox{$1.6$} index
+points, which checks that the measurement is aligned. The quantity a causal
+pipeline is obliged to forecast from is thus the least determined part of the
 decomposition.}
 
-\hl{Table}~\ref{tab:trainratio} \hl{shows the consequence in the fit itself.
-Test error is} $1.39$ \hl{to} $2.37$ \hl{times training error under the full
-series protocol, where training and test windows are alike, and} $8.25$
-\hl{to} $17.91$ \hl{times under the walk forward protocol, where the training
-windows are interior and every test window ends at a cut. The architecture,
-the epoch budget and the stopping rule are identical in both, so the gap is a
-property of the inputs and not of the training.}
+\hl{Table\mbox{~\ref{tab:trainratio}} shows the consequence in the fit
+itself. Test error is \mbox{$1.39$} to \mbox{$2.37$} times training error
+under the full series protocol, where training and test windows are alike, and
+\mbox{$8.25$} to \mbox{$17.91$} times under the walk forward protocol, where
+the training windows are interior and every test window ends at a cut. The
+architecture, the epoch budget and the stopping rule are identical in both, so
+the gap is a property of the inputs and not of the training.}
 
 
 \begin{table*}[!t]
@@ -1157,13 +1158,13 @@ to four per cent of it.}\label{fig:boundary}}
 
 \subsection{Does boundary matched training help?}
 \hl{Protocol C answers that directly, and the answer is no.
-Table}~\ref{tab:boundary_result} \hl{reports it against both other protocols
+Table\mbox{~\ref{tab:boundary_result}} reports it against both other protocols
 and against persistence. Matching the training windows to the test windows
-costs a further} $15$ \hl{to} $45$ \hl{per cent of RMSE on every series and
-head, significant in each case, and leaves the forecast at} $1.36$ \hl{to}
-$1.88$ \hl{times the persistence error where protocol B stood at} $1.13$
-\hl{to} $1.30$\hl{. Protocol C beats protocol B in none of the eight cases and
-persistence in none.}
+costs a further \mbox{$15$} to \mbox{$45$} per cent of RMSE on every series
+and head, significant in each case, and leaves the forecast at \mbox{$1.36$}
+to \mbox{$1.88$} times the persistence error where protocol B stood at
+\mbox{$1.13$} to \mbox{$1.30$}. Protocol C beats protocol B in none of the
+eight cases and persistence in none.}
 
 \hl{The consequence for the interpretation matters more than the numbers. If
 the train and test mismatch accounted for a material share of the degradation
@@ -1171,8 +1172,8 @@ between protocols A and B, removing it would recover a corresponding share;
 removing it makes the forecast worse. The mismatch is therefore not the
 mechanism, and the accuracy protocol A enjoys is attributable to the future
 information in its inputs rather than to a favourable training distribution.
-Why protocol C fails is Table}~\ref{tab:boundary} \hl{and
-Fig.}~\ref{fig:boundary}\hl{: matching the training distribution cannot make
+Why protocol C fails is Table\mbox{~\ref{tab:boundary}} and
+Fig.\mbox{~\ref{fig:boundary}}: matching the training distribution cannot make
 an endpoint estimate better determined, and at the cut the high frequency
 group carries revision larger than its own spread, so protocol C fits a
 noisier mapping throughout and generalises worse than a model fitted on well
@@ -1216,20 +1217,21 @@ would otherwise be denied. Scoring a five day forecast against a one day
 persistence benchmark would flatter every model in this study, including
 ours.}
 
-\hl{Table}~\ref{tab:horizon} \hl{reports the outcome over} $492$ \hl{test
-windows. The leakage inflation ratio is} $2.83$ \hl{to} $4.22$ \hl{across the
-eight series and head combinations, against} $4.88$ \hl{to} $10.40$ \hl{at one
-day, so the advantage the full series protocol enjoys is smaller at the longer
-horizon but has not gone away; the full series protocol is the more accurate
-of the two on every series and head, significantly in all eight cases.
-Measured against a random walk at its own horizon the two protocols fall on
-opposite sides of it. The full series forecast beats the five day random walk
-in all eight cases, at} $0.37$ \hl{to} $0.53$ \hl{times its error, while the
-walk forward forecast beats it in none, at} $1.44$ \hl{to} $1.73$ \hl{times
-its error. The pattern is the one reported at one day, which places the result
-beyond a single forecast horizon: a decomposition fitted to the whole series
-carries the test prices into the test inputs at either horizon, and once that
-is removed the pipeline does not beat a random walk at either.}
+\hl{Table\mbox{~\ref{tab:horizon}} reports the outcome over \mbox{$492$} test
+windows. The leakage inflation ratio is \mbox{$2.83$} to \mbox{$4.22$} across
+the eight series and head combinations, against \mbox{$4.88$} to
+\mbox{$10.40$} at one day, so the advantage the full series protocol enjoys is
+smaller at the longer horizon but has not gone away; the full series protocol
+is the more accurate of the two on every series and head, significantly in all
+eight cases. Measured against a random walk at its own horizon the two
+protocols fall on opposite sides of it. The full series forecast beats the
+five day random walk in all eight cases, at \mbox{$0.37$} to \mbox{$0.53$}
+times its error, while the walk forward forecast beats it in none, at
+\mbox{$1.44$} to \mbox{$1.73$} times its error. The pattern is the one
+reported at one day, which places the result beyond a single forecast horizon:
+a decomposition fitted to the whole series carries the test prices into the
+test inputs at either horizon, and once that is removed the pipeline does not
+beat a random walk at either.}
 
 \begin{table*}[!t]
 \caption{\protect\hl{The same comparison at a 5 day horizon.} \protect\hl{Only the target moves: for a window ending on a given day the target is the price 5 days later instead of one day later, and the inputs are those of the one day experiment unchanged, so the walk forward protocol remains causal.} \protect\hl{The benchmark moves with the target, being a random walk forecast made at the same origin, 5 days before the day it predicts.} \protect\hl{The leakage inflation ratio is 2.83 to 4.22, against 4.88 to 10.40 at one day; the full series protocol is the more accurate in every case, significantly so in 8 of the 8. The walk forward forecast is 1.44 to 1.73 times the 5 day random walk error and beats it in none of the 8 cases, while the full series forecast beats it in 8. A positive MDM statistic means the walk forward forecast has the larger squared error.}}
@@ -1266,15 +1268,15 @@ carefully~\cite{zeng2023,hewamalage2022}.
 \hl{The evidence covers two indices over one ten year window, at a one day
 and a five day horizon. The five day grid was trained under a single base seed
 where the one day grid was trained under three; the seed dispersion measured
-at one day, a median coefficient of variation of} $1.3$ \hl{per cent in root
+at one day, a median coefficient of variation of \mbox{$1.3$} per cent in root
 mean squared error, is far smaller than the differences the five day
 experiment is used to report, but it has not been replicated across seeds and
 we do not claim that it has. At one day, every network is trained under three
 independent random seeds. For protocols A and B every error measure is
 reported with its standard deviation across those runs
-(Tables}~\ref{tab:seeds} \hl{and}~\ref{tab:rho_seeds}\hl{), and for protocol C
-the dispersion of its ratio to protocol B is reported with
-Table}~\ref{tab:boundary_result}\hl{; the direction and the significance of
+(Tables\mbox{~\ref{tab:seeds}} and\mbox{~\ref{tab:rho_seeds}}), and for
+protocol C the dispersion of its ratio to protocol B is reported with
+Table\mbox{~\ref{tab:boundary_result}}; the direction and the significance of
 every comparison are the same under each seed.} The noise amplitude and the
 swarm objective were kept from the published design~\cite{gong2024}, so other
 settings could change the size of the effect, though not the fact that a
@@ -1287,15 +1289,15 @@ Protocol C tests whether matching the two narrows the gap to persistence and
 finds that it widens it, so the question is settled for that remedy, though
 not for a decomposition with an explicitly causal endpoint, which we have not
 built. That verdict survives every seed: the ratio of protocol C to protocol B
-has a standard deviation of at most} $0.042$ \hl{across the three runs and
-never falls below} $1.148$\hl{, and protocol C is the less accurate of the
+has a standard deviation of at most \mbox{$0.042$} across the three runs and
+never falls below \mbox{$1.148$}, and protocol C is the less accurate of the
 two, significantly, in all eight cases under each seed.}
 
 \hl{Three further restrictions bound what the study can be read to show. The
 prices come from a single vendor; the cached arrays reproduce a fresh download
-and the S}\&\hl{P}~\hl{500 closing level agrees with the history the options
-exchange publishes, but no independent source of daily highs and lows was
-available for either index, so the two series modelled are corroborated
+and the S\mbox{\&}P\mbox{~}500 closing level agrees with the history the
+options exchange publishes, but no independent source of daily highs and lows
+was available for either index, so the two series modelled are corroborated
 through the closing level of the same index rather than directly. One
 decomposition family is examined, ICEEMDAN with a variational second stage,
 together with two forecasting heads, so nothing here establishes how a
@@ -1310,25 +1312,25 @@ no forecastable structure.}
 \hl{We built a decomposition ensemble stock forecaster of the kind this
 literature reports, identified fourteen implementation issues and corrected
 twelve of them along the way, and evaluated it on the daily highest and lowest
-prices of the S}\&\hl{P}~\hl{500 and the SSEC under two protocols that differ
-only in whether the decomposition may see the future.} With the series
+prices of the S\mbox{\&}P\mbox{~}500 and the SSEC under two protocols that
+differ only in whether the decomposition may see the future.} With the series
 decomposed once in full, both network heads reached the accuracy the
 literature reports, MAPE near $0.1\%$ and $R^2$ above $0.999$, and beat
 persistence on every series with $p<0.001$; a linear regression on the raw
 inputs already explained half of the next day's price change, which is the
 signature of information from day $t$ inside the features for day $t-1$.
 \hl{With the decomposition restricted to the available history, the error rose
-by a factor of} $4.8$ \hl{to} $10.5$\hl{, every forecast fell significantly
-behind persistence, and the reported advantage of the convolutional head over
-the recursive head disappeared. Building every training window the way the
-test windows are built, so that the two match at the decomposition boundary,
-widens the gap to persistence rather than narrowing it, which places the
-degradation with the loss of future information rather than with the change of
-input distribution.} Decomposition ensemble results for daily index levels
-should therefore be read as claims about the evaluation protocol until they
-are shown to survive a causal decomposition and a persistence benchmark, and
-the two checks proposed here, the input diagnostic and the leakage ratio, make
-that demonstration inexpensive.
+by a factor of \mbox{$4.8$} to \mbox{$10.5$}, every forecast fell
+significantly behind persistence, and the reported advantage of the
+convolutional head over the recursive head disappeared. Building every
+training window the way the test windows are built, so that the two match at
+the decomposition boundary, widens the gap to persistence rather than
+narrowing it, which places the degradation with the loss of future information
+rather than with the change of input distribution.} Decomposition ensemble
+results for daily index levels should therefore be read as claims about the
+evaluation protocol until they are shown to survive a causal decomposition and
+a persistence benchmark, and the two checks proposed here, the input
+diagnostic and the leakage ratio, make that demonstration inexpensive.
 
 \section*{Acknowledgment}
 The study uses the public daily highest and lowest prices of the S\&P~500

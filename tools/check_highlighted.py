@@ -36,9 +36,26 @@ def strip_markers(text):
                     break
             j += 1
         out = out[:i] + out[i + len(B + "hl{"):j] + out[j + 1:]
-    # \mbox{$x$} -> $x$
-    out = re.sub(RB + r"mbox\{(" + re.escape("$") + r"[^$]*"
-                 + re.escape("$") + r")\}", r"\1", out)
+    # unwrap every \mbox the marking introduced, by brace matching, since it
+    # may hold a formula, a citation, a cross-reference or an escaped sign
+    while True:
+        i = out.find(B + "mbox{")
+        if i < 0:
+            break
+        j = i + len(B + "mbox{")
+        depth = 1
+        while j < len(out) and depth:
+            if out[j] == B:
+                j += 2
+                continue
+            if out[j] == "{":
+                depth += 1
+            elif out[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        out = out[:i] + out[i + len(B + "mbox{"):j] + out[j + 1:]
     return out
 
 
