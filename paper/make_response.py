@@ -972,7 +972,8 @@ R2 = [
   "the treatment of end effects in empirical mode decomposition, and on the "
   "reporting of run-to-run variation and reproducibility in machine learning "
   "research. Nine further references have been added across these three "
-  "themes, and the section has grown from 640 to 949 words."]),
+  "themes, and a further paragraph takes up the themes raised under "
+  "Concern 9. The section has grown from 644 words to 1129."]),
 (2,
  "The walk-forward protocol introduces a substantial boundary distribution "
  "shift: training windows are sampled from the interior of the decomposed "
@@ -1397,36 +1398,41 @@ R2 += [
   f"and for multiple comparisons, as described under Concern 7. The "
   f"robustness of the findings to data provenance is treated under "
   f"Concern 8, including what remains unverified.",
-  "We have considered the four suggested studies with care, and we recognise "
-  "their contribution to uncertainty-aware learning, multimodal fusion and "
-  "personalized modelling. Our difficulty is one of fit rather than of "
-  "merit: the present study trains on a single univariate price series per "
-  "model, and its subject is the evaluation protocol used for signal "
-  "decomposition, so we have not been able to find a place where citing "
-  "these works would inform the reader of this particular paper. We would "
-  "therefore ask for the reviewer's kind understanding if we reserve them "
-  "for our future work: should we extend this line of work to multimodal or "
-  "personalized data, their methods would be directly relevant and we would "
-  "be glad to build on them. If the reviewer sees a specific connection we "
-  "have overlooked, we would be grateful to hear it and would gladly "
-  "revisit the matter."],
+  "We have read the four suggested studies and have cited all four in the "
+  "revised related-work section, in a paragraph written for them. It records "
+  "how uncertainty is used there to weight the transfer of a classifier "
+  "between subjects, how several modalities have been combined with a "
+  "language model to support a clinical assessment, how a hierarchical "
+  "network fuses regional and global representations of signals recorded "
+  "from different parts of the body, and how a wearable framework is "
+  "organised around the differences between individuals rather than around a "
+  "population average.",
+  "We have been careful to describe what our own setting does and does not "
+  "share with that work, so that the citations inform the reader rather than "
+  "stand alone: the present study has one modality and no notion of an "
+  "individual, and its question about the evaluation protocol precedes the "
+  "choice of architecture. Where it meets that line of work is in the "
+  "requirement that a reported figure carry an indication of its "
+  "reliability, which here takes the form of the dispersion across seeds now "
+  "reported with every error measure. Should we extend this work to "
+  "multimodal or personalized data, these methods would bear on it directly, "
+  "and we are grateful to the reviewer for drawing our attention to them."],
  ["We broadened the related-work section on the themes the reviewer raises, "
   "as they bear on this study: evaluation protocol and information leakage in "
   "time-series forecasting, end effects in empirical mode decomposition and "
   "their treatment, and the reporting of run-to-run variation and "
   "reproducibility in machine learning research. Nine further references have "
-  "been added across these themes, and the section has grown from 640 to 949 "
-  "words.",
+  "been added across these themes, and the section has grown from 644 "
+  "words to 1129.",
   "We also note in the related-work section that the dispersion we report is "
   "of the run-to-run kind, arising from the random seed, and that the "
   "predictive uncertainty estimated by dedicated methods is not attempted "
   "here; we would be glad to pursue that in future work.",
-  "The nine references we have added are studies of these themes as they "
-  "arise in time-series forecasting. We have not cited the four suggested "
-  "studies, for the reason of fit explained in our response above, and we "
-  "hope the reviewer will accept this together with our thanks for the "
-  "suggestion, which has led us to set these themes out far more fully than "
-  "the original manuscript did."]),
+  "The four studies the reviewer lists are cited in a paragraph added to the "
+  "end of the related-work section, which states what this study shares with "
+  "them and what it does not. Thirteen references have been added to the "
+  "section in all: the nine above on these themes as they arise in "
+  "time-series forecasting, and the reviewer's four."]),
 ]
 
 

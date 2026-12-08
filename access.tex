@@ -278,6 +278,24 @@ follow~\cite{gong2024}. One head is a TCN, which recent decomposition based
 forecasters also pair with attention~\cite{psovmdtcn2023,emdleak2024}; the
 other adapts the recursive latent refinement of the TRM~\cite{jolicoeur2025}.
 
+The themes of uncertainty, of fusing several sources of information and of
+adapting a model to the individual case are pursued most actively at present
+in fields that work with physiological signals rather than with prices.
+Uncertainty has been used there to weight the transfer of a classifier
+between subjects, so that unreliable samples contribute less to the
+adaptation~\cite{uadaan2025}; several modalities have been combined with a
+language model to support a clinical assessment~\cite{mmllm2026}; a
+hierarchical network has fused regional and global representations of signals
+recorded from different parts of the body~\cite{r2g3net2026}; and a wearable
+framework has been organised around the differences between individuals
+rather than around a population average~\cite{wearableeeg2027}. The present
+study has one modality and no notion of an individual: a single price series
+per model, and a question about the evaluation protocol that precedes the
+choice of architecture. Where it meets that line of work is in the
+requirement that a reported figure carry an indication of its reliability,
+which here takes the form of the dispersion across seeds reported with every
+error measure.
+
 \section{Data and decomposition protocols}\label{sec:data}
 
 The experiment is defined by the price series, the two stage decomposition

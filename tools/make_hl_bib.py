@@ -17,7 +17,9 @@ import sys
 B = chr(92)
 NEW = ["tfb2024", "naiveforecast2025", "cerqueira2022", "endeffect2023",
        "rollingdecomp2025", "slidingdecomp2024", "uncertsurvey2023",
-       "reprodml2025", "uqbench2024"]
+       "reprodml2025", "uqbench2024",
+       # the four studies suggested by the second reviewer
+       "uadaan2025", "mmllm2026", "r2g3net2026", "wearableeeg2027"]
 FIELDS = ("title", "journal", "booktitle", "year")
 
 
@@ -49,7 +51,10 @@ def mark(value):
            and balanced(inner[1:-1])):
         inner = inner[1:-1]
         depth += 1
-    boxed = re.sub(B + B + r"[^A-Za-z]",
+    # An inline formula goes in a box as well: soul reads a marker token by
+    # token and cannot enter maths, so a superscript in a title must be boxed
+    # exactly as an escaped character is.
+    boxed = re.sub(r"\$[^$]*\$|" + B + B + r"[^A-Za-z]",
                    lambda m: B + "mbox{" + m.group(0) + "}", inner)
     return "{" * depth + B + "hl{" + boxed + "}" + "}" * depth
 
