@@ -1388,35 +1388,23 @@ R2 += [
  "Patterns for Depression Monitoring. Frontiers of Computer Science, 2027, "
  "21(5): 2105902.",
  ["We thank the reviewer sincerely for these suggestions and for the three "
-  "directions behind them, which we have been glad to take up in the "
-  "revision so far as the present setting allows.",
-  f"Uncertainty is the theme our data and design let us address most "
-  f"directly, and it is now carried through the results: every model has "
-  f"been retrained under three independent random seeds and all error "
-  f"measures are reported with their dispersion, as described under "
-  f"Concern 5, and the significance tests now allow for serial dependence "
-  f"and for multiple comparisons, as described under Concern 7. The "
-  f"robustness of the findings to data provenance is treated under "
-  f"Concern 8, including what remains unverified.",
+  "directions behind them, which we have taken up in the revision.",
+  f"Uncertainty is now carried through the results: every model has been "
+  f"retrained under three independent random seeds and all error measures "
+  f"are reported with their dispersion, as described under Concern 5, and "
+  f"the significance tests now allow for serial dependence and for multiple "
+  f"comparisons, as described under Concern 7. The robustness of the "
+  f"findings to data provenance is treated under Concern 8.",
   "We have read the four suggested studies and have cited all four in the "
-  "revised related-work section, in a paragraph written for them. It records "
-  "how uncertainty is used there to weight the transfer of a classifier "
-  "between subjects, how several modalities have been combined with a "
-  "language model to support a clinical assessment, how a hierarchical "
-  "network fuses regional and global representations of signals recorded "
-  "from different parts of the body, and how a wearable framework is "
-  "organised around the differences between individuals rather than around a "
-  "population average.",
-  "We have been careful to describe what our own setting does and does not "
-  "share with that work, so that the citations inform the reader rather than "
-  "stand alone: the present study has one modality and no notion of an "
-  "individual, and its question about the evaluation protocol precedes the "
-  "choice of architecture. Where it meets that line of work is in the "
-  "requirement that a reported figure carry an indication of its "
-  "reliability, which here takes the form of the dispersion across seeds now "
-  "reported with every error measure. Should we extend this work to "
-  "multimodal or personalized data, these methods would bear on it directly, "
-  "and we are grateful to the reviewer for drawing our attention to them."],
+  "revised related-work section, in a paragraph added for them. It records "
+  "how uncertainty is used to weight the transfer of a classifier between "
+  "subjects, how several modalities have been combined with a language model "
+  "to support a clinical assessment, how a hierarchical network fuses "
+  "regional and global representations of signals recorded from different "
+  "parts of the body, and how a wearable framework is organised around the "
+  "differences between individuals rather than around a population average. "
+  "We are grateful to the reviewer for drawing our attention to this line of "
+  "work."],
  ["We broadened the related-work section on the themes the reviewer raises, "
   "as they bear on this study: evaluation protocol and information leakage in "
   "time-series forecasting, end effects in empirical mode decomposition and "
@@ -1429,9 +1417,8 @@ R2 += [
   "predictive uncertainty estimated by dedicated methods is not attempted "
   "here; we would be glad to pursue that in future work.",
   "The four studies the reviewer lists are cited in a paragraph added to the "
-  "end of the related-work section, which states what this study shares with "
-  "them and what it does not. Thirteen references have been added to the "
-  "section in all: the nine above on these themes as they arise in "
+  "end of the related-work section. Thirteen references have been added to "
+  "the section in all: the nine above on these themes as they arise in "
   "time-series forecasting, and the reviewer's four."]),
 ]
 
