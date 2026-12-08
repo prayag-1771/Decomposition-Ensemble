@@ -1456,16 +1456,11 @@ def build():
     base.font.size = Pt(11)
 
     add(doc, f"Original Manuscript ID: {MS_ID}", bold=True, space_after=2)
-    add(doc, f"Original Article Title: “{TITLE}”", bold=True, space_after=12)
+    add(doc, f"Original Article Title: “{TITLE}”", bold=True, space_after=14)
 
-    add(doc, "To: IEEE Access Editor", space_after=2)
-    add(doc, "Re: Response to reviewers", space_after=12)
-
-    add(doc, "Dear Editor,", space_after=8)
-    for para in COVER:
-        add(doc, para, space_after=8)
-    add(doc, "Best regards,", space_after=2)
-    add(doc, SIGNATURE, space_after=14)
+    # The document opens on the first comment. The letter to the editor is
+    # carried by the resubmission itself, so repeating it here would only
+    # stand between the reviewers and the replies they are looking for.
 
     for num, text, resp, act in R1:
         concern(doc, 1, num, text, resp, act)

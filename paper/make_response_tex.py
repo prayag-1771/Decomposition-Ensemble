@@ -96,17 +96,7 @@ def main():
     A(BS + "textbf{Original Manuscript ID: " + escape(D.MS_ID) + "}" + BS + BS)
     A(BS + "textbf{Original Article Title: ``" + escape(D.TITLE) + "''}")
     A("")
-    A("To: IEEE Access Editor" + BS + BS)
-    A("Re: Response to reviewers")
-    A("")
-    A("Dear Editor,")
-    A("")
-    for para in D.COVER:
-        A(escape(para))
-        A("")
-    A("Best regards," + BS + BS)
-    A(escape(D.SIGNATURE))
-    A("")
+    # Straight into the first comment: see the note in make_response.py.
 
     leftover = set()
     for rev, items in ((1, D.R1), (2, D.R2)):
