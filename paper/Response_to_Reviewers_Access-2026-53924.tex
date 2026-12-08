@@ -407,20 +407,22 @@ We named the provider and the exact series identifiers, retrieval date and sampl
 \bigskip
 \noindent\textbf{Reviewer\#2, Concern \# 9:}
 
-\emph{The related-work discussion could be broadened to include recent advances in uncertainty-aware learning, multimodal information fusion, and personalized data-driven modeling. The following studies may be considered where their methodological contributions are relevant: [four works on EEG-based depression recognition, multimodal large language models for depression diagnosis, hierarchical spatial-temporal networks for multimodal emotion recognition, and a wearable EEG framework for depression monitoring].}
+\emph{The related-work discussion could be broadened to include recent advances in uncertainty-aware learning, multimodal information fusion, and personalized data-driven modeling. The following studies may be considered where their methodological contributions are relevant: (1) UA-DAAN: An Uncertainty-aware Dynamic Adversarial Adaptation Network for EEG-based Depression Recognition. IEEE Transactions on Affective Computing, 2025, 16(3): 2130--2141. (2) MM-LLM for Depression: Towards an Augmented Intelligent Diagnosis and Intervention by Fusing Multimodal Data and Large Language Models. IEEE Transactions on Affective Computing, 2026: 1--14. (3) R2G 3 Net: A Novel Hierarchical Spatial-Temporal Neural Network with a Regional-to-Global Fusion Mechanism for Multimodal Emotion Recognition. IEEE Transactions on Affective Computing, 2026, 17(2): 1774--1787. (4) A Novel Personalized Wearable Healthcare Framework: Exploring EEG Patterns for Depression Monitoring. Frontiers of Computer Science, 2027, 21(5): 2105902.}
 
 \noindent\textbf{Author response:}
 
-We are grateful to the reviewer for these suggestions, and we have read each of the four works with interest. They concern electroencephalography-based depression recognition, multimodal large language models for psychiatric diagnosis, multimodal emotion recognition, and wearable electroencephalography for depression monitoring.
+We are grateful to the reviewer for these suggestions, and for the themes behind them, which we have taken up in the revision in the form in which they bear on this study.
 
-We have given careful thought to how best to reflect them. The present study concerns look-ahead in evaluation protocols for signal-decomposition forecasting of financial index series, and we would welcome the reviewer's guidance on the methodological connection they have in mind so that we may cite the four works in a way that does justice to their contributions.
+Of the three themes, uncertainty is the one that bears most directly on a univariate price forecasting study, and it is now represented in the results through the across-seed dispersion introduced in response to Concern 5, and through the consistent-variance and multiplicity corrections under Concern 7. The robustness of the findings to data provenance is addressed under Concern 8, including what remains unverified.
 
-We have been glad to act on the two underlying themes the reviewer raises, where they bear on this work. Uncertainty is now represented in the results through the across-seed dispersion introduced in response to Concern 5, and through the consistent-variance and multiplicity corrections under Concern 7. The robustness of the findings to data provenance is addressed under Concern 8, including what remains unverified.
+We have given the four suggested studies careful consideration. They address depression recognition and emotion recognition from electroencephalographic and multimodal clinical data. The present study forecasts one univariate price series per model and examines the evaluation protocol used for signal decomposition, so the methodological contributions of these four studies lie outside the scope of what we are able to treat here. We regard them as a direction for our future work rather than as part of the present study: should this line of work extend to multimodal or personalized data, the methods the reviewer points to would be directly relevant, and we would be glad to build on them.
 
 \noindent\textbf{Author action:}
 
 We broadened the related-work section on the themes the reviewer raises, as they bear on this study: evaluation protocol and information leakage in time-series forecasting, end effects in empirical mode decomposition and their treatment, and the reporting of run-to-run variation and reproducibility in machine learning research. Nine further references have been added across these themes, and the section has grown from 640 to 949 words.
 
 We also note in the related-work section that the dispersion we report is of the run-to-run kind, arising from the random seed, and that the predictive uncertainty estimated by dedicated methods is not attempted here; we would be glad to pursue that in future work.
+
+In keeping with the editor's guidance on suggested references, we have added the studies that strengthen the article on the themes the reviewer raises, and we are grateful to the reviewer for prompting us to set these themes out more fully than the original manuscript did.
 
 \end{document}
